@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTRAL SINGULARITY // Typographic 3D &amp; Export Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020204;
+      font-family: 'Inter', sans-serif;
+      color: #f3f4f6;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    .glass-panel {
+      background: rgba(7, 9, 16, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .glass-modal {
+      background: rgba(6, 8, 15, 0.90);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    /* Custom sleek range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f5b942;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 185, 66, 0.85);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    .hud-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(-6px);
+    }
+    .hud-transition {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    /* Custom scrollbar for drawers/modals */
+    .hud-scroll {
+      touch-action: pan-y;
+    }
+    .hud-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .hud-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+    }
+    /* Subtle pulsing recording indicator */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .rec-dot {
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+  </style>
+
+  <!-- Three.js ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Watermark -->
+  <div id="watermark" class="fixed top-3.5 left-4 sm:top-5 sm:left-6 z-20 pointer-events-none hud-transition max-w-[54vw] sm:max-w-none">
+    <div class="flex items-center gap-2">
+      <span id="accent-dot" class="w-2 h-2 shrink-0 rounded-full bg-amber-400 shadow-[0_0_12px_#f59e0b]"></span>
+      <h1 class="font-display text-[11px] sm:text-sm tracking-[0.2em] sm:tracking-[0.26em] text-white/90 font-semibold uppercase truncate">
+        ASTRAL SINGULARITY <span class="hidden sm:inline text-white/35 mx-1">//</span> <span class="hidden sm:inline text-amber-300/90" id="watermark-sub">TYPOGRAPHIC 3D</span>
+      </h1>
+    </div>
+    <p class="hidden sm:block font-mono-code text-[10px] tracking-[0.16em] text-white/40 mt-1 pl-4">
+      RELATIVISTIC EQUATION ENGINE &bull; DRAG TO ORBIT &bull; DOUBLE-TAP TO RESTORE HUD
+    </p>
+  </div>
+
+  <!-- Top-Right Compact Action Bar (Always Mobile-Friendly) -->
+  <div id="top-actions" class="fixed top-3 right-3 sm:top-4 sm:right-5 z-30 flex items-center gap-1.5 sm:gap-2 hud-transition">
+    <!-- Quick Export Studio Trigger -->
+    <button
+      id="btn-open-export-top"
+      title="Open Video Export Studio"
+      class="px-3 py-2 rounded-xl text-[11px] font-semibold tracking-wide bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-black shadow-lg shadow-amber-900/40 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+      </svg>
+      <span class="hidden xs:inline sm:inline">Export</span>
+    </button>
+
+    <!-- Toggle Settings Drawer (useful on mobile portrait) -->
+    <button
+      id="btn-toggle-drawer"
+      title="Toggle Controls Panel"
+      class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-mono-code tracking-wider text-white/85 hover:text-white hover:border-white/30 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+      <span id="drawer-btn-label" class="hidden sm:inline">Controls</span>
+    </button>
+
+    <!-- Hide Entire HUD Button -->
+    <button
+      id="btn-hide-hud"
+      title="Hide HUD (H) — Double-tap canvas to restore"
+      class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-mono-code tracking-wider text-white/80 hover:text-white hover:border-white/30 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+      </svg>
+      <span class="hidden sm:inline">Hide HUD</span>
+    </button>
+  </div>
+
+  <!-- Floating Glassmorphic Control HUD Drawer -->
+  <aside
+    id="hud-panel"
+    class="fixed top-14 sm:top-16 right-3 sm:right-5 z-20 w-[calc(100vw-1.5rem)] max-w-[330px] max-h-[calc(100vh-4.8rem)] overflow-y-auto hud-scroll glass-panel rounded-2xl p-4 space-y-4 hud-transition"
+  >
+    <!-- Prominent Export Video CTA inside HUD -->
+    <button
+      id="btn-open-export-hud"
+      class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold tracking-wide bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:via-orange-400 hover:to-rose-400 text-black shadow-lg shadow-orange-950/50 transition flex items-center justify-center gap-2 cursor-pointer"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+      </svg>
+      <span>Export Video (WebCodecs MP4)</span>
+    </button>
+
+    <!-- Camera Modes -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50">Camera Mode</span>
+        <span id="cam-status" class="text-[10px] font-mono-code text-amber-400">AUTO</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5" id="camera-buttons">
+        <button data-cam="cinematic" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-amber-500/20 border border-amber-400/50 text-amber-200 transition cursor-pointer">
+          Cinematic Sweep
+        </button>
+        <button data-cam="dragon" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer">
+          Dragon Track
+        </button>
+        <button data-cam="horizon" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer">
+          Horizon Gaze
+        </button>
+        <button data-cam="free" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer">
+          Free Orbit
+        </button>
+      </div>
+    </div>
+
+    <!-- Spectral Palettes -->
+    <div>
+      <span class="block text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50 mb-2">Spectral Palette</span>
+      <div class="grid grid-cols-3 gap-1.5" id="palette-buttons">
+        <button data-palette="solar" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/18 border border-white/50 text-white transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-5 h-1.5 rounded-full bg-gradient-to-r from-amber-300 via-orange-500 to-red-700"></span>
+          Solar
+        </button>
+        <button data-palette="astral" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-5 h-1.5 rounded-full bg-gradient-to-r from-cyan-200 via-cyan-400 to-violet-600"></span>
+          Astral Void
+        </button>
+        <button data-palette="crimson" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-5 h-1.5 rounded-full bg-gradient-to-r from-slate-200 via-red-500 to-rose-900"></span>
+          Crimson
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders -->
+    <div class="space-y-3 pt-2 border-t border-white/10">
+      <div>
+        <div class="flex justify-between text-[11px] mb-1.5">
+          <span class="text-white/65">Orbital Speed</span>
+          <span id="val-speed" class="font-mono-code text-white/85">1.00x</span>
+        </div>
+        <input id="slider-speed" type="range" min="0" max="2.5" step="0.05" value="1.0" />
+      </div>
+      <div>
+        <div class="flex justify-between text-[11px] mb-1.5">
+          <span class="text-white/65">Bloom Radiance</span>
+          <span id="val-bloom" class="font-mono-code text-white/85">0.72</span>
+        </div>
+        <input id="slider-bloom" type="range" min="0" max="1.6" step="0.02" value="0.72" />
+      </div>
+    </div>
+
+    <!-- Live Typography Forge -->
+    <div class="pt-2 border-t border-white/10">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50">Live Typography Forge</span>
+        <span class="text-[9px] font-mono-code text-white/35">DYNAMIC BAKE</span>
+      </div>
+      <textarea
+        id="input-typography"
+        rows="3"
+        class="w-full rounded-xl bg-black/55 border border-white/15 px-2.5 py-2 text-[11px] font-mono-code text-white/90 focus:outline-none focus:border-amber-400/70 resize-none leading-relaxed"
+      >Attention(Q,K,V) = softmax(QK^T/√d_k)V | G_μν + Λg_μν = (8πG/c⁴)T_μν | T_H = ℏc³/(8πGMk_B) | ∇·E = ρ/ε₀ | ∇×B = μ₀J + μ₀ε₀∂E/∂t | H(X) = -Σ P(x) log₂ P(x) | iℏ ∂ψ/∂t = Ĥψ | S = k_B ln Ω | R_s = 2GM/c² | Δx·Δp ≥ ℏ/2 | ds² = -(1 - r_s/r)c²dt² | EVENT HORIZON | SINGULARITY</textarea>
+      <button
+        id="btn-forge"
+        class="mt-2 w-full py-2.5 rounded-xl text-xs font-semibold tracking-wide bg-white/10 hover:bg-white/18 border border-white/20 text-amber-200 transition cursor-pointer"
+      >
+        Forge Typography
+      </button>
+    </div>
+
+    <!-- Playback & 4K PNG Snapshot -->
+    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+      <button
+        id="btn-pause"
+        class="py-2.5 rounded-xl text-[11px] font-medium bg-white/8 hover:bg-white/15 border border-white/12 text-white/90 transition cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        <span id="pause-label">Pause</span>
+      </button>
+      <button
+        id="btn-snapshot"
+        class="py-2.5 rounded-xl text-[11px] font-medium bg-white/8 hover:bg-white/15 border border-white/12 text-white/90 transition cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        4K PNG Shot
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       VIDEO EXPORT STUDIO MODAL (MOBILE & DESKTOP RESPONSIVE)
+       ========================================================================= -->
+  <div
+    id="export-modal-backdrop"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md"
+  >
+    <div class="glass-modal w-full max-w-[500px] max-h-[92vh] overflow-y-auto hud-scroll rounded-3xl p-4 sm:p-6 space-y-4 text-white relative">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]"></span>
+            <h2 class="font-display text-sm sm:text-base tracking-[0.18em] uppercase font-bold text-white">
+              Video Export Studio
+            </h2>
+          </div>
+          <p class="font-mono-code text-[10px] text-white/45 mt-1">
+            DETERMINISTIC ZERO-DROP CAPTURE &bull; WEBCODECS MP4 / FALLBACK
+          </p>
+        </div>
+        <button
+          id="btn-close-export"
+          class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/70 hover:text-white transition cursor-pointer"
+          aria-label="Close Export Studio"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- VIEW 1: SETTINGS CONFIGURATION -->
+      <div id="export-view-config" class="space-y-4">
+        <!-- GPU & Engine Capability Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] font-mono-code">
+          <span id="cap-engine" class="text-emerald-300">Checking capture engine...</span>
+          <span id="cap-gpu" class="text-white/50">Max GL: --</span>
+        </div>
+
+        <!-- Resolution & Aspect Presets -->
+        <div>
+          <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-2">
+            Aspect &amp; Resolution Preset
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="preset-grid">
+            <button data-preset="reels_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">Reels / Shorts (9:16)</span>
+                <span class="text-[10px] font-mono-code text-amber-300">1080×1920</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Ideal for IG Reels &amp; TikTok</div>
+            </button>
+
+            <button data-preset="reels_4k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">4K Vertical (9:16)</span>
+                <span class="text-[10px] font-mono-code text-amber-300">2160×3840</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Supersampled OLED Vertical</div>
+            </button>
+
+            <button data-preset="x_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">X / YouTube (16:9)</span>
+                <span class="text-[10px] font-mono-code text-cyan-300">1920×1080</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Crisp Landscape 1080p</div>
+            </button>
+
+            <button data-preset="x_4k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">4K UHD (16:9)</span>
+                <span class="text-[10px] font-mono-code text-cyan-300">3840×2160</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Ultra-Sharp Cinema Master</div>
+            </button>
+
+            <button data-preset="square_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">Square Feed (1:1)</span>
+                <span class="text-[10px] font-mono-code text-purple-300">1080×1080</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Instagram / X Square Post</div>
+            </button>
+
+            <button data-preset="master_8k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">8K Master (16:9)</span>
+                <span class="text-[10px] font-mono-code text-rose-300">7680×4320</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Desktop High-VRAM Only</div>
+            </button>
+          </div>
+
+          <!-- Dynamic WebGL / Mobile VRAM Warning Box -->
+          <div id="export-warning-box" class="hidden mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border"></div>
+        </div>
+
+        <!-- Frame Rate, Duration & Quality -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-1.5">
+              Frame Rate
+            </label>
+            <div class="grid grid-cols-2 gap-1.5" id="fps-group">
+              <button data-fps="30" class="fps-btn py-2 rounded-xl text-xs font-mono-code border transition cursor-pointer">30 fps</button>
+              <button data-fps="60" class="fps-btn py-2 rounded-xl text-xs font-mono-code border transition cursor-pointer">60 fps</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-1.5">
+              Duration
+            </label>
+            <div class="grid grid-cols-4 gap-1" id="dur-group">
+              <button data-dur="5" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">5s</button>
+              <button data-dur="10" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">10s</button>
+              <button data-dur="15" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">15s</button>
+              <button data-dur="30" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">30s</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bitrate / Quality -->
+        <div>
+          <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-1.5">
+            Bitrate / Quality
+          </label>
+          <div class="grid grid-cols-3 gap-1.5" id="bitrate-group">
+            <button data-bps="12000000" class="bps-btn py-2 rounded-xl text-[11px] font-medium border transition cursor-pointer">
+              High <span class="block text-[9px] font-mono-code opacity-70">12 Mbps</span>
+            </button>
+            <button data-bps="25000000" class="bps-btn py-2 rounded-xl text-[11px] font-medium border transition cursor-pointer">
+              Ultra <span class="block text-[9px] font-mono-code opacity-70">25 Mbps</span>
+            </button>
+            <button data-bps="45000000" class="bps-btn py-2 rounded-xl text-[11px] font-medium border transition cursor-pointer">
+              Master <span class="block text-[9px] font-mono-code opacity-70">45 Mbps</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HDR-Pop Grade Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/8 transition">
+          <div>
+            <div class="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+              <span>HDR-Pop Grade</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-[9px] font-mono-code text-amber-300">OLED BOOST</span>
+            </div>
+            <p class="text-[10px] text-white/50 mt-0.5">
+              Boosts exposure, contrast &amp; bloom during export so glowing equations survive X/Instagram compression.
+            </p>
+          </div>
+          <input id="toggle-hdr-pop" type="checkbox" checked class="w-5 h-5 accent-amber-400 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <!-- Render Summary & Start Button -->
+        <div class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono-code text-white/55 px-1">
+            <span id="summary-frames">600 frames</span>
+            <span id="summary-size">Est. ~15–30 MB</span>
+          </div>
+          <button
+            id="btn-start-render"
+            class="w-full py-3 rounded-2xl text-xs sm:text-sm font-bold tracking-wider uppercase bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:via-orange-400 hover:to-rose-400 disabled:opacity-40 disabled:cursor-not-allowed text-black shadow-xl shadow-orange-950/50 transition cursor-pointer"
+          >
+            Start Deterministic Export
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: LIVE EXPORT PROGRESS -->
+      <div id="export-view-progress" class="hidden space-y-4 py-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 rec-dot shadow-[0_0_12px_#f43f5e]"></span>
+            <span class="text-xs font-semibold tracking-wide text-white">Rendering Video...</span>
+          </div>
+          <span id="engine-badge" class="px-2.5 py-1 rounded-full text-[10px] font-mono-code bg-amber-500/20 border border-amber-400/40 text-amber-200">
+            WebCodecs H.264 MP4
+          </span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-2">
+          <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden border border-white/10">
+            <div
+              id="export-progress-bar"
+              class="h-full w-0 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-150"
+            ></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono-code">
+            <span id="progress-frame-text" class="text-white/80">Frame 0 / 600</span>
+            <span id="progress-pct-text" class="text-amber-300 font-semibold">0%</span>
+            <span id="progress-eta-text" class="text-white/55">ETA --</span>
+          </div>
+        </div>
+
+        <p id="progress-sub-status" class="text-[11px] text-white/50 text-center font-mono-code">
+          Keep this tab active while frames are encoded cleanly...
+        </p>
+
+        <button
+          id="btn-cancel-export"
+          class="w-full py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 transition cursor-pointer"
+        >
+          Cancel Export &amp; Restore Viewport
+        </button>
+      </div>
+
+      <!-- VIEW 3: PREVIEW, DOWNLOAD & SHARE -->
+      <div id="export-view-result" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+            <span class="text-xs font-semibold text-emerald-200">Render Complete</span>
+          </div>
+          <span id="result-meta" class="text-[10px] font-mono-code text-white/60">-- MB</span>
+        </div>
+
+        <!-- Inline Looping Video Preview -->
+        <div class="w-full rounded-2xl overflow-hidden bg-black border border-white/15 flex items-center justify-center max-h-[42vh]">
+          <video
+            id="result-video-preview"
+            controls
+            playsinline
+            muted
+            autoplay
+            loop
+            class="max-w-full max-h-[42vh] object-contain"
+          ></video>
+        </div>
+
+        <!-- Explicit Mobile-Safe Download & Share Actions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            id="btn-download-video"
+            class="py-3 px-4 rounded-2xl text-xs font-bold tracking-wide bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-black shadow-lg shadow-amber-900/40 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download Video</span>
+          </button>
+
+          <button
+            id="btn-share-video"
+            class="hidden py-3 px-4 rounded-2xl text-xs font-semibold tracking-wide bg-white/12 hover:bg-white/20 border border-white/25 text-white transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>Share / Save to Gallery</span>
+          </button>
+        </div>
+
+        <button
+          id="btn-render-another"
+          class="w-full py-2.5 rounded-xl text-[11px] font-mono-code text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer"
+        >
+          &larr; Render Another Preset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ephemeral Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 glass-panel px-4 py-2.5 rounded-full text-[11px] sm:text-xs font-mono-code text-amber-200 opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]"
+  >
+    Ready
+  </div>
+
+  <!-- =========================================================================
+       MAIN THREE.JS SCENE & DETERMINISTIC EXPORT ENGINE
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. CONFIGURATION, DEVICE DETECTION & COLOR PALETTES
+    // =========================================================================
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    const PALETTES = {
+      solar: {
+        name: 'Solar Singularity',
+        primary: new THREE.Color('#ffaa2b'),
+        secondary: new THREE.Color('#ff3d00'),
+        hot: new THREE.Color('#fff4d6'),
+        runeHex: '#ffd166',
+        runeHotHex: '#fff6d9',
+        scaleBase: '#0b0c12',
+        scaleEdge: '#2c231c',
+        wingTint: new THREE.Color('#ff9d2e'),
+        eyeColor: new THREE.Color('#fff5cc'),
+        nebulaA: new THREE.Color('#160a05'),
+        nebulaB: new THREE.Color('#090714'),
+        accentCss: '#f59e0b'
+      },
+      astral: {
+        name: 'Astral Void',
+        primary: new THREE.Color('#22d3ee'),
+        secondary: new THREE.Color('#7c3aed'),
+        hot: new THREE.Color('#ecfeff'),
+        runeHex: '#67e8f9',
+        runeHotHex: '#f0fdff',
+        scaleBase: '#070914',
+        scaleEdge: '#1a233d',
+        wingTint: new THREE.Color('#38bdf8'),
+        eyeColor: new THREE.Color('#e0f2fe'),
+        nebulaA: new THREE.Color('#071324'),
+        nebulaB: new THREE.Color('#140826'),
+        accentCss: '#22d3ee'
+      },
+      crimson: {
+        name: 'Crimson Eclipse',
+        primary: new THREE.Color('#ef4444'),
+        secondary: new THREE.Color('#991b1b'),
+        hot: new THREE.Color('#f8fafc'),
+        runeHex: '#f87171',
+        runeHotHex: '#f1f5f9',
+        scaleBase: '#09070a',
+        scaleEdge: '#2b161b',
+        wingTint: new THREE.Color('#f43f5e'),
+        eyeColor: new THREE.Color('#ffffff'),
+        nebulaA: new THREE.Color('#1c0509'),
+        nebulaB: new THREE.Color('#09060d'),
+        accentCss: '#ef4444'
+      }
+    };
+
+    let currentPaletteKey = 'solar';
+    let currentPalette = PALETTES.solar;
+    let cameraMode = 'cinematic';
+    let isPaused = false;
+    let isExporting = false;
+    let animSpeed = 1.0;
+    let userBloomStrength = 0.72;
+    let simTime = 0;
+
+    // Adaptive FOV helper so 9:16 vertical and 1:1 square keep the black hole & dragon hero-centered
+    function computeAdaptiveFov(aspect) {
+      const baseLandscapeFov = 48;
+      if (aspect >= 1.25) return baseLandscapeFov;
+      const rad = THREE.MathUtils.degToRad(baseLandscapeFov);
+      const scaled = 2 * Math.atan(Math.tan(rad / 2) / Math.pow(Math.max(aspect, 0.45), 0.62));
+      return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(scaled), 48, 76);
+    }
+
+    // =========================================================================
+    // 2. RENDERER, SCENE, CAMERA & POST-PROCESSING PIPELINE
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#020204');
+
+    const initialAspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(computeAdaptiveFov(initialAspect), initialAspect, 0.1, 450);
+    camera.position.set(0, 11, 31);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    container.appendChild(renderer.domElement);
+
+    // WebGL Hardware Capabilities (used by Export Studio 8K safety checks)
+    const glCtx = renderer.getContext();
+    const GPU_LIMITS = {
+      maxRenderbuffer: glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      maxViewportDims: glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096],
+      maxTextureSize: glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    };
+    const MAX_SAFE_W = Math.min(GPU_LIMITS.maxRenderbuffer, GPU_LIMITS.maxViewportDims[0], GPU_LIMITS.maxTextureSize);
+    const MAX_SAFE_H = Math.min(GPU_LIMITS.maxRenderbuffer, GPU_LIMITS.maxViewportDims[1], GPU_LIMITS.maxTextureSize);
+    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
+
+    // Handle WebGL context loss gracefully
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      showToast('WebGL GPU memory limit reached — try a lower export resolution');
+    });
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 6.5;
+    controls.maxDistance = 85;
+    controls.target.set(0, 0, 0);
+
+    controls.addEventListener('start', () => {
+      if (!isExporting && cameraMode !== 'free') {
+        setCameraMode('free');
+      }
+    });
+
+    // Post-processing Composer with Bloom + Output + Optional HDR-Pop OLED Grade Pass
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      userBloomStrength,
+      0.45,
+      0.30
+    );
+    composer.addPass(bloomPass);
+
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+
+    // Subtle filmic OLED grade pass active only during HDR-Pop video export
+    const HDRPopShader = {
+      uniforms: {
+        tDiffuse: { value: null },
+        uEnabled: { value: 0.0 },
+        uContrast: { value: 1.13 },
+        uSaturation: { value: 1.20 },
+        uHighlightPop: { value: 0.14 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform float uEnabled;
+        uniform float uContrast;
+        uniform float uSaturation;
+        uniform float uHighlightPop;
+        varying vec2 vUv;
+        void main() {
+          vec4 tex = texture2D(tDiffuse, vUv);
+          if (uEnabled < 0.5) {
+            gl_FragColor = tex;
+            return;
+          }
+          vec3 col = tex.rgb;
+          col = max((col - 0.5) * uContrast + 0.5, 0.0);
+          float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+          col = mix(vec3(luma), col, uSaturation);
+          float hi = smoothstep(0.42, 1.05, luma);
+          col += col * hi * uHighlightPop;
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), tex.a);
+        }
+      `
+    };
+    const hdrPopPass = new ShaderPass(HDRPopShader);
+    composer.addPass(hdrPopPass);
+
+    // =========================================================================
+    // 3. LIGHTING (HIGH-CONTRAST OBSIDIAN & SINGULARITY RIM)
+    // =========================================================================
+    const ambientLight = new THREE.AmbientLight('#1a1d2e', 0.55);
+    scene.add(ambientLight);
+
+    const singularityLight = new THREE.PointLight(currentPalette.primary, 55, 65, 1.4);
+    singularityLight.position.set(0, 0, 0);
+    scene.add(singularityLight);
+
+    const rimLightTop = new THREE.DirectionalLight(currentPalette.hot, 1.85);
+    rimLightTop.position.set(14, 24, 16);
+    scene.add(rimLightTop);
+
+    const rimLightBottom = new THREE.DirectionalLight(currentPalette.secondary, 1.15);
+    rimLightBottom.position.set(-18, -16, -12);
+    scene.add(rimLightBottom);
+
+    // =========================================================================
+    // 4. PROCEDURAL TYPOGRAPHY TEXTURE ENGINE
+    // =========================================================================
+    function getPhrases() {
+      const raw = document.getElementById('input-typography').value.trim();
+      if (!raw) return ['E = mc²', 'SINGULARITY', 'ENTROPY'];
+      return raw.split(/[|\n]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    // 4A. 2048x2048 Polar Concentric Typography Texture for Accretion Disk & Lensing
+    function createAccretionTypographyTexture(phrases, palette) {
+      const size = 2048;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, size, size);
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // Concentric orbital guide rings
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1.5;
+      for (let r = 240; r < 980; r += 65) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const ringRadii = [275, 335, 398, 465, 535, 610, 688, 768, 848, 922];
+      ringRadii.forEach((radius, ringIdx) => {
+        const fontSize = Math.round(20 + (ringIdx % 3) * 5);
+        ctx.font = `600 ${fontSize}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const ringString = phrases
+          .map((_, i) => phrases[(i + ringIdx * 2) % phrases.length])
+          .join('   •   ') + '   •   ';
+
+        const circumference = 2 * Math.PI * radius;
+        const charWidth = fontSize * 0.64;
+        const totalChars = Math.floor(circumference / charWidth);
+        let fullText = '';
+        while (fullText.length < totalChars) {
+          fullText += ringString;
+        }
+        fullText = fullText.slice(0, totalChars);
+
+        const angleStep = (Math.PI * 2) / totalChars;
+        const brightRing = ringIdx % 2 === 0;
+        ctx.fillStyle = brightRing ? '#ffffff' : 'rgba(255, 255, 255, 0.78)';
+        ctx.shadowColor = palette.runeHex;
+        ctx.shadowBlur = brightRing ? 10 : 5;
+
+        for (let i = 0; i < totalChars; i++) {
+          const angle = i * angleStep;
+          ctx.save();
+          ctx.translate(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+          ctx.rotate(angle + Math.PI / 2);
+          ctx.fillText(fullText[i], 0, 0);
+          ctx.restore();
+        }
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = maxAnisotropy;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // 4B. 1024x1024 Dragon Scale Armor Texture (Diffuse, Emissive & Bump)
+    function createDragonScaleTextures(phrases, palette) {
+      const size = 1024;
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = size;
+      colorCanvas.height = size;
+      const cCtx = colorCanvas.getContext('2d');
+
+      const emissiveCanvas = document.createElement('canvas');
+      emissiveCanvas.width = size;
+      emissiveCanvas.height = size;
+      const eCtx = emissiveCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const bCtx = bumpCanvas.getContext('2d');
+
+      cCtx.fillStyle = palette.scaleBase;
+      cCtx.fillRect(0, 0, size, size);
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, size, size);
+      bCtx.fillStyle = '#202020';
+      bCtx.fillRect(0, 0, size, size);
+
+      const cols = 8;
+      const rows = 10;
+      const cellW = size / cols;
+      const cellH = size / rows;
+
+      for (let r = -1; r <= rows + 1; r++) {
+        for (let c = -1; c <= cols + 1; c++) {
+          const offsetX = (r % 2 === 0) ? 0 : cellW * 0.5;
+          const x = c * cellW + offsetX;
+          const y = r * cellH;
+
+          const drawScalePath = (ctx) => {
+            ctx.beginPath();
+            ctx.moveTo(x, y - cellH * 0.55);
+            ctx.lineTo(x + cellW * 0.52, y - cellH * 0.08);
+            ctx.lineTo(x, y + cellH * 0.62);
+            ctx.lineTo(x - cellW * 0.52, y - cellH * 0.08);
+            ctx.closePath();
+          };
+
+          const grad = cCtx.createLinearGradient(x, y - cellH * 0.5, x, y + cellH * 0.6);
+          grad.addColorStop(0, '#181a24');
+          grad.addColorStop(0.55, palette.scaleBase);
+          grad.addColorStop(1, palette.scaleEdge);
+          drawScalePath(cCtx);
+          cCtx.fillStyle = grad;
+          cCtx.fill();
+          cCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+          cCtx.lineWidth = 2;
+          cCtx.stroke();
+
+          const bGrad = bCtx.createLinearGradient(x, y - cellH * 0.5, x, y + cellH * 0.6);
+          bGrad.addColorStop(0, '#555555');
+          bGrad.addColorStop(0.45, '#d8d8d8');
+          bGrad.addColorStop(1, '#ffffff');
+          drawScalePath(bCtx);
+          bCtx.fillStyle = bGrad;
+          bCtx.fill();
+          bCtx.strokeStyle = '#080808';
+          bCtx.lineWidth = 4;
+          bCtx.stroke();
+
+          drawScalePath(eCtx);
+          eCtx.strokeStyle = palette.runeHex;
+          eCtx.globalAlpha = 0.35;
+          eCtx.lineWidth = 1.6;
+          eCtx.stroke();
+          eCtx.globalAlpha = 1.0;
+        }
+      }
+
+      const joined = phrases.join('  //  ');
+      eCtx.textAlign = 'left';
+      eCtx.textBaseline = 'middle';
+      cCtx.textAlign = 'left';
+      cCtx.textBaseline = 'middle';
+
+      for (let row = 0; row < 28; row++) {
+        const y = row * (size / 28) + 18;
+        const fontSize = (row % 3 === 0) ? 20 : 14;
+        const fontStr = `600 ${fontSize}px "JetBrains Mono", monospace`;
+        eCtx.font = fontStr;
+        cCtx.font = fontStr;
+
+        const offset = (row * 173) % joined.length;
+        const lineText = (joined.slice(offset) + '  //  ' + joined + '  //  ' + joined).slice(0, 120);
+
+        eCtx.fillStyle = (row % 3 === 0) ? palette.runeHotHex : palette.runeHex;
+        eCtx.shadowColor = palette.runeHex;
+        eCtx.shadowBlur = 8;
+        eCtx.fillText(lineText, -10, y);
+
+        cCtx.fillStyle = palette.runeHotHex;
+        cCtx.fillText(lineText, -10, y);
+      }
+
+      const colorTex = new THREE.CanvasTexture(colorCanvas);
+      colorTex.wrapS = colorTex.wrapT = THREE.RepeatWrapping;
+      colorTex.anisotropy = maxAnisotropy;
+
+      const emissiveTex = new THREE.CanvasTexture(emissiveCanvas);
+      emissiveTex.wrapS = emissiveTex.wrapT = THREE.RepeatWrapping;
+      emissiveTex.anisotropy = maxAnisotropy;
+
+      const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+      bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+      bumpTex.anisotropy = maxAnisotropy;
+
+      return { colorTex, emissiveTex, bumpTex };
+    }
+
+    // 4C. 1024x1024 Wing Membrane Luminous Typography Texture
+    function createWingMembraneTexture(phrases, palette) {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, size, size);
+
+      const grad = ctx.createRadialGradient(100, 100, 40, 500, 500, 950);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+      grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.10)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.5;
+      for (let r = 160; r < 1100; r += 130) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI / 2);
+        ctx.stroke();
+      }
+
+      const joined = phrases.join('  •  ');
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = palette.runeHex;
+      ctx.shadowBlur = 10;
+
+      for (let i = 0; i < 24; i++) {
+        const y = 30 + i * 42;
+        const fontSize = (i % 4 === 0) ? 22 : 15;
+        ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
+        const shift = (i * 29) % joined.length;
+        const line = (joined.slice(shift) + '  •  ' + joined + '  •  ' + joined).slice(0, 110);
+        ctx.globalAlpha = (i % 4 === 0) ? 0.95 : 0.65;
+        ctx.fillText(line, 16, y);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = maxAnisotropy;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // 4D. Glyph Sprite Textures for Orbiting Glyphs & Dragon Wake
+    const GLYPH_SYMBOLS = ['Σ', '∂', '∫', 'λ', 'Ω', 'ℏ', '∞', '∇', 'Ψ', 'π', 'Δ', 'Φ', 'μ', 'ν', 'Λ', 'θ'];
+    function createGlyphTexture(symbol, palette) {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+      ctx.font = '600 76px "JetBrains Mono", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = palette.runeHex;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = palette.runeHotHex;
+      ctx.fillText(symbol, size / 2, size / 2 + 4);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Initial Texture Bake
+    let initialPhrases = getPhrases();
+    let accretionTextTex = createAccretionTypographyTexture(initialPhrases, currentPalette);
+    let dragonScaleTextures = createDragonScaleTextures(initialPhrases, currentPalette);
+    let wingMembraneTex = createWingMembraneTexture(initialPhrases, currentPalette);
+    let glyphTextures = GLYPH_SYMBOLS.map(s => createGlyphTexture(s, currentPalette));
+
+    // =========================================================================
+    // 5. DEEP SPACE NEBULA DOME & 4,500 TWINKLING STARFIELD
+    // =========================================================================
+    const nebulaUniforms = {
+      uTime: { value: 0 },
+      uColorA: { value: currentPalette.nebulaA.clone() },
+      uColorB: { value: currentPalette.nebulaB.clone() }
+    };
+
+    const nebulaSky = new THREE.Mesh(
+      new THREE.SphereGeometry(220, 32, 32),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: nebulaUniforms,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uColorA;
+          uniform vec3 uColorB;
+          varying vec3 vDir;
+
+          float hash(vec3 p) {
+            p = fract(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+          }
+          float noise(vec3 x) {
+            vec3 i = floor(x);
+            vec3 f = fract(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                  mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                  mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+              f.z
+            );
+          }
+          float fbm(vec3 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p *= 2.05;
+              a *= 0.5;
+            }
+            return v;
+          }
+          void main() {
+            vec3 p = vDir * 2.8 + vec3(uTime * 0.008, 0.0, 0.0);
+            float n1 = fbm(p);
+            float n2 = fbm(p * 1.9 + vec3(3.1, 1.7, 2.4));
+            float band = exp(-abs(vDir.y) * 3.2);
+            vec3 col = mix(vec3(0.006, 0.007, 0.012), uColorA, smoothstep(0.35, 0.85, n1) * band);
+            col += uColorB * smoothstep(0.45, 0.9, n2) * 0.65;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(nebulaSky);
+
+    const starCount = 4500;
+    const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    const starSize = new Float32Array(starCount);
+    const starPhase = new Float32Array(starCount);
+
+    const spectralColors = [
+      new THREE.Color('#cce4ff'),
+      new THREE.Color('#ffffff'),
+      new THREE.Color('#fff2d6'),
+      new THREE.Color('#ffd2a1'),
+      new THREE.Color('#a5c8ff')
+    ];
+
+    for (let i = 0; i < starCount; i++) {
+      const r = 65 + Math.random() * 145;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.cos(phi);
+      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+      const c = spectralColors[Math.floor(Math.random() * spectralColors.length)];
+      starCol[i * 3] = c.r;
+      starCol[i * 3 + 1] = c.g;
+      starCol[i * 3 + 2] = c.b;
+
+      starSize[i] = 0.7 + Math.pow(Math.random(), 2.8) * 3.0;
+      starPhase[i] = Math.random() * Math.PI * 2;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
+    starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhase, 1));
+
+    const starUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
+    };
+    const starMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexColors: true,
+      uniforms: starUniforms,
+      vertexShader: `
+        attribute float aSize;
+        attribute float aPhase;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vTwinkle;
+        void main() {
+          vColor = color;
+          vTwinkle = 0.65 + 0.35 * sin(uTime * 2.2 + aPhase);
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = aSize * uPixelRatio * (180.0 / -mvPosition.z);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vTwinkle;
+        void main() {
+          float d = length(gl_PointCoord - vec2(0.5));
+          if (d > 0.5) discard;
+          float alpha = pow(1.0 - d * 2.0, 2.2) * vTwinkle;
+          gl_FragColor = vec4(vColor, alpha);
+        }
+      `
+    });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    // =========================================================================
+    // 6. RELATIVISTIC BLACK HOLE, ACCRETION DISK, LENSING HALO & POLAR JETS
+    // =========================================================================
+    const blackHoleGroup = new THREE.Group();
+    scene.add(blackHoleGroup);
+
+    // 6A. Event Horizon Core with Razor-Sharp Fresnel Photon Ring
+    const eventHorizonUniforms = {
+      uTime: { value: 0 },
+      uPrimary: { value: currentPalette.primary.clone() },
+      uHot: { value: currentPalette.hot.clone() }
+    };
+
+    const eventHorizonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(3.75, 64, 64),
+      new THREE.ShaderMaterial({
+        uniforms: eventHorizonUniforms,
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vPos;
+          void main() {
+            vPos = position;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNormal = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uPrimary;
+          uniform vec3 uHot;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vPos;
+
+          void main() {
+            float ndotv = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+            float fresnel = pow(1.0 - ndotv, 4.8);
+            float razorRing = smoothstep(0.68, 0.98, 1.0 - ndotv);
+            float shimmer = 0.88 + 0.12 * sin(vPos.y * 8.0 - uTime * 4.5 + vPos.x * 5.0);
+            vec3 col = mix(vec3(0.0), uPrimary * 1.4, fresnel * shimmer);
+            col += uHot * pow(razorRing, 3.0) * 2.4;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    blackHoleGroup.add(eventHorizonMesh);
+
+    // 6B. Primary Accretion Disk (FBM Plasma + 2048px Typography + Doppler Beaming)
+    const accretionUniforms = {
+      uTime: { value: 0 },
+      uTextTex: { value: accretionTextTex },
+      uPrimary: { value: currentPalette.primary.clone() },
+      uSecondary: { value: currentPalette.secondary.clone() },
+      uHot: { value: currentPalette.hot.clone() }
+    };
+
+    const accretionMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: accretionUniforms,
+      vertexShader: `
+        varying vec3 vLocalPos;
+        void main() {
+          vLocalPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform sampler2D uTextTex;
+        uniform vec3 uPrimary;
+        uniform vec3 uSecondary;
+        uniform vec3 uHot;
+        varying vec3 vLocalPos;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p *= 2.03;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          float r = length(vLocalPos.xy);
+          float rNorm = clamp((r - 4.0) / 14.5, 0.0, 1.0);
+          if (r < 3.95 || r > 18.6) discard;
+
+          float angle = atan(vLocalPos.y, vLocalPos.x);
+
+          // Differential Keplerian swirl
+          float swirl = angle + uTime * (0.38 + (1.0 - rNorm) * 0.75) + (1.0 - rNorm) * 1.4;
+          vec2 textUV = vec2(0.5) + vec2(cos(swirl), sin(swirl)) * (0.12 + rNorm * 0.365);
+          float textSample = texture2D(uTextTex, textUV).a;
+
+          // Swirling plasma filaments
+          float spiralNoise = fbm(vec2(r * 1.35 - uTime * 0.45, angle * 3.0 + r * 0.55 - uTime * 0.6));
+          float fineStreaks = fbm(vec2(r * 3.8, angle * 6.0 + r * 1.1 - uTime * 1.1));
+          float plasma = smoothstep(0.22, 0.85, spiralNoise * 0.7 + fineStreaks * 0.45);
+
+          // Relativistic Doppler beaming
+          float doppler = clamp(0.68 - 0.45 * (vLocalPos.x / max(r, 0.001)), 0.35, 1.35);
+
+          float innerEdge = smoothstep(0.0, 0.08, rNorm);
+          float outerEdge = 1.0 - smoothstep(0.55, 1.0, rNorm);
+          float photonBoost = exp(-rNorm * 9.5) * 1.65;
+
+          vec3 baseColor = mix(uPrimary, uSecondary, smoothstep(0.15, 0.85, rNorm));
+          baseColor = mix(baseColor, uHot, clamp(photonBoost + (doppler - 0.85) * 0.7, 0.0, 1.0));
+
+          vec3 finalCol = baseColor * (plasma * 0.95 + photonBoost * 0.85) * doppler;
+          finalCol += mix(uPrimary, uHot, 0.75) * textSample * (1.25 + photonBoost * 0.6) * doppler;
+
+          float alpha = innerEdge * outerEdge * clamp(plasma * 0.82 + textSample * 0.95 + photonBoost, 0.0, 1.0);
+          gl_FragColor = vec4(finalCol, alpha);
+        }
+      `
+    });
+
+    const accretionDisk = new THREE.Mesh(
+      new THREE.RingGeometry(4.0, 18.6, 160, 16),
+      accretionMat
+    );
+    accretionDisk.rotation.x = -Math.PI / 2;
+    blackHoleGroup.add(accretionDisk);
+
+    // 6C. Gargantua Camera-Aligned Gravitational Lensing Halo
+    const lensingHaloGroup = new THREE.Group();
+    blackHoleGroup.add(lensingHaloGroup);
+
+    const lensingMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: accretionUniforms,
+      vertexShader: `
+        varying vec3 vPos;
+        void main() {
+          vPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform sampler2D uTextTex;
+        uniform vec3 uPrimary;
+        uniform vec3 uSecondary;
+        uniform vec3 uHot;
+        varying vec3 vPos;
+
+        void main() {
+          float r = length(vPos.xy);
+          float rNorm = clamp((r - 3.85) / 5.2, 0.0, 1.0);
+          if (r < 3.82 || r > 9.1) discard;
+
+          float angle = atan(vPos.y, vPos.x);
+          float archMask = pow(abs(sin(angle)), 0.75);
+
+          float swirl = angle + uTime * 0.55;
+          vec2 textUV = vec2(0.5) + vec2(cos(swirl), sin(swirl)) * (0.14 + rNorm * 0.28);
+          float textSample = texture2D(uTextTex, textUV).a;
+
+          float innerGlow = exp(-rNorm * 5.2);
+          float fade = smoothstep(0.0, 0.08, rNorm) * (1.0 - smoothstep(0.35, 1.0, rNorm));
+          float doppler = clamp(0.75 - 0.35 * cos(angle), 0.45, 1.25);
+
+          vec3 col = mix(uHot, uPrimary, smoothstep(0.0, 0.45, rNorm));
+          col = mix(col, uSecondary, smoothstep(0.45, 1.0, rNorm));
+          vec3 finalCol = col * (innerGlow * 1.4 + 0.35) * doppler + uHot * textSample * 0.9 * doppler;
+
+          float alpha = fade * archMask * clamp(innerGlow * 0.9 + textSample * 0.65, 0.0, 0.92);
+          gl_FragColor = vec4(finalCol, alpha);
+        }
+      `
+    });
+
+    const lensingHaloMesh = new THREE.Mesh(
+      new THREE.RingGeometry(3.82, 9.1, 128, 8),
+      lensingMat
+    );
+    lensingHaloGroup.add(lensingHaloMesh);
+
+    // 6D. Polar Relativistic Jets
+    const jetUniforms = {
+      uTime: { value: 0 },
+      uColor: { value: currentPalette.primary.clone() },
+      uHot: { value: currentPalette.hot.clone() }
+    };
+    const jetMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: jetUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform vec3 uHot;
+        varying vec2 vUv;
+        void main() {
+          float streak = sin(vUv.x * 38.0 + uTime * 3.0) * 0.5 + 0.5;
+          float flow = sin(vUv.y * 22.0 - uTime * 6.0) * 0.5 + 0.5;
+          float fade = pow(1.0 - vUv.y, 1.9) * smoothstep(0.0, 0.12, vUv.y);
+          vec3 col = mix(uColor, uHot, (1.0 - vUv.y) * 0.6);
+          float alpha = fade * (0.14 + 0.14 * streak * flow);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    const jetGeoTop = new THREE.CylinderGeometry(1.8, 0.25, 22, 24, 1, true);
+    jetGeoTop.translate(0, 14.5, 0);
+    blackHoleGroup.add(new THREE.Mesh(jetGeoTop, jetMat));
+
+    const jetGeoBot = new THREE.CylinderGeometry(0.25, 1.8, 22, 24, 1, true);
+    jetGeoBot.translate(0, -14.5, 0);
+    blackHoleGroup.add(new THREE.Mesh(jetGeoBot, jetMat));
+
+    // =========================================================================
+    // 7. 70-SEGMENT PROCEDURAL ASTRAL DRAGON (PARALLEL-TRANSPORT RIG)
+    // =========================================================================
+    const dragonGroup = new THREE.Group();
+    scene.add(dragonGroup);
+
+    const dragonScaleMat = new THREE.MeshStandardMaterial({
+      map: dragonScaleTextures.colorTex,
+      emissiveMap: dragonScaleTextures.emissiveTex,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveIntensity: 1.35,
+      bumpMap: dragonScaleTextures.bumpTex,
+      bumpScale: 0.14,
+      metalness: 0.78,
+      roughness: 0.28
+    });
+
+    const darkArmorMat = new THREE.MeshStandardMaterial({
+      color: '#0e1018',
+      metalness: 0.88,
+      roughness: 0.22,
+      emissive: currentPalette.secondary,
+      emissiveIntensity: 0.18
+    });
+
+    const spineGlowMat = new THREE.MeshStandardMaterial({
+      color: '#1a1a24',
+      emissive: currentPalette.primary,
+      emissiveIntensity: 1.9,
+      metalness: 0.6,
+      roughness: 0.25
+    });
+
+    const eyeGlowMat = new THREE.MeshBasicMaterial({
+      color: currentPalette.eyeColor
+    });
+
+    const wingMembraneMat = new THREE.MeshBasicMaterial({
+      map: wingMembraneTex,
+      color: currentPalette.wingTint,
+      transparent: true,
+      opacity: 0.78,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    // Parametric 3D Helical Coil Curve around Black Hole
+    function evalDragonCurve(u, time) {
+      const angle = time * 0.42 - u * Math.PI * 1.65;
+      const radius = 11.4 + Math.sin(u * Math.PI * 2.0 + time * 0.9) * 1.45;
+      const yWave = Math.sin(angle * 1.5 + time * 0.5) * 3.6 + Math.cos(u * Math.PI * 3.0 - time * 1.4) * 0.75;
+
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const tilt = 0.36;
+      const ty = yWave * Math.cos(tilt) - z * Math.sin(tilt);
+      const tz = yWave * Math.sin(tilt) + z * Math.cos(tilt);
+      return new THREE.Vector3(x, ty, tz);
+    }
+
+    function getSegmentRadius(t) {
+      if (t < 0.14) {
+        return 0.42 + Math.sin((t / 0.14) * Math.PI * 0.5) * 0.46;
+      } else if (t < 0.34) {
+        const k = (t - 0.14) / 0.20;
+        return 0.88 - k * 0.14;
+      } else {
+        const k = (t - 0.34) / 0.66;
+        return Math.max(0.06, 0.74 * Math.pow(1.0 - k, 1.45));
+      }
+    }
+
+    const NUM_SEGMENTS = 70;
+    const spineSegments = [];
+    const segmentGeos = {
+      body: new THREE.CylinderGeometry(0.88, 1.0, 1.15, 8, 1),
+      dorsal: new THREE.ConeGeometry(0.18, 1.0, 4),
+      ventral: new THREE.BoxGeometry(0.75, 0.22, 0.85)
+    };
+    segmentGeos.body.rotateX(Math.PI / 2);
+    segmentGeos.dorsal.rotateX(-0.55);
+
+    for (let i = 0; i < NUM_SEGMENTS; i++) {
+      const t = i / (NUM_SEGMENTS - 1);
+      const rad = getSegmentRadius(t);
+      const segGroup = new THREE.Group();
+
+      if (i > 0) {
+        const bodyMesh = new THREE.Mesh(segmentGeos.body, dragonScaleMat);
+        bodyMesh.scale.set(rad, rad * 0.92, 0.55);
+        segGroup.add(bodyMesh);
+
+        if (i < NUM_SEGMENTS - 8 && i % 2 === 0) {
+          const vent = new THREE.Mesh(segmentGeos.ventral, darkArmorMat);
+          vent.scale.set(rad * 0.9, rad * 0.55, 0.52);
+          vent.position.set(0, -rad * 0.72, 0);
+          segGroup.add(vent);
+        }
+
+        const spineH = (t < 0.35 ? 1.15 : 0.85) * (0.35 + rad * 1.1);
+        const dorsal = new THREE.Mesh(segmentGeos.dorsal, spineGlowMat);
+        dorsal.scale.set(rad * 0.85, spineH, rad * 0.95);
+        dorsal.position.set(0, rad * 0.88 + spineH * 0.28, -0.08);
+        segGroup.add(dorsal);
+      }
+
+      // Twin-bladed astral tail fin
+      if (i === NUM_SEGMENTS - 1) {
+        const finGeo = new THREE.BufferGeometry();
+        const finVerts = new Float32Array([
+          0, 0, 0,   0.95, 0.35, -1.6,   0, 0, -2.5,
+          0, 0, 0,  -0.95, 0.35, -1.6,   0, 0, -2.5,
+          0, 0, 0,   0, 0.75, -1.3,      0, 0, -2.3
+        ]);
+        const finUvs = new Float32Array([
+          0, 0,  1, 0.5,  0.5, 1,
+          0, 0,  1, 0.5,  0.5, 1,
+          0, 0,  1, 0.5,  0.5, 1
+        ]);
+        finGeo.setAttribute('position', new THREE.BufferAttribute(finVerts, 3));
+        finGeo.setAttribute('uv', new THREE.BufferAttribute(finUvs, 2));
+        finGeo.computeVertexNormals();
+        segGroup.add(new THREE.Mesh(finGeo, wingMembraneMat));
+      }
+
+      dragonGroup.add(segGroup);
+      spineSegments.push(segGroup);
+    }
+
+    // 7B. Multi-Part Sculpted Dragon Head
+    const headGroup = new THREE.Group();
+    spineSegments[0].add(headGroup);
+
+    const skullGeo = new THREE.ConeGeometry(0.66, 1.85, 6);
+    skullGeo.rotateX(Math.PI / 2);
+    const skullMesh = new THREE.Mesh(skullGeo, dragonScaleMat);
+    skullMesh.scale.set(1.0, 0.68, 1.0);
+    skullMesh.position.set(0, 0.14, 0.85);
+    headGroup.add(skullMesh);
+
+    const snoutGeo = new THREE.ConeGeometry(0.38, 1.45, 5);
+    snoutGeo.rotateX(Math.PI / 2);
+    const snoutMesh = new THREE.Mesh(snoutGeo, darkArmorMat);
+    snoutMesh.scale.set(0.95, 0.55, 1.0);
+    snoutMesh.position.set(0, 0.08, 1.55);
+    headGroup.add(snoutMesh);
+
+    [-1, 1].forEach(side => {
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.95), darkArmorMat);
+      brow.position.set(side * 0.36, 0.34, 0.62);
+      brow.rotation.set(0.12, side * -0.22, side * 0.25);
+      headGroup.add(brow);
+
+      const cheek = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.95, 4), dragonScaleMat);
+      cheek.rotation.set(-Math.PI / 2 - 0.15, 0, side * 0.45);
+      cheek.position.set(side * 0.56, -0.05, 0.1);
+      headGroup.add(cheek);
+
+      const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), eyeGlowMat);
+      eye.scale.set(0.65, 0.45, 1.65);
+      eye.position.set(side * 0.38, 0.20, 0.82);
+      eye.rotation.y = side * 0.28;
+      headGroup.add(eye);
+    });
+
+    const lowerJawGroup = new THREE.Group();
+    lowerJawGroup.position.set(0, -0.14, 0.25);
+    headGroup.add(lowerJawGroup);
+
+    const jawGeo = new THREE.ConeGeometry(0.46, 1.65, 5);
+    jawGeo.rotateX(Math.PI / 2);
+    const jawMesh = new THREE.Mesh(jawGeo, darkArmorMat);
+    jawMesh.scale.set(0.9, 0.42, 1.0);
+    jawMesh.position.set(0, -0.05, 0.85);
+    lowerJawGroup.add(jawMesh);
+
+    [-1, 1].forEach(side => {
+      const fang = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.28, 4), eyeGlowMat);
+      fang.position.set(side * 0.22, 0.12, 1.25);
+      lowerJawGroup.add(fang);
+    });
+
+    // Curved Twin Horns
+    const hornTipWorldTrackers = [];
+    [-1, 1].forEach(side => {
+      const hornGroup = new THREE.Group();
+      hornGroup.position.set(side * 0.34, 0.36, 0.2);
+      headGroup.add(hornGroup);
+
+      let prevPos = new THREE.Vector3(0, 0, 0);
+      for (let s = 0; s < 6; s++) {
+        const k = s / 5;
+        const nextPos = new THREE.Vector3(
+          side * (0.28 * k + 0.32 * k * k),
+          0.42 * k + 0.18 * Math.sin(k * Math.PI),
+          -2.45 * k
+        );
+        const dir = new THREE.Vector3().subVectors(nextPos, prevPos);
+        const len = dir.length();
+        const rBot = 0.14 * (1 - k * 0.72);
+        const rTop = 0.14 * (1 - (k + 0.18) * 0.72);
+        const seg = new THREE.Mesh(
+          new THREE.CylinderGeometry(Math.max(0.015, rTop), rBot, len * 1.12, 6),
+          s >= 4 ? spineGlowMat : darkArmorMat
+        );
+        seg.position.copy(prevPos).addScaledVector(dir, 0.5);
+        seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        hornGroup.add(seg);
+        prevPos = nextPos;
+      }
+      const tipMarker = new THREE.Object3D();
+      tipMarker.position.copy(prevPos);
+      hornGroup.add(tipMarker);
+      hornTipWorldTrackers.push(tipMarker);
+    });
+
+    // Flowing Energy Whiskers
+    const whiskerSegments = [[], []];
+    [-1, 1].forEach((side, wIdx) => {
+      const root = new THREE.Group();
+      root.position.set(side * 0.32, -0.02, 1.35);
+      headGroup.add(root);
+      let parent = root;
+      for (let k = 0; k < 10; k++) {
+        const segGroup = new THREE.Group();
+        segGroup.position.set(0, 0, k === 0 ? 0 : -0.42);
+        const mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.018 * (1 - k / 11), 0.024 * (1 - k / 11), 0.46, 5),
+          spineGlowMat
+        );
+        mesh.rotation.x = Math.PI / 2;
+        mesh.position.z = -0.21;
+        segGroup.add(mesh);
+        parent.add(segGroup);
+        whiskerSegments[wIdx].push(segGroup);
+        parent = segGroup;
+      }
+    });
+
+    // 7C. Articulated Sweeping Astral Wings
+    const wingPivots = [];
+    const wingTipTrackers = [];
+
+    function createAstralWing(side) {
+      const shoulderPivot = new THREE.Group();
+      shoulderPivot.position.set(side * 0.72, 0.35, 0);
+      spineSegments[14].add(shoulderPivot);
+
+      const upperArm = new THREE.Group();
+      shoulderPivot.add(upperArm);
+      const upperBone = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 2.8, 6), darkArmorMat);
+      upperBone.rotation.z = side * -Math.PI / 2;
+      upperBone.position.set(side * 1.4, 0.25, -0.2);
+      upperArm.add(upperBone);
+
+      const forearmPivot = new THREE.Group();
+      forearmPivot.position.set(side * 2.7, 0.45, -0.4);
+      upperArm.add(forearmPivot);
+
+      const fingerDirs = [
+        new THREE.Vector3(side * 3.6, 0.55, -0.4),
+        new THREE.Vector3(side * 3.1, 0.15, -1.9),
+        new THREE.Vector3(side * 2.1, -0.2, -3.1),
+        new THREE.Vector3(side * 0.9, -0.4, -3.4)
+      ];
+
+      fingerDirs.forEach((vec, idx) => {
+        const len = vec.length();
+        const bone = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.025, 0.085, len, 5),
+          idx === 0 ? spineGlowMat : darkArmorMat
+        );
+        bone.position.copy(vec).multiplyScalar(0.5);
+        bone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vec.clone().normalize());
+        forearmPivot.add(bone);
+      });
+
+      const memGeo = new THREE.BufferGeometry();
+      const verts = [];
+      const uvs = [];
+      const origin = new THREE.Vector3(0, 0, 0);
+      const shoulderBack = new THREE.Vector3(side * -2.2, -0.35, -2.5);
+
+      for (let i = 0; i < fingerDirs.length - 1; i++) {
+        const a = fingerDirs[i];
+        const b = fingerDirs[i + 1];
+        verts.push(origin.x, origin.y, origin.z, a.x, a.y, a.z, b.x, b.y, b.z);
+        uvs.push(0, 0, 1, i / 3, 1, (i + 1) / 3);
+      }
+      const lastF = fingerDirs[fingerDirs.length - 1];
+      verts.push(origin.x, origin.y, origin.z, lastF.x, lastF.y, lastF.z, shoulderBack.x, shoulderBack.y, shoulderBack.z);
+      uvs.push(0, 0, 1, 1, 0, 1);
+
+      memGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      memGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      memGeo.computeVertexNormals();
+      forearmPivot.add(new THREE.Mesh(memGeo, wingMembraneMat));
+
+      const tipMarker = new THREE.Object3D();
+      tipMarker.position.copy(fingerDirs[0]);
+      forearmPivot.add(tipMarker);
+      wingTipTrackers.push(tipMarker);
+
+      return { shoulderPivot, forearmPivot, side };
+    }
+
+    wingPivots.push(createAstralWing(1));
+    wingPivots.push(createAstralWing(-1));
+
+    // 7D. Four Articulated Clawed Limbs
+    const limbs = [];
+    function createClawedLimb(segIndex, side, isFront) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.62, -0.45, 0);
+      spineSegments[segIndex].add(hip);
+
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 1.05, 6), dragonScaleMat);
+      upper.position.set(side * 0.22, -0.45, isFront ? 0.25 : -0.2);
+      upper.rotation.set(isFront ? 0.45 : -0.35, 0, side * 0.35);
+      hip.add(upper);
+
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.95, 6), darkArmorMat);
+      lower.position.set(side * 0.38, -1.05, isFront ? 0.55 : -0.45);
+      lower.rotation.set(isFront ? -0.3 : 0.4, 0, side * 0.1);
+      hip.add(lower);
+
+      for (let t = -1; t <= 1; t++) {
+        const talon = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.36, 4), spineGlowMat);
+        talon.position.set(side * 0.42 + t * 0.11, -1.52, isFront ? 0.72 : -0.35);
+        talon.rotation.x = Math.PI * 0.72;
+        hip.add(talon);
+      }
+      limbs.push({ hip, side, isFront });
+    }
+    createClawedLimb(14, 1, true);
+    createClawedLimb(14, -1, true);
+    createClawedLimb(34, 1, false);
+    createClawedLimb(34, -1, false);
+
+    // =========================================================================
+    // 8. 320 ORBITING 3D MATHEMATICAL GLYPHS & WAKE PARTICLE TRAIL
+    // =========================================================================
+    const orbitingGlyphs = [];
+    const glyphGroup = new THREE.Group();
+    scene.add(glyphGroup);
+
+    const ORBIT_GLYPH_COUNT = 320;
+    for (let i = 0; i < ORBIT_GLYPH_COUNT; i++) {
+      const texIdx = i % glyphTextures.length;
+      const mat = new THREE.SpriteMaterial({
+        map: glyphTextures[texIdx],
+        color: '#ffffff',
+        transparent: true,
+        opacity: 0.45 + Math.random() * 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      const radius = 5.4 + Math.pow(Math.random(), 1.35) * 19.5;
+      const angle = Math.random() * Math.PI * 2;
+      const inclination = (Math.random() - 0.5) * 0.95;
+      const yOffset = (Math.random() - 0.5) * 4.5;
+      const scale = 0.35 + Math.random() * 0.55;
+      sprite.scale.set(scale, scale, 1);
+
+      glyphGroup.add(sprite);
+      orbitingGlyphs.push({
+        sprite,
+        texIdx,
+        radius,
+        angle,
+        inclination,
+        yOffset,
+        omega: 2.6 / Math.pow(radius, 1.35)
+      });
+    }
+
+    const WAKE_COUNT = 180;
+    const wakeParticles = [];
+    const wakeGroup = new THREE.Group();
+    scene.add(wakeGroup);
+
+    for (let i = 0; i < WAKE_COUNT; i++) {
+      const texIdx = i % glyphTextures.length;
+      const mat = new THREE.SpriteMaterial({
+        map: glyphTextures[texIdx],
+        color: currentPalette.hot,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(0.35, 0.35, 1);
+      wakeGroup.add(sprite);
+      wakeParticles.push({
+        sprite,
+        texIdx,
+        vel: new THREE.Vector3(),
+        life: 0,
+        maxLife: 1.4 + Math.random() * 1.2
+      });
+    }
+    let wakeCursor = 0;
+    const tmpWorldPos = new THREE.Vector3();
+
+    function emitWakeParticle(originPos, scaleBase) {
+      const p = wakeParticles[wakeCursor];
+      wakeCursor = (wakeCursor + 1) % WAKE_COUNT;
+      p.sprite.position.copy(originPos);
+      p.vel.set(
+        (Math.random() - 0.5) * 0.8,
+        (Math.random() - 0.5) * 0.8,
+        (Math.random() - 0.5) * 0.8
+      );
+      p.life = p.maxLife;
+      const s = scaleBase * (0.7 + Math.random() * 0.6);
+      p.sprite.scale.set(s, s, 1);
+    }
+
+    // =========================================================================
+    // 9. SIMULATION STEP (USED BY BOTH LIVE LOOP & DETERMINISTIC EXPORTER)
+    // =========================================================================
+    const spinePoints = new Array(NUM_SEGMENTS);
+    const tangentVec = new THREE.Vector3();
+    const normalVec = new THREE.Vector3();
+    const binormalVec = new THREE.Vector3();
+    const prevTangent = new THREE.Vector3();
+    const rotQuat = new THREE.Quaternion();
+    const basisMat = new THREE.Matrix4();
+
+    const desiredCamPos = new THREE.Vector3();
+    const desiredTarget = new THREE.Vector3();
+    const headWorldPos = new THREE.Vector3();
+    const shoulderWorldPos = new THREE.Vector3();
+
+    function updateDragon(t, dt) {
+      for (let i = 0; i < NUM_SEGMENTS; i++) {
+        const u = i / (NUM_SEGMENTS - 1);
+        spinePoints[i] = evalDragonCurve(u, t);
+      }
+
+      // Parallel-transport frames along spine for zero gimbal twist
+      for (let i = 0; i < NUM_SEGMENTS; i++) {
+        if (i === 0) {
+          tangentVec.subVectors(spinePoints[0], spinePoints[1]).normalize();
+          const upRef = new THREE.Vector3(0, 1, 0);
+          binormalVec.crossVectors(upRef, tangentVec).normalize();
+          normalVec.crossVectors(tangentVec, binormalVec).normalize();
+        } else {
+          if (i < NUM_SEGMENTS - 1) {
+            tangentVec.subVectors(spinePoints[i - 1], spinePoints[i + 1]).normalize();
+          } else {
+            tangentVec.subVectors(spinePoints[i - 1], spinePoints[i]).normalize();
+          }
+          rotQuat.setFromUnitVectors(prevTangent, tangentVec);
+          normalVec.applyQuaternion(rotQuat).normalize();
+          binormalVec.crossVectors(normalVec, tangentVec).normalize();
+          normalVec.crossVectors(tangentVec, binormalVec).normalize();
+        }
+        prevTangent.copy(tangentVec);
+
+        basisMat.makeBasis(binormalVec, normalVec, tangentVec);
+        const seg = spineSegments[i];
+        seg.position.copy(spinePoints[i]);
+        seg.quaternion.setFromRotationMatrix(basisMat);
+      }
+
+      // Ensure world matrices are fresh for accurate wake emission & Dragon Track camera
+      dragonGroup.updateMatrixWorld(true);
+
+      lowerJawGroup.rotation.x = 0.08 + Math.sin(t * 2.4) * 0.07;
+      whiskerSegments.forEach((chain, wIdx) => {
+        const side = wIdx === 0 ? -1 : 1;
+        chain.forEach((seg, k) => {
+          seg.rotation.y = side * 0.08 + Math.sin(t * 4.2 - k * 0.55) * 0.14;
+          seg.rotation.x = Math.cos(t * 3.1 - k * 0.45) * 0.09;
+        });
+      });
+
+      const flapPhase = t * 2.3;
+      wingPivots.forEach(({ shoulderPivot, forearmPivot, side }) => {
+        shoulderPivot.rotation.z = side * (0.28 + Math.sin(flapPhase) * 0.46);
+        shoulderPivot.rotation.y = side * (-0.18 + Math.cos(flapPhase) * 0.14);
+        forearmPivot.rotation.z = side * (Math.sin(flapPhase - 0.75) * 0.36);
+      });
+
+      limbs.forEach(({ hip, isFront }) => {
+        hip.rotation.x = Math.sin(t * 2.3 + (isFront ? 0 : Math.PI)) * 0.18;
+      });
+
+      if (dt > 0) {
+        spineSegments[NUM_SEGMENTS - 1].getWorldPosition(tmpWorldPos);
+        emitWakeParticle(tmpWorldPos, 0.48);
+
+        if (Math.random() < 0.65) {
+          wingTipTrackers.forEach(tracker => {
+            tracker.getWorldPosition(tmpWorldPos);
+            emitWakeParticle(tmpWorldPos, 0.36);
+          });
+        }
+        if (Math.random() < 0.35) {
+          hornTipWorldTrackers.forEach(tracker => {
+            tracker.getWorldPosition(tmpWorldPos);
+            emitWakeParticle(tmpWorldPos, 0.25);
+          });
+        }
+      }
+
+      for (let i = 0; i < WAKE_COUNT; i++) {
+        const p = wakeParticles[i];
+        if (p.life > 0) {
+          p.life -= dt;
+          p.sprite.position.addScaledVector(p.vel, dt);
+          const ratio = Math.max(0, p.life / p.maxLife);
+          p.sprite.material.opacity = ratio * 0.85;
+        } else {
+          p.sprite.material.opacity = 0;
+        }
+      }
+    }
+
+    function updateCamera(t, camDt) {
+      if (cameraMode === 'free') {
+        controls.update();
+        return;
+      }
+
+      // Slightly pull back on portrait aspect ratios so the black hole & dragon stay hero-centered
+      const portraitPull = camera.aspect < 0.85 ? 1.18 : 1.0;
+
+      if (cameraMode === 'cinematic') {
+        const angle = t * 0.16;
+        desiredCamPos.set(
+          Math.cos(angle) * 29.5 * portraitPull,
+          (8.5 + Math.sin(t * 0.25) * 4.5) * portraitPull,
+          Math.sin(angle) * 29.5 * portraitPull
+        );
+        desiredTarget.set(0, 0, 0);
+      } else if (cameraMode === 'dragon') {
+        spineSegments[0].getWorldPosition(headWorldPos);
+        spineSegments[10].getWorldPosition(shoulderWorldPos);
+        const dir = new THREE.Vector3().subVectors(headWorldPos, shoulderWorldPos).normalize();
+        const radial = headWorldPos.clone().normalize();
+        desiredCamPos.copy(headWorldPos)
+          .addScaledVector(dir, 5.2 * portraitPull)
+          .addScaledVector(radial, 4.8 * portraitPull)
+          .add(new THREE.Vector3(0, 2.2, 0));
+        desiredTarget.copy(headWorldPos).lerp(new THREE.Vector3(0, 0, 0), 0.32);
+      } else if (cameraMode === 'horizon') {
+        const angle = t * 0.11 + 0.8;
+        desiredCamPos.set(
+          Math.cos(angle) * 23.0 * portraitPull,
+          1.6 + Math.sin(t * 0.2) * 0.8,
+          Math.sin(angle) * 23.0 * portraitPull
+        );
+        desiredTarget.set(0, 0.5, 0);
+      }
+
+      const lerpFactor = 1.0 - Math.exp(-camDt * 3.2);
+      camera.position.lerp(desiredCamPos, lerpFactor);
+      controls.target.lerp(desiredTarget, lerpFactor);
+      controls.update();
+    }
+
+    // Unified single-frame step used by both live loop and deterministic exporter
+    function stepSimulation(simDt, camDt) {
+      simTime += simDt;
+
+      eventHorizonUniforms.uTime.value = simTime;
+      accretionUniforms.uTime.value = simTime;
+      jetUniforms.uTime.value = simTime;
+      nebulaUniforms.uTime.value = simTime;
+      starUniforms.uTime.value = simTime;
+
+      for (let i = 0; i < ORBIT_GLYPH_COUNT; i++) {
+        const g = orbitingGlyphs[i];
+        g.angle += g.omega * simDt;
+        const x = Math.cos(g.angle) * g.radius;
+        const z = Math.sin(g.angle) * g.radius;
+        const y = g.yOffset + Math.sin(g.angle + g.inclination * 4.0) * g.radius * Math.sin(g.inclination) * 0.45;
+        g.sprite.position.set(x, y, z);
+      }
+
+      updateDragon(simTime, simDt);
+      updateCamera(simTime, camDt);
+      lensingHaloGroup.lookAt(camera.position);
+      composer.render();
+    }
+
+    // =========================================================================
+    // 10. PALETTE, TYPOGRAPHY FORGE & HUD INTERACTION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+    }
+
+    function rebuildAllTypographyTextures() {
+      const phrases = getPhrases();
+
+      accretionTextTex.dispose();
+      dragonScaleTextures.colorTex.dispose();
+      dragonScaleTextures.emissiveTex.dispose();
+      dragonScaleTextures.bumpTex.dispose();
+      wingMembraneTex.dispose();
+      glyphTextures.forEach(t => t.dispose());
+
+      accretionTextTex = createAccretionTypographyTexture(phrases, currentPalette);
+      dragonScaleTextures = createDragonScaleTextures(phrases, currentPalette);
+      wingMembraneTex = createWingMembraneTexture(phrases, currentPalette);
+      glyphTextures = GLYPH_SYMBOLS.map(s => createGlyphTexture(s, currentPalette));
+
+      accretionUniforms.uTextTex.value = accretionTextTex;
+      dragonScaleMat.map = dragonScaleTextures.colorTex;
+      dragonScaleMat.emissiveMap = dragonScaleTextures.emissiveTex;
+      dragonScaleMat.bumpMap = dragonScaleTextures.bumpTex;
+      dragonScaleMat.needsUpdate = true;
+
+      wingMembraneMat.map = wingMembraneTex;
+      wingMembraneMat.needsUpdate = true;
+
+      orbitingGlyphs.forEach(g => {
+        g.sprite.material.map = glyphTextures[g.texIdx];
+        g.sprite.material.needsUpdate = true;
+      });
+      wakeParticles.forEach(p => {
+        p.sprite.material.map = glyphTextures[p.texIdx];
+        p.sprite.material.color.copy(currentPalette.hot);
+        p.sprite.material.needsUpdate = true;
+      });
+    }
+
+    function applyPalette(key) {
+      currentPaletteKey = key;
+      currentPalette = PALETTES[key];
+
+      eventHorizonUniforms.uPrimary.value.copy(currentPalette.primary);
+      eventHorizonUniforms.uHot.value.copy(currentPalette.hot);
+
+      accretionUniforms.uPrimary.value.copy(currentPalette.primary);
+      accretionUniforms.uSecondary.value.copy(currentPalette.secondary);
+      accretionUniforms.uHot.value.copy(currentPalette.hot);
+
+      jetUniforms.uColor.value.copy(currentPalette.primary);
+      jetUniforms.uHot.value.copy(currentPalette.hot);
+
+      nebulaUniforms.uColorA.value.copy(currentPalette.nebulaA);
+      nebulaUniforms.uColorB.value.copy(currentPalette.nebulaB);
+
+      singularityLight.color.copy(currentPalette.primary);
+      rimLightTop.color.copy(currentPalette.hot);
+      rimLightBottom.color.copy(currentPalette.secondary);
+
+      darkArmorMat.emissive.copy(currentPalette.secondary);
+      spineGlowMat.emissive.copy(currentPalette.primary);
+      eyeGlowMat.color.copy(currentPalette.eyeColor);
+      wingMembraneMat.color.copy(currentPalette.wingTint);
+
+      const dot = document.getElementById('accent-dot');
+      dot.style.backgroundColor = currentPalette.accentCss;
+      dot.style.boxShadow = `0 0 12px ${currentPalette.accentCss}`;
+
+      rebuildAllTypographyTextures();
+
+      document.querySelectorAll('.pal-btn').forEach(btn => {
+        const active = btn.dataset.palette === key;
+        btn.className = active
+          ? 'pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/18 border border-white/50 text-white transition flex flex-col items-center gap-1 cursor-pointer'
+          : 'pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer';
+      });
+    }
+
+    function setCameraMode(mode) {
+      cameraMode = mode;
+      document.getElementById('cam-status').textContent = mode === 'free' ? 'MANUAL' : 'AUTO';
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        const active = btn.dataset.cam === mode;
+        btn.className = active
+          ? 'cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-amber-500/20 border border-amber-400/50 text-amber-200 transition cursor-pointer'
+          : 'cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+    }
+
+    // HUD Visibility & Mobile Drawer State
+    let hudVisible = true;
+    // Start with controls drawer collapsed on mobile so viewport stays clean and uncluttered
+    let drawerOpen = !isMobileDevice;
+
+    function syncHudVisibility() {
+      const watermark = document.getElementById('watermark');
+      const topActions = document.getElementById('top-actions');
+      const hudPanel = document.getElementById('hud-panel');
+
+      watermark.classList.toggle('hud-hidden', !hudVisible);
+      topActions.classList.toggle('hud-hidden', !hudVisible);
+      hudPanel.classList.toggle('hud-hidden', !hudVisible || !drawerOpen);
+      document.getElementById('drawer-btn-label').textContent = drawerOpen ? 'Close' : 'Controls';
+    }
+    syncHudVisibility();
+
+    function hideAllHud() {
+      hudVisible = false;
+      syncHudVisibility();
+      showToast('HUD hidden — double-tap anywhere (or press H) to restore');
+    }
+
+    function restoreAllHud() {
+      if (!hudVisible) {
+        hudVisible = true;
+        syncHudVisibility();
+        showToast('HUD restored');
+      }
+    }
+
+    document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
+      drawerOpen = !drawerOpen;
+      syncHudVisibility();
+    });
+
+    document.getElementById('btn-hide-hud').addEventListener('click', hideAllHud);
+
+    // Double-tap on canvas (Mobile touch + Desktop dblclick) to restore hidden HUD
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    renderer.domElement.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const touch = e.changedTouches[0];
+      const now = performance.now();
+      const dist = Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY);
+      if (now - lastTapTime < 340 && dist < 32) {
+        if (!hudVisible) {
+          restoreAllHud();
+        }
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+        lastTapX = touch.clientX;
+        lastTapY = touch.clientY;
+      }
+    }, { passive: true });
+
+    renderer.domElement.addEventListener('dblclick', () => {
+      if (!hudVisible) restoreAllHud();
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+      if (e.key.toLowerCase() === 'h') {
+        if (hudVisible) hideAllHud();
+        else restoreAllHud();
+      }
+      if (e.code === 'Space' && !isExporting) {
+        e.preventDefault();
+        isPaused = !isPaused;
+        document.getElementById('pause-label').textContent = isPaused ? 'Resume' : 'Pause';
+      }
+    });
+
+    // Standard HUD Control Bindings
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => setCameraMode(btn.dataset.cam));
+    });
+
+    document.querySelectorAll('.pal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyPalette(btn.dataset.palette);
+        showToast(`Palette shifted: ${PALETTES[btn.dataset.palette].name}`);
+      });
+    });
+
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      animSpeed = parseFloat(e.target.value);
+      document.getElementById('val-speed').textContent = `${animSpeed.toFixed(2)}x`;
+    });
+
+    document.getElementById('slider-bloom').addEventListener('input', (e) => {
+      userBloomStrength = parseFloat(e.target.value);
+      bloomPass.strength = userBloomStrength;
+      document.getElementById('val-bloom').textContent = userBloomStrength.toFixed(2);
+    });
+
+    document.getElementById('btn-forge').addEventListener('click', () => {
+      rebuildAllTypographyTextures();
+      showToast('Typography forged onto scales, wings & accretion disk');
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      isPaused = !isPaused;
+      document.getElementById('pause-label').textContent = isPaused ? 'Resume' : 'Pause';
+    });
+
+    // 4K PNG Snapshot Export
+    document.getElementById('btn-snapshot').addEventListener('click', () => {
+      if (isExporting) return;
+      showToast('Rendering 4K PNG snapshot...');
+      setTimeout(() => {
+        const origW = window.innerWidth;
+        const origH = window.innerHeight;
+        const origPR = renderer.getPixelRatio();
+        const origFov = camera.fov;
+
+        const aspect = origW / origH;
+        const maxLongEdge = Math.min(3840, MAX_SAFE_W, MAX_SAFE_H);
+        const targetW = aspect >= 1 ? maxLongEdge : Math.round(maxLongEdge * aspect);
+        const targetH = aspect >= 1 ? Math.round(maxLongEdge / aspect) : maxLongEdge;
+
+        try {
+          renderer.setPixelRatio(1);
+          renderer.setSize(targetW, targetH, false);
+          composer.setSize(targetW, targetH);
+          starUniforms.uPixelRatio.value = targetW / origW;
+          camera.aspect = targetW / targetH;
+          camera.fov = computeAdaptiveFov(camera.aspect);
+          camera.updateProjectionMatrix();
+          composer.render();
+
+          const dataURL = renderer.domElement.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = `astral-singularity-4k-${Date.now()}.png`;
+          link.href = dataURL;
+          link.click();
+          showToast(`PNG snapshot saved (${targetW}×${targetH})`);
+        } catch (err) {
+          showToast('Snapshot failed — GPU memory limit exceeded');
+        } finally {
+          renderer.setPixelRatio(origPR);
+          renderer.setSize(origW, origH, false);
+          composer.setSize(origW, origH);
+          starUniforms.uPixelRatio.value = origPR;
+          camera.aspect = origW / origH;
+          camera.fov = origFov;
+          camera.updateProjectionMatrix();
+        }
+      }, 60);
+    });
+
+    // =========================================================================
+    // 11. BUILT-IN DETERMINISTIC WEBCODECS MP4 & MEDIARECORDER EXPORT STUDIO
+    // =========================================================================
+    const EXPORT_PRESETS = {
+      reels_1080:  { label: 'Reels / Shorts (9:16)', w: 1080, h: 1920, tag: '9x16-1080p' },
+      reels_4k:    { label: '4K Vertical (9:16)',    w: 2160, h: 3840, tag: '9x16-4K' },
+      x_1080:      { label: 'X / YouTube (16:9)',    w: 1920, h: 1080, tag: '16x9-1080p' },
+      x_4k:        { label: '4K UHD (16:9)',         w: 3840, h: 2160, tag: '16x9-4K' },
+      square_1080: { label: 'Square Feed (1:1)',     w: 1080, h: 1080, tag: '1x1-1080p' },
+      master_8k:   { label: '8K Master (16:9)',      w: 7680, h: 4320, tag: '16x9-8K' }
+    };
+
+    const exportState = {
+      presetKey: isMobileDevice ? 'reels_1080' : 'x_1080',
+      fps: 60,
+      duration: 10,
+      bitrate: 25000000,
+      hdrPop: true,
+      cancelled: false,
+      lastBlobUrl: null,
+      lastBlob: null,
+      lastFilename: ''
+    };
+
+    const modalBackdrop = document.getElementById('export-modal-backdrop');
+    const viewConfig = document.getElementById('export-view-config');
+    const viewProgress = document.getElementById('export-view-progress');
+    const viewResult = document.getElementById('export-view-result');
+    const warningBox = document.getElementById('export-warning-box');
+    const btnStartRender = document.getElementById('btn-start-render');
+
+    function showModalView(viewName) {
+      viewConfig.classList.toggle('hidden', viewName !== 'config');
+      viewProgress.classList.toggle('hidden', viewName !== 'progress');
+      viewResult.classList.toggle('hidden', viewName !== 'result');
+    }
+
+    function openExportModal() {
+      modalBackdrop.classList.remove('hidden');
+      modalBackdrop.classList.add('flex');
+      showModalView('config');
+      updateExportConfigUI();
+    }
+
+    function closeExportModal() {
+      if (isExporting) {
+        exportState.cancelled = true;
+      }
+      modalBackdrop.classList.add('hidden');
+      modalBackdrop.classList.remove('flex');
+      const vid = document.getElementById('result-video-preview');
+      vid.pause();
+    }
+
+    document.getElementById('btn-open-export-top').addEventListener('click', openExportModal);
+    document.getElementById('btn-open-export-hud').addEventListener('click', openExportModal);
+    document.getElementById('btn-close-export').addEventListener('click', closeExportModal);
+    document.getElementById('btn-render-another').addEventListener('click', () => {
+      const vid = document.getElementById('result-video-preview');
+      vid.pause();
+      showModalView('config');
+      updateExportConfigUI();
+    });
+
+    // Capability display inside modal
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    document.getElementById('cap-engine').textContent = hasWebCodecs
+      ? 'Engine: WebCodecs H.264 MP4 Ready'
+      : 'Engine: MediaRecorder Fallback';
+    document.getElementById('cap-engine').className = hasWebCodecs ? 'text-emerald-300' : 'text-amber-300';
+    document.getElementById('cap-gpu').textContent = `Max GL: ${MAX_SAFE_W}×${MAX_SAFE_H}`;
+
+    function updateExportConfigUI() {
+      const preset = EXPORT_PRESETS[exportState.presetKey];
+
+      // Preset buttons
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === exportState.presetKey;
+        btn.className = active
+          ? 'preset-btn text-left p-2.5 rounded-xl border bg-amber-500/20 border-amber-400/70 text-white transition cursor-pointer'
+          : 'preset-btn text-left p-2.5 rounded-xl border bg-white/5 border-white/10 text-white/75 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      // FPS buttons
+      document.querySelectorAll('.fps-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.fps, 10) === exportState.fps;
+        btn.className = active
+          ? 'fps-btn py-2 rounded-xl text-xs font-mono-code border bg-amber-500/20 border-amber-400/70 text-amber-200 transition cursor-pointer'
+          : 'fps-btn py-2 rounded-xl text-xs font-mono-code border bg-white/5 border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      // Duration buttons
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.dur, 10) === exportState.duration;
+        btn.className = active
+          ? 'dur-btn py-2 rounded-xl text-[11px] font-mono-code border bg-amber-500/20 border-amber-400/70 text-amber-200 transition cursor-pointer'
+          : 'dur-btn py-2 rounded-xl text-[11px] font-mono-code border bg-white/5 border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      // Bitrate buttons
+      document.querySelectorAll('.bps-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.bps, 10) === exportState.bitrate;
+        btn.className = active
+          ? 'bps-btn py-2 rounded-xl text-[11px] font-medium border bg-amber-500/20 border-amber-400/70 text-amber-200 transition cursor-pointer'
+          : 'bps-btn py-2 rounded-xl text-[11px] font-medium border bg-white/5 border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      // Frame & size estimate
+      const totalFrames = exportState.fps * exportState.duration;
+      const estMB = ((exportState.bitrate / 8) * exportState.duration) / (1024 * 1024);
+      document.getElementById('summary-frames').textContent = `${totalFrames} frames @ ${preset.w}×${preset.h}`;
+      document.getElementById('summary-size').textContent = `Est. ~${Math.max(1, Math.round(estMB * 0.65))}–${Math.round(estMB)} MB`;
+
+      // Hardware MAX_RENDERBUFFER_SIZE / MAX_VIEWPORT_DIMS & Mobile VRAM checks
+      const exceedsHardware = preset.w > MAX_SAFE_W || preset.h > MAX_SAFE_H;
+      const isHeavyMobile = isMobileDevice && (preset.w * preset.h >= 2160 * 3840);
+
+      if (exceedsHardware) {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-rose-500/15 border-rose-400/50 text-rose-200';
+        warningBox.innerHTML = `<strong>Hardware Limit Exceeded:</strong> Your device's WebGL framebuffer caps at <strong>${MAX_SAFE_W}×${MAX_SAFE_H}</strong> (MAX_RENDERBUFFER_SIZE / MAX_VIEWPORT_DIMS). Select a lower preset such as 1080p or 4K to avoid GPU context loss.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = true;
+      } else if (exportState.presetKey === 'master_8k') {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-amber-500/15 border-amber-400/50 text-amber-200';
+        warningBox.innerHTML = `<strong>8K VRAM &amp; Encoder Notice:</strong> 7680×4320 with multi-pass Bloom requires heavy GPU VRAM and desktop H.264 High Level 6.2 support. On mobile devices, this may crash the browser tab—<strong>1080×1920</strong> or <strong>2160×3840</strong> is recommended for X/Instagram.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = false;
+      } else if (isHeavyMobile) {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-amber-500/12 border-amber-400/40 text-amber-200';
+        warningBox.innerHTML = `<strong>Mobile 4K Tip:</strong> 4K rendering works on flagship phones, though it takes longer per frame and uses significant RAM. If your phone stalls, switch to <strong>1080×1920</strong> (native Reels/X resolution).`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = false;
+      } else {
+        warningBox.classList.add('hidden');
+        btnStartRender.disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exportState.presetKey = btn.dataset.preset;
+        updateExportConfigUI();
+      });
+    });
+    document.querySelectorAll('.fps-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exportState.fps = parseInt(btn.dataset.fps, 10);
+        updateExportConfigUI();
+      });
+    });
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exportState.duration = parseInt(btn.dataset.dur, 10);
+        updateExportConfigUI();
+      });
+    });
+    document.querySelectorAll('.bps-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exportState.bitrate = parseInt(btn.dataset.bps, 10);
+        updateExportConfigUI();
+      });
+    });
+    document.getElementById('toggle-hdr-pop').addEventListener('change', (e) => {
+      exportState.hdrPop = e.target.checked;
+    });
+
+    // Helper: Find best supported H.264 VideoEncoder config across AVC levels & acceleration modes
+    async function findSupportedH264Config(width, height, fps, bitrate) {
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
+        return null;
+      }
+      // AVC levels ordered from high (4K/8K/60fps) down to baseline (1080p)
+      const codecCandidates = [
+        'avc1.640034', // High Profile Level 5.2 (4K60)
+        'avc1.640033', // High Profile Level 5.1 (4K30)
+        'avc1.64002a', // High Profile Level 4.2 (1080p60)
+        'avc1.4d002a', // Main Profile Level 4.2
+        'avc1.42001f'  // Baseline Profile Level 3.1
+      ];
+      const accelModes = ['prefer-hardware', 'no-preference', 'prefer-software'];
+
+      for (const hardwareAcceleration of accelModes) {
+        for (const codec of codecCandidates) {
+          const config = {
+            codec,
+            width,
+            height,
+            bitrate,
+            framerate: fps,
+            hardwareAcceleration,
+            avc: { format: 'avc' }
+          };
+          try {
+            const support = await VideoEncoder.isConfigSupported(config);
+            if (support && support.supported) {
+              return support.config || config;
+            }
+          } catch (_) {
+            // Try next candidate
+          }
+        }
+      }
+      return null;
+    }
+
+    function updateProgressUI(frameIdx, totalFrames, startTimeMs, subText) {
+      const pct = Math.min(100, Math.round((frameIdx / totalFrames) * 100));
+      document.getElementById('export-progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-frame-text').textContent = `Frame ${frameIdx} / ${totalFrames}`;
+      document.getElementById('progress-pct-text').textContent = `${pct}%`;
+
+      if (frameIdx > 2) {
+        const elapsedSec = (performance.now() - startTimeMs) / 1000;
+        const rate = frameIdx / Math.max(elapsedSec, 0.01);
+        const remSec = Math.max(0, Math.ceil((totalFrames - frameIdx) / rate));
+        document.getElementById('progress-eta-text').textContent = remSec >= 60
+          ? `ETA ${Math.floor(remSec / 60)}m ${remSec % 60}s`
+          : `ETA ${remSec}s`;
+      } else {
+        document.getElementById('progress-eta-text').textContent = 'ETA --';
+      }
+
+      if (subText) {
+        document.getElementById('progress-sub-status').textContent = subText;
+      }
+    }
+
+    // Engine 1: Deterministic WebCodecs H.264 MP4 via mp4-muxer
+    async function runWebCodecsExport(width, height, fps, duration, bitrate) {
+      const codecConfig = await findSupportedH264Config(width, height, fps, bitrate);
+      if (!codecConfig) {
+        throw new Error('No supported H.264 WebCodecs config for this resolution');
+      }
+
+      // Dynamically import mp4-muxer from CDN
+      const { Muxer, ArrayBufferTarget } = await import(
+        'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs'
+      );
+
+      document.getElementById('engine-badge').textContent = 'WebCodecs H.264 MP4';
+
+      const target = new ArrayBufferTarget();
+      const muxer = new Muxer({
+        target,
+        video: {
+          codec: 'avc',
+          width,
+          height
+        },
+        fastStart: 'in-memory',
+        firstTimestampBehavior: 'offset'
+      });
+
+      let encoderError = null;
+      const encoder = new VideoEncoder({
+        output: (chunk, meta) => {
+          muxer.addVideoChunk(chunk, meta);
+        },
+        error: (err) => {
+          encoderError = err;
+        }
+      });
+
+      encoder.configure(codecConfig);
+
+      const totalFrames = fps * duration;
+      const dt = 1 / fps;
+      const simDt = dt * (animSpeed > 0 ? animSpeed : 1.0);
+      const frameDurationUs = Math.round(1_000_000 / fps);
+      const keyFrameInterval = fps * 2;
+      const startMs = performance.now();
+
+      try {
+        for (let i = 0; i < totalFrames; i++) {
+          if (exportState.cancelled) {
+            throw new Error('CANCELLED');
+          }
+          if (encoderError) {
+            throw encoderError;
+          }
+
+          // Respect encoder backpressure so mobile RAM never spikes
+          while (encoder.encodeQueueSize > 4 && !exportState.cancelled && !encoderError) {
+            await new Promise(r => setTimeout(r, 12));
+          }
+          if (exportState.cancelled) throw new Error('CANCELLED');
+          if (encoderError) throw encoderError;
+
+          // Step simulation deterministically & render exact frame
+          stepSimulation(simDt, dt);
+
+          const timestampUs = Math.round((i * 1_000_000) / fps);
+          const videoFrame = new VideoFrame(renderer.domElement, {
+            timestamp: timestampUs,
+            duration: frameDurationUs
+          });
+
+          try {
+            encoder.encode(videoFrame, { keyFrame: i % keyFrameInterval === 0 });
+          } finally {
+            // Immediately release GPU/RAM frame memory
+            videoFrame.close();
+          }
+
+          updateProgressUI(
+            i + 1,
+            totalFrames,
+            startMs,
+            `Encoding ${codecConfig.codec} (${width}×${height} @ ${fps}fps)...`
+          );
+
+          // Yield periodically so mobile UI & Cancel button stay responsive
+          if (i % 2 === 0) {
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+
+        document.getElementById('progress-sub-status').textContent = 'Flushing H.264 stream & muxing MP4...';
+        await encoder.flush();
+        encoder.close();
+        muxer.finalize();
+
+        const blob = new Blob([target.buffer], { type: 'video/mp4' });
+        return { blob, ext: 'mp4', engineName: 'WebCodecs H.264 MP4' };
+      } catch (err) {
+        try {
+          if (encoder.state !== 'closed') encoder.close();
+        } catch (_) {}
+        throw err;
+      }
+    }
+
+    // Engine 2: Automatic MediaRecorder Fallback (captureStream)
+    async function runMediaRecorderExport(width, height, fps, duration, bitrate) {
+      if (typeof MediaRecorder === 'undefined' || typeof renderer.domElement.captureStream !== 'function') {
+        throw new Error('Neither WebCodecs nor MediaRecorder canvas capture is supported in this browser.');
+      }
+
+      document.getElementById('engine-badge').textContent = 'MediaRecorder Fallback';
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1.42E01E',
+        'video/mp4;codecs=h264',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      let chosenMime = '';
+      for (const m of mimeCandidates) {
+        if (MediaRecorder.isTypeSupported(m)) {
+          chosenMime = m;
+          break;
+        }
+      }
+
+      const stream = renderer.domElement.captureStream(fps);
+      const chunks = [];
+      const recOptions = { videoBitsPerSecond: bitrate };
+      if (chosenMime) recOptions.mimeType = chosenMime;
+
+      const recorder = new MediaRecorder(stream, recOptions);
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const stoppedPromise = new Promise((resolve, reject) => {
+        recorder.onstop = () => resolve();
+        recorder.onerror = (e) => reject(e.error || new Error('MediaRecorder error'));
+      });
+
+      recorder.start(250);
+
+      const totalFrames = fps * duration;
+      const dt = 1 / fps;
+      const simDt = dt * (animSpeed > 0 ? animSpeed : 1.0);
+      const startMs = performance.now();
+      const targetMs = duration * 1000;
+
+      // Render continuously across the chosen duration for MediaRecorder
+      let frameCount = 0;
+      while (!exportState.cancelled) {
+        const elapsedMs = performance.now() - startMs;
+        if (elapsedMs >= targetMs) break;
+
+        stepSimulation(simDt, dt);
+        frameCount++;
+
+        const approxFrame = Math.min(totalFrames, Math.floor((elapsedMs / targetMs) * totalFrames));
+        updateProgressUI(
+          approxFrame,
+          totalFrames,
+          startMs,
+          `Recording real-time fallback (${chosenMime || 'default'})...`
+        );
+
+        await new Promise(r => requestAnimationFrame(r));
+      }
+
+      if (recorder.state !== 'inactive') {
+        recorder.stop();
+      }
+      stream.getTracks().forEach(t => t.stop());
+      await stoppedPromise;
+
+      if (exportState.cancelled) {
+        throw new Error('CANCELLED');
+      }
+
+      const finalMime = chosenMime || recorder.mimeType || 'video/webm';
+      const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: finalMime });
+      return { blob, ext, engineName: 'MediaRecorder Fallback' };
+    }
+
+    // Master Export Orchestrator
+    async function startVideoExport() {
+      if (isExporting) return;
+
+      const preset = EXPORT_PRESETS[exportState.presetKey];
+      // Ensure even dimensions required by H.264 encoders
+      const targetW = preset.w - (preset.w % 2);
+      const targetH = preset.h - (preset.h % 2);
+      const fps = exportState.fps;
+      const duration = exportState.duration;
+      const bitrate = exportState.bitrate;
+
+      if (targetW > MAX_SAFE_W || targetH > MAX_SAFE_H) {
+        showToast(`Resolution exceeds GPU max (${MAX_SAFE_W}×${MAX_SAFE_H})`);
+        return;
+      }
+
+      isExporting = true;
+      exportState.cancelled = false;
+      showModalView('progress');
+      updateProgressUI(0, fps * duration, performance.now(), 'Preparing WebGL export buffer...');
+
+      // Snapshot original live viewport & visual state
+      const origW = window.innerWidth;
+      const origH = window.innerHeight;
+      const origPR = renderer.getPixelRatio();
+      const origFov = camera.fov;
+      const origExposure = renderer.toneMappingExposure;
+      const origBloom = bloomPass.strength;
+      const origScaleEmissive = dragonScaleMat.emissiveIntensity;
+
+      try {
+        // Resize renderer & EffectComposer to exact target resolution (pixelRatio = 1)
+        renderer.setPixelRatio(1);
+        renderer.setSize(targetW, targetH, false);
+        composer.setSize(targetW, targetH);
+        starUniforms.uPixelRatio.value = Math.max(1, targetW / 1280);
+
+        // Auto-adapt FOV for vertical 9:16 / square framing so black hole & dragon stay hero-centered
+        camera.aspect = targetW / targetH;
+        camera.fov = computeAdaptiveFov(camera.aspect);
+        camera.updateProjectionMatrix();
+
+        // Apply optional HDR-Pop Grade boost for OLED social media compression resilience
+        if (exportState.hdrPop) {
+          renderer.toneMappingExposure = 1.24;
+          bloomPass.strength = Math.min(1.65, userBloomStrength + 0.16);
+          dragonScaleMat.emissiveIntensity = 1.55;
+          hdrPopPass.uniforms.uEnabled.value = 1.0;
+        } else {
+          hdrPopPass.uniforms.uEnabled.value = 0.0;
+        }
+
+        // Prime camera smoothly for the target aspect ratio before frame 0
+        if (cameraMode !== 'free') {
+          updateDragon(simTime, 0);
+          updateCamera(simTime, 5.0);
+        }
+
+        let result = null;
+        try {
+          result = await runWebCodecsExport(targetW, targetH, fps, duration, bitrate);
+        } catch (webCodecsErr) {
+          if (webCodecsErr && webCodecsErr.message === 'CANCELLED') {
+            throw webCodecsErr;
+          }
+          // Automatic fallback to MediaRecorder
+          showToast('WebCodecs unavailable for preset — switching to MediaRecorder fallback');
+          result = await runMediaRecorderExport(targetW, targetH, fps, duration, bitrate);
+        }
+
+        // Display completion preview & mobile-safe download/share buttons
+        if (exportState.lastBlobUrl) {
+          URL.revokeObjectURL(exportState.lastBlobUrl);
+        }
+        const blobUrl = URL.createObjectURL(result.blob);
+        exportState.lastBlobUrl = blobUrl;
+        exportState.lastBlob = result.blob;
+        exportState.lastFilename = `astral-singularity-${preset.tag}-${fps}fps-${Date.now()}.${result.ext}`;
+
+        const sizeMB = (result.blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('result-meta').textContent = `${sizeMB} MB • ${targetW}×${targetH} • ${fps}fps • ${result.ext.toUpperCase()}`;
+
+        const previewVid = document.getElementById('result-video-preview');
+        previewVid.src = blobUrl;
+        previewVid.load();
+        previewVid.play().catch(() => {});
+
+        // Show Web Share API button if device supports sharing video files
+        const shareBtn = document.getElementById('btn-share-video');
+        let canShareFiles = false;
+        try {
+          const testFile = new File([result.blob], exportState.lastFilename, { type: result.blob.type });
+          canShareFiles = typeof navigator.share === 'function' &&
+                          typeof navigator.canShare === 'function' &&
+                          navigator.canShare({ files: [testFile] });
+        } catch (_) {
+          canShareFiles = false;
+        }
+        shareBtn.classList.toggle('hidden', !canShareFiles);
+        shareBtn.classList.toggle('flex', canShareFiles);
+
+        showModalView('result');
+        showToast(`Export complete (${sizeMB} MB via ${result.engineName})`);
+      } catch (err) {
+        if (err && err.message === 'CANCELLED') {
+          showToast('Export cancelled — live viewport restored');
+          showModalView('config');
+        } else {
+          showToast(`Export error: ${err?.message || 'Unknown failure'}`);
+          showModalView('config');
+        }
+      } finally {
+        // Restore live viewport, HDR grade uniforms, and resume animation loop
+        renderer.toneMappingExposure = origExposure;
+        bloomPass.strength = origBloom;
+        dragonScaleMat.emissiveIntensity = origScaleEmissive;
+        hdrPopPass.uniforms.uEnabled.value = 0.0;
+
+        renderer.setPixelRatio(origPR);
+        renderer.setSize(origW, origH, false);
+        composer.setSize(origW, origH);
+        starUniforms.uPixelRatio.value = origPR;
+        camera.aspect = origW / origH;
+        camera.fov = origFov;
+        camera.updateProjectionMatrix();
+
+        isExporting = false;
+        lastTime = performance.now();
+      }
+    }
+
+    btnStartRender.addEventListener('click', startVideoExport);
+
+    document.getElementById('btn-cancel-export').addEventListener('click', () => {
+      exportState.cancelled = true;
+      document.getElementById('progress-sub-status').textContent = 'Cancelling & cleaning up encoder...';
+    });
+
+    // Explicit tap-friendly Download button (never blocked by mobile Safari/Chrome async popup rules)
+    document.getElementById('btn-download-video').addEventListener('click', () => {
+      if (!exportState.lastBlobUrl) return;
+      const a = document.createElement('a');
+      a.href = exportState.lastBlobUrl;
+      a.download = exportState.lastFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloading ${exportState.lastFilename}`);
+    });
+
+    // Native Mobile Share Sheet (Save to Gallery / Post to X or Instagram)
+    document.getElementById('btn-share-video').addEventListener('click', async () => {
+      if (!exportState.lastBlob) return;
+      try {
+        const file = new File([exportState.lastBlob], exportState.lastFilename, {
+          type: exportState.lastBlob.type
+        });
+        await navigator.share({
+          files: [file],
+          title: 'Astral Singularity // Typographic 3D',
+          text: 'Procedural typographic astral dragon coiling around a relativistic black hole.'
+        });
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Share failed — use Download Video instead');
+        }
+      }
+    });
+
+    // =========================================================================
+    // 12. RESPONSIVE RESIZE & MAIN ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (isExporting) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const aspect = w / h;
+      camera.aspect = aspect;
+      camera.fov = computeAdaptiveFov(aspect);
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      starUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+    });
+
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (isExporting) return;
+
+      const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const simDt = isPaused ? 0 : rawDt * animSpeed;
+      stepSimulation(simDt, rawDt);
+    }
+
+    window.onload = function () {
+      lastTime = performance.now();
+      updateDragon(0, 0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

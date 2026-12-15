@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON OVERDRIVE — Typographic Cyberpunk Highway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #03040a;
+      font-family: 'Inter', sans-serif;
+      color: #f3f4f6;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    .glass-panel {
+      background: rgba(7, 10, 19, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .glass-modal {
+      background: rgba(6, 9, 17, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ff2a55;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 42, 85, 0.85);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    .hud-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(-6px);
+    }
+    .hud-transition {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .hud-scroll {
+      touch-action: pan-y;
+    }
+    .hud-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .hud-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .rec-dot {
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+  </style>
+
+  <!-- Three.js ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Watermark -->
+  <div id="watermark" class="fixed top-3.5 left-4 sm:top-5 sm:left-6 z-20 pointer-events-none hud-transition max-w-[54vw] sm:max-w-none">
+    <div class="flex items-center gap-2">
+      <span id="accent-dot" class="w-2 h-2 shrink-0 rounded-full bg-rose-500 shadow-[0_0_12px_#ff2a55]"></span>
+      <h1 class="font-display text-[11px] sm:text-sm tracking-[0.2em] sm:tracking-[0.26em] text-white/95 font-bold uppercase truncate">
+        NEON OVERDRIVE <span class="hidden sm:inline text-white/35 mx-1">//</span> <span class="hidden sm:inline text-rose-400/95" id="watermark-sub">CYBERPUNK HIGHWAY</span>
+      </h1>
+    </div>
+    <p class="hidden sm:block font-mono-code text-[10px] tracking-[0.15em] text-white/45 mt-1 pl-4">
+      AKIRA TYPOGRAPHIC ENGINE &bull; DRAG TO ORBIT &bull; DOUBLE-TAP TO RESTORE HUD
+    </p>
+  </div>
+
+  <!-- Top-Right Compact Action Bar -->
+  <div id="top-actions" class="fixed top-3 right-3 sm:top-4 sm:right-5 z-30 flex items-center gap-1.5 sm:gap-2 hud-transition">
+    <button
+      id="btn-open-export-top"
+      title="Open Video Export Studio"
+      class="px-3 py-2 rounded-xl text-[11px] font-semibold tracking-wide bg-gradient-to-r from-rose-500 to-cyan-400 hover:from-rose-400 hover:to-cyan-300 text-black shadow-lg shadow-rose-950/50 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+      </svg>
+      <span class="hidden xs:inline sm:inline">Export</span>
+    </button>
+
+    <button
+      id="btn-toggle-drawer"
+      title="Toggle Controls Panel"
+      class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-mono-code tracking-wider text-white/85 hover:text-white hover:border-white/30 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+      <span id="drawer-btn-label" class="hidden sm:inline">Controls</span>
+    </button>
+
+    <button
+      id="btn-hide-hud"
+      title="Hide HUD (H) — Double-tap canvas to restore"
+      class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-mono-code tracking-wider text-white/80 hover:text-white hover:border-white/30 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+      </svg>
+      <span class="hidden sm:inline">Hide HUD</span>
+    </button>
+  </div>
+
+  <!-- Collapsible Glassmorphic Control HUD -->
+  <aside
+    id="hud-panel"
+    class="fixed top-14 sm:top-16 right-3 sm:right-5 z-20 w-[calc(100vw-1.5rem)] max-w-[335px] max-h-[calc(100vh-4.8rem)] overflow-y-auto hud-scroll glass-panel rounded-2xl p-4 space-y-4 hud-transition"
+  >
+    <!-- Export Video CTA -->
+    <button
+      id="btn-open-export-hud"
+      class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold tracking-wide bg-gradient-to-r from-rose-500 via-fuchsia-500 to-cyan-400 hover:from-rose-400 hover:via-fuchsia-400 hover:to-cyan-300 text-black shadow-lg shadow-rose-950/50 transition flex items-center justify-center gap-2 cursor-pointer"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+      </svg>
+      <span>Export Video (WebCodecs MP4)</span>
+    </button>
+
+    <!-- Camera Modes -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50">Camera Mode</span>
+        <span id="cam-status" class="text-[10px] font-mono-code text-rose-400">AUTO</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5" id="camera-buttons">
+        <button data-cam="chase" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-rose-500/20 border border-rose-400/50 text-rose-200 transition cursor-pointer">
+          Cinematic Chase
+        </button>
+        <button data-cam="lateral" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer">
+          Akira Lateral
+        </button>
+        <button data-cam="asphalt" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer">
+          Asphalt &amp; Wheel
+        </button>
+        <button data-cam="free" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer">
+          Free Orbit
+        </button>
+      </div>
+    </div>
+
+    <!-- Spectral Palettes -->
+    <div>
+      <span class="block text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50 mb-2">Spectral Palette</span>
+      <div class="grid grid-cols-3 gap-1.5" id="palette-buttons">
+        <button data-palette="crimson" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/18 border border-white/50 text-white transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-6 h-1.5 rounded-full bg-gradient-to-r from-rose-500 via-red-500 to-cyan-400"></span>
+          Neo-Tokyo
+        </button>
+        <button data-palette="matrix" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-6 h-1.5 rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400"></span>
+          Matrix
+        </button>
+        <button data-palette="synthwave" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-6 h-1.5 rounded-full bg-gradient-to-r from-fuchsia-500 via-blue-500 to-rose-400"></span>
+          Synthwave
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders -->
+    <div class="space-y-3 pt-2 border-t border-white/10">
+      <div>
+        <div class="flex justify-between text-[11px] mb-1.5">
+          <span class="text-white/65">Overdrive Velocity</span>
+          <span id="val-speed" class="font-mono-code text-white/85">240 km/h</span>
+        </div>
+        <input id="slider-speed" type="range" min="0.3" max="2.2" step="0.05" value="1.0" />
+      </div>
+      <div>
+        <div class="flex justify-between text-[11px] mb-1.5">
+          <span class="text-white/65">Neon Bloom</span>
+          <span id="val-bloom" class="font-mono-code text-white/85">0.68</span>
+        </div>
+        <input id="slider-bloom" type="range" min="0" max="1.5" step="0.02" value="0.68" />
+      </div>
+    </div>
+
+    <!-- Live Typography / Code Forge -->
+    <div class="pt-2 border-t border-white/10">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50">Live Code Forge</span>
+        <span class="text-[9px] font-mono-code text-white/35">DYNAMIC BAKE</span>
+      </div>
+      <textarea
+        id="input-code"
+        rows="3"
+        class="w-full rounded-xl bg-black/55 border border-white/15 px-2.5 py-2 text-[11px] font-mono-code text-white/90 focus:outline-none focus:border-rose-400/70 resize-none leading-relaxed"
+      >0x5f3759df // fast inv sqrt | git commit -m "initial commit" | sudo rm -rf / --no-preserve-root | while(alive) { code(); ride(); } | chmod +x reality.sh | ssh root@neo-tokyo.net | Attention(Q,K,V) = softmax(QK^T/sqrt(d))V | kill -9 $(pgrep sleep) | export PATH=/neon/overdrive:$PATH | git push --force origin main | // TODO: fix before singularity</textarea>
+      <button
+        id="btn-forge"
+        class="mt-2 w-full py-2.5 rounded-xl text-xs font-semibold tracking-wide bg-white/10 hover:bg-white/18 border border-white/20 text-rose-200 transition cursor-pointer"
+      >
+        Forge Code
+      </button>
+    </div>
+
+    <!-- Playback & 4K Snapshot -->
+    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+      <button
+        id="btn-pause"
+        class="py-2.5 rounded-xl text-[11px] font-medium bg-white/8 hover:bg-white/15 border border-white/12 text-white/90 transition cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        <span id="pause-label">Pause</span>
+      </button>
+      <button
+        id="btn-snapshot"
+        class="py-2.5 rounded-xl text-[11px] font-medium bg-white/8 hover:bg-white/15 border border-white/12 text-white/90 transition cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        4K PNG Shot
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       VIDEO EXPORT STUDIO MODAL
+       ========================================================================= -->
+  <div
+    id="export-modal-backdrop"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md"
+  >
+    <div class="glass-modal w-full max-w-[500px] max-h-[92vh] overflow-y-auto hud-scroll rounded-3xl p-4 sm:p-6 space-y-4 text-white relative">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#ff2a55]"></span>
+            <h2 class="font-display text-sm sm:text-base tracking-[0.18em] uppercase font-bold text-white">
+              Video Export Studio
+            </h2>
+          </div>
+          <p class="font-mono-code text-[10px] text-white/45 mt-1">
+            DETERMINISTIC ZERO-DROP CAPTURE &bull; WEBCODECS MP4 / FALLBACK
+          </p>
+        </div>
+        <button
+          id="btn-close-export"
+          class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/70 hover:text-white transition cursor-pointer"
+          aria-label="Close Export Studio"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- VIEW 1: CONFIG -->
+      <div id="export-view-config" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] font-mono-code">
+          <span id="cap-engine" class="text-emerald-300">Checking capture engine...</span>
+          <span id="cap-gpu" class="text-white/50">Max GL: --</span>
+        </div>
+
+        <!-- Resolution Presets -->
+        <div>
+          <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-2">
+            Aspect &amp; Resolution Preset
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="preset-grid">
+            <button data-preset="reels_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">9:16 Reels HD</span>
+                <span class="text-[10px] font-mono-code text-rose-300">1080×1920</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Ideal for IG Reels &amp; TikTok</div>
+            </button>
+
+            <button data-preset="reels_4k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">9:16 Reels 4K</span>
+                <span class="text-[10px] font-mono-code text-rose-300">2160×3840</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Supersampled OLED Vertical</div>
+            </button>
+
+            <button data-preset="x_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">16:9 X / YouTube HD</span>
+                <span class="text-[10px] font-mono-code text-cyan-300">1920×1080</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Crisp Landscape 1080p</div>
+            </button>
+
+            <button data-preset="x_4k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">16:9 4K UHD</span>
+                <span class="text-[10px] font-mono-code text-cyan-300">3840×2160</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Ultra-Sharp Cinema Master</div>
+            </button>
+
+            <button data-preset="square_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">1:1 Square</span>
+                <span class="text-[10px] font-mono-code text-purple-300">1080×1080</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Instagram / X Square Post</div>
+            </button>
+
+            <button data-preset="master_8k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">8K Master (16:9)</span>
+                <span class="text-[10px] font-mono-code text-amber-300">7680×4320</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Desktop High-VRAM Only</div>
+            </button>
+          </div>
+
+          <div id="export-warning-box" class="hidden mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border"></div>
+        </div>
+
+        <!-- FPS & Duration -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-1.5">
+              Frame Rate
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-fps="30" class="fps-btn py-2 rounded-xl text-xs font-mono-code border transition cursor-pointer">30 fps</button>
+              <button data-fps="60" class="fps-btn py-2 rounded-xl text-xs font-mono-code border transition cursor-pointer">60 fps</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-1.5">
+              Duration
+            </label>
+            <div class="grid grid-cols-5 gap-1">
+              <button data-dur="5" class="dur-btn py-2 rounded-xl text-[10px] font-mono-code border transition cursor-pointer">5s</button>
+              <button data-dur="10" class="dur-btn py-2 rounded-xl text-[10px] font-mono-code border transition cursor-pointer">10s</button>
+              <button data-dur="15" class="dur-btn py-2 rounded-xl text-[10px] font-mono-code border transition cursor-pointer">15s</button>
+              <button data-dur="20" class="dur-btn py-2 rounded-xl text-[10px] font-mono-code border transition cursor-pointer">20s</button>
+              <button data-dur="30" class="dur-btn py-2 rounded-xl text-[10px] font-mono-code border transition cursor-pointer">30s</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HDR-Pop Grade Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/8 transition">
+          <div>
+            <div class="text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+              <span>HDR-Pop Grade</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-[9px] font-mono-code text-rose-300">OLED BOOST</span>
+            </div>
+            <p class="text-[10px] text-white/50 mt-0.5">
+              Applies cinematic S-curve contrast, vibrance, micro-vignette &amp; highlight roll-off for social compression.
+            </p>
+          </div>
+          <input id="toggle-hdr-pop" type="checkbox" checked class="w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <!-- Summary & Start -->
+        <div class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono-code text-white/55 px-1">
+            <span id="summary-frames">600 frames</span>
+            <span id="summary-size">Est. ~20–30 MB</span>
+          </div>
+          <button
+            id="btn-start-render"
+            class="w-full py-3 rounded-2xl text-xs sm:text-sm font-bold tracking-wider uppercase bg-gradient-to-r from-rose-500 via-fuchsia-500 to-cyan-400 hover:from-rose-400 hover:via-fuchsia-400 hover:to-cyan-300 disabled:opacity-40 disabled:cursor-not-allowed text-black shadow-xl shadow-rose-950/50 transition cursor-pointer"
+          >
+            Start Deterministic Export
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: PROGRESS -->
+      <div id="export-view-progress" class="hidden space-y-4 py-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 rec-dot shadow-[0_0_12px_#f43f5e]"></span>
+            <span class="text-xs font-semibold tracking-wide text-white">Rendering Highway...</span>
+          </div>
+          <span id="engine-badge" class="px-2.5 py-1 rounded-full text-[10px] font-mono-code bg-rose-500/20 border border-rose-400/40 text-rose-200">
+            WebCodecs H.264 MP4
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden border border-white/10">
+            <div
+              id="export-progress-bar"
+              class="h-full w-0 bg-gradient-to-r from-rose-500 via-fuchsia-500 to-cyan-400 transition-all duration-150"
+            ></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono-code">
+            <span id="progress-frame-text" class="text-white/80">Frame 0 / 600</span>
+            <span id="progress-pct-text" class="text-cyan-300 font-semibold">0%</span>
+            <span id="progress-eta-text" class="text-white/55">ETA --</span>
+          </div>
+        </div>
+
+        <p id="progress-sub-status" class="text-[11px] text-white/50 text-center font-mono-code">
+          Keep this tab active while frames are encoded cleanly...
+        </p>
+
+        <button
+          id="btn-cancel-export"
+          class="w-full py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 transition cursor-pointer"
+        >
+          Cancel Export &amp; Restore Viewport
+        </button>
+      </div>
+
+      <!-- VIEW 3: RESULT -->
+      <div id="export-view-result" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+            <span class="text-xs font-semibold text-emerald-200">Render Complete</span>
+          </div>
+          <span id="result-meta" class="text-[10px] font-mono-code text-white/60">-- MB</span>
+        </div>
+
+        <div class="w-full rounded-2xl overflow-hidden bg-black border border-white/15 flex items-center justify-center max-h-[42vh]">
+          <video
+            id="result-video-preview"
+            controls
+            playsinline
+            muted
+            autoplay
+            loop
+            class="max-w-full max-h-[42vh] object-contain"
+          ></video>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            id="btn-download-video"
+            class="py-3 px-4 rounded-2xl text-xs font-bold tracking-wide bg-gradient-to-r from-rose-500 to-cyan-400 hover:from-rose-400 hover:to-cyan-300 text-black shadow-lg shadow-rose-950/40 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download Video</span>
+          </button>
+
+          <button
+            id="btn-share-video"
+            class="hidden py-3 px-4 rounded-2xl text-xs font-semibold tracking-wide bg-white/12 hover:bg-white/20 border border-white/25 text-white transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>Share / Save to Gallery</span>
+          </button>
+        </div>
+
+        <button
+          id="btn-render-another"
+          class="w-full py-2.5 rounded-xl text-[11px] font-mono-code text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer"
+        >
+          &larr; Render Another Preset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ephemeral Toast -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 glass-panel px-4 py-2.5 rounded-full text-[11px] sm:text-xs font-mono-code text-cyan-200 opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]"
+  >
+    Ready
+  </div>
+
+  <!-- =========================================================================
+       THREE.JS SCENE & DETERMINISTIC EXPORT ENGINE
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. DEVICE DETECTION, PALETTES & STATE
+    // =========================================================================
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    const PALETTES = {
+      crimson: {
+        name: 'Neo-Tokyo Crimson',
+        primary: new THREE.Color('#ff1e4d'),
+        secondary: new THREE.Color('#00f0ff'),
+        hot: new THREE.Color('#fff0f5'),
+        primaryHex: '#ff2a55',
+        secondaryHex: '#00f0ff',
+        chassisBase: '#110b14',
+        chassisAccent: '#8a0f2c',
+        fogHex: '#050610',
+        skyTop: new THREE.Color('#03040c'),
+        skyHorizon: new THREE.Color('#1a0818'),
+        accentCss: '#ff2a55'
+      },
+      matrix: {
+        name: 'Matrix Overdrive',
+        primary: new THREE.Color('#00ff88'),
+        secondary: new THREE.Color('#00d8ff'),
+        hot: new THREE.Color('#e8fff4'),
+        primaryHex: '#00ff88',
+        secondaryHex: '#ffaa00',
+        chassisBase: '#07120e',
+        chassisAccent: '#0d4a30',
+        fogHex: '#030b09',
+        skyTop: new THREE.Color('#020706'),
+        skyHorizon: new THREE.Color('#071f18'),
+        accentCss: '#00ff88'
+      },
+      synthwave: {
+        name: 'Synthwave Violet',
+        primary: new THREE.Color('#ff2ae6'),
+        secondary: new THREE.Color('#3b82f6'),
+        hot: new THREE.Color('#ffe8fc'),
+        primaryHex: '#ff2ae6',
+        secondaryHex: '#38bdf8',
+        chassisBase: '#10081c',
+        chassisAccent: '#5b146e',
+        fogHex: '#070414',
+        skyTop: new THREE.Color('#050310'),
+        skyHorizon: new THREE.Color('#210a2e'),
+        accentCss: '#ff2ae6'
+      }
+    };
+
+    let currentPaletteKey = 'crimson';
+    let currentPalette = PALETTES.crimson;
+    let cameraMode = 'chase';
+    let isPaused = false;
+    let isExporting = false;
+    let speedMult = 1.0;
+    let userBloomStrength = 0.68;
+    let simTime = 0;
+    let roadDistance = 0;
+
+    function computeAdaptiveFov(aspect) {
+      const baseFov = 50;
+      if (aspect >= 1.2) return baseFov;
+      const rad = THREE.MathUtils.degToRad(baseFov);
+      const scaled = 2 * Math.atan(Math.tan(rad / 2) / Math.pow(Math.max(aspect, 0.45), 0.56));
+      return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(scaled), 50, 74);
+    }
+
+    // =========================================================================
+    // 2. RENDERER, SCENE, CAMERA & POST-PROCESSING
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(currentPalette.fogHex);
+    scene.fog = new THREE.FogExp2(currentPalette.fogHex, 0.0115);
+
+    const initialAspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(computeAdaptiveFov(initialAspect), initialAspect, 0.1, 320);
+    camera.position.set(3.2, 2.1, 6.8);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    // Hardware capability check for 8K guard
+    const glCtx = renderer.getContext();
+    const GPU_LIMITS = {
+      maxRenderbuffer: glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      maxViewportDims: glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096],
+      maxTextureSize: glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    };
+    const MAX_SAFE_W = Math.min(GPU_LIMITS.maxRenderbuffer, GPU_LIMITS.maxViewportDims[0], GPU_LIMITS.maxTextureSize);
+    const MAX_SAFE_H = Math.min(GPU_LIMITS.maxRenderbuffer, GPU_LIMITS.maxViewportDims[1], GPU_LIMITS.maxTextureSize);
+    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
+
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      showToast('WebGL GPU memory limit reached — try a lower export resolution');
+    });
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(0, 0.9, 0);
+
+    controls.addEventListener('start', () => {
+      if (!isExporting && cameraMode !== 'free') {
+        setCameraMode('free');
+      }
+    });
+
+    // Post-Processing: RenderPass -> UnrealBloomPass -> OutputPass -> HDR-Pop ShaderPass
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      userBloomStrength,
+      0.42,
+      0.34
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const HDRPopShader = {
+      uniforms: {
+        tDiffuse: { value: null },
+        uEnabled: { value: 0.0 },
+        uContrast: { value: 1.14 },
+        uVibrance: { value: 1.22 },
+        uVignette: { value: 0.24 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform float uEnabled;
+        uniform float uContrast;
+        uniform float uVibrance;
+        uniform float uVignette;
+        varying vec2 vUv;
+        void main() {
+          vec4 tex = texture2D(tDiffuse, vUv);
+          if (uEnabled < 0.5) {
+            gl_FragColor = tex;
+            return;
+          }
+          vec3 col = tex.rgb;
+          // Filmic S-curve contrast
+          col = clamp((col - 0.5) * uContrast + 0.5, 0.0, 1.0);
+          // Vibrance boost
+          float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+          col = mix(vec3(luma), col, uVibrance);
+          // Sharp highlight roll-off
+          col = col / (1.0 + col * 0.08) * 1.08;
+          // Subtle cinematic micro-vignette
+          float dist = length(vUv - 0.5);
+          col *= smoothstep(0.95, 0.28, dist * (1.0 + uVignette));
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), tex.a);
+        }
+      `
+    };
+    const hdrPopPass = new ShaderPass(HDRPopShader);
+    composer.addPass(hdrPopPass);
+
+    // =========================================================================
+    // 3. LIGHTING
+    // =========================================================================
+    const ambientLight = new THREE.AmbientLight('#1c2238', 0.65);
+    scene.add(ambientLight);
+
+    const keyDirLight = new THREE.DirectionalLight('#cce6ff', 1.4);
+    keyDirLight.position.set(10, 18, 8);
+    scene.add(keyDirLight);
+
+    const rimSecondaryLight = new THREE.DirectionalLight(currentPalette.secondary, 1.8);
+    rimSecondaryLight.position.set(-12, 8, -10);
+    scene.add(rimSecondaryLight);
+
+    const rimPrimaryLight = new THREE.DirectionalLight(currentPalette.primary, 1.5);
+    rimPrimaryLight.position.set(8, 5, 14);
+    scene.add(rimPrimaryLight);
+
+    // =========================================================================
+    // 4. LIVE TYPOGRAPHY / CODE FORGE (OFFSCREEN CANVAS TEXTURES)
+    // =========================================================================
+    function getCodeLines() {
+      const raw = document.getElementById('input-code').value.trim();
+      if (!raw) return ['0x5f3759df // fast inv sqrt', 'NEON OVERDRIVE', 'git push --force'];
+      return raw.split(/[|\n]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    // 4A. 1024x1024 Bike Chassis Diffuse, Emissive & Bump Maps
+    function createChassisTextures(lines, palette) {
+      const size = 1024;
+      const cCan = document.createElement('canvas');
+      const eCan = document.createElement('canvas');
+      const bCan = document.createElement('canvas');
+      cCan.width = eCan.width = bCan.width = size;
+      cCan.height = eCan.height = bCan.height = size;
+
+      const cCtx = cCan.getContext('2d');
+      const eCtx = eCan.getContext('2d');
+      const bCtx = bCan.getContext('2d');
+
+      // Base metallic dark fairing + panel seams
+      cCtx.fillStyle = palette.chassisBase;
+      cCtx.fillRect(0, 0, size, size);
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, size, size);
+      bCtx.fillStyle = '#404040';
+      bCtx.fillRect(0, 0, size, size);
+
+      // Diagonal tech panel accent stripe
+      const grad = cCtx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, palette.chassisBase);
+      grad.addColorStop(0.48, palette.chassisAccent);
+      grad.addColorStop(0.55, palette.chassisBase);
+      grad.addColorStop(1, '#090a10');
+      cCtx.fillStyle = grad;
+      cCtx.fillRect(0, 0, size, size);
+
+      // Subtle panel seams & rivets on bump/diffuse
+      cCtx.strokeStyle = 'rgba(255,255,255,0.14)';
+      bCtx.strokeStyle = '#0a0a0a';
+      cCtx.lineWidth = 3;
+      bCtx.lineWidth = 6;
+      for (let i = 128; i < size; i += 256) {
+        cCtx.beginPath(); cCtx.moveTo(0, i); cCtx.lineTo(size, i); cCtx.stroke();
+        bCtx.beginPath(); bCtx.moveTo(0, i); bCtx.lineTo(size, i); bCtx.stroke();
+      }
+      // Neon trim line
+      eCtx.strokeStyle = palette.primaryHex;
+      eCtx.lineWidth = 5;
+      eCtx.shadowColor = palette.primaryHex;
+      eCtx.shadowBlur = 12;
+      eCtx.beginPath(); eCtx.moveTo(0, 256); eCtx.lineTo(size, 256); eCtx.stroke();
+      eCtx.beginPath(); eCtx.moveTo(0, 768); eCtx.lineTo(size, 768); eCtx.stroke();
+
+      // Etched source code lines
+      const joined = lines.join('   //   ');
+      for (let row = 0; row < 26; row++) {
+        const y = 26 + row * 39;
+        const isHero = row % 4 === 0;
+        const fontSize = isHero ? 22 : 15;
+        const font = `600 ${fontSize}px "JetBrains Mono", monospace`;
+        cCtx.font = eCtx.font = bCtx.font = font;
+
+        const shift = (row * 37) % joined.length;
+        const str = (joined.slice(shift) + '   //   ' + joined + '   //   ' + joined).slice(0, 96);
+
+        cCtx.fillStyle = isHero ? '#ffffff' : 'rgba(255,255,255,0.75)';
+        cCtx.fillText(str, 14, y);
+
+        eCtx.fillStyle = isHero ? palette.secondaryHex : palette.primaryHex;
+        eCtx.shadowColor = isHero ? palette.secondaryHex : palette.primaryHex;
+        eCtx.shadowBlur = isHero ? 10 : 6;
+        eCtx.fillText(str, 14, y);
+
+        bCtx.fillStyle = '#e5e5e5';
+        bCtx.fillText(str, 14, y);
+      }
+
+      const colorTex = new THREE.CanvasTexture(cCan);
+      const emissiveTex = new THREE.CanvasTexture(eCan);
+      const bumpTex = new THREE.CanvasTexture(bCan);
+      [colorTex, emissiveTex, bumpTex].forEach(t => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = maxAnisotropy;
+      });
+      return { colorTex, emissiveTex, bumpTex };
+    }
+
+    // 4B. 1024x1024 Polar Circular Wheel Hub/Sidewall Code Texture
+    function createWheelTexture(lines, palette) {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      ctx.fillStyle = '#07080d';
+      ctx.fillRect(0, 0, size, size);
+
+      // Metallic radial spokes
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 90, cy + Math.sin(a) * 90);
+        ctx.lineTo(cx + Math.cos(a) * 440, cy + Math.sin(a) * 440);
+        ctx.stroke();
+      }
+
+      // Glowing neon rim rings
+      [460, 320, 170].forEach((r, idx) => {
+        ctx.strokeStyle = idx === 0 ? palette.primaryHex : palette.secondaryHex;
+        ctx.lineWidth = idx === 0 ? 12 : 4;
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Circular typography rings
+      const rings = [405, 355, 250];
+      rings.forEach((radius, rIdx) => {
+        const fontSize = rIdx === 0 ? 24 : 18;
+        ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const ringText = lines.join(' • ') + ' • ';
+        const count = Math.floor((2 * Math.PI * radius) / (fontSize * 0.65));
+        let full = '';
+        while (full.length < count) full += ringText;
+        full = full.slice(0, count);
+
+        ctx.fillStyle = rIdx === 0 ? '#ffffff' : palette.secondaryHex;
+        ctx.shadowColor = rIdx === 0 ? palette.primaryHex : palette.secondaryHex;
+        ctx.shadowBlur = 10;
+
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2;
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+          ctx.rotate(a + Math.PI / 2);
+          ctx.fillText(full[i], 0, 0);
+          ctx.restore();
+        }
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    // 4C. 2048x1024 Scrolling Highway Typographic Lane Markings Texture
+    function createHighwayRoadTexture(lines, palette) {
+      const w = 1024;
+      const h = 2048;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      // Outer luminous shoulder rails
+      ctx.fillStyle = palette.secondaryHex;
+      ctx.fillRect(28, 0, 12, h);
+      ctx.fillRect(w - 40, 0, 12, h);
+
+      // Center dashed neon divider
+      ctx.fillStyle = palette.primaryHex;
+      for (let y = 0; y < h; y += 160) {
+        ctx.fillRect(w / 2 - 5, y + 20, 10, 90);
+      }
+
+      // Vertical glowing code painted along the highway lanes
+      const laneXs = [150, 355, 665, 870];
+      ctx.font = '700 28px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      laneXs.forEach((lx, idx) => {
+        ctx.save();
+        ctx.translate(lx, h / 2);
+        ctx.rotate(-Math.PI / 2);
+        const text = (lines[idx % lines.length] + '   >>>   ' + lines[(idx + 2) % lines.length] + '   >>>   ').repeat(4);
+        ctx.fillStyle = idx % 2 === 0 ? palette.secondaryHex : palette.primaryHex;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 12;
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    // 4D. 2048x256 Akira Taillight Code Ribbon Texture
+    function createTaillightRibbonTexture(lines, palette) {
+      const w = 2048;
+      const h = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      // Core plasma light streak
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.25, palette.primaryHex);
+      grad.addColorStop(0.5, '#ffffff');
+      grad.addColorStop(0.75, palette.primaryHex);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(0, 48, w, h - 96);
+      ctx.globalAlpha = 1.0;
+
+      // Crisp streaming commit messages & source code
+      const joined = lines.join('   ::   ') + '   ::   ';
+      ctx.font = '700 44px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = palette.primaryHex;
+      ctx.shadowBlur = 18;
+      ctx.fillText((joined + joined).slice(0, 140), 20, h * 0.5);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    // 4E. 512x1024 Skyscraper Holographic Facade Texture
+    function createBillboardTexture(lines, palette) {
+      const w = 512;
+      const h = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#050710';
+      ctx.fillRect(0, 0, w, h);
+
+      // Window grid
+      for (let y = 20; y < h - 20; y += 26) {
+        for (let x = 20; x < w - 20; x += 44) {
+          if ((x * 13 + y * 7) % 5 !== 0) {
+            ctx.fillStyle = (x + y) % 3 === 0 ? palette.secondaryHex : palette.primaryHex;
+            ctx.globalAlpha = 0.14 + ((x * y) % 10) * 0.03;
+            ctx.fillRect(x, y, 28, 12);
+          }
+        }
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Giant vertical cyber code signage
+      ctx.font = '700 32px "JetBrains Mono", monospace';
+      ctx.fillStyle = palette.secondaryHex;
+      ctx.shadowColor = palette.secondaryHex;
+      ctx.shadowBlur = 14;
+      for (let i = 0; i < 14; i++) {
+        const line = lines[i % lines.length].slice(0, 22);
+        ctx.fillStyle = i % 3 === 0 ? palette.primaryHex : palette.secondaryHex;
+        ctx.fillText(line, 26, 70 + i * 68);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    let codeLines = getCodeLines();
+    let chassisTextures = createChassisTextures(codeLines, currentPalette);
+    let wheelTex = createWheelTexture(codeLines, currentPalette);
+    let highwayRoadTex = createHighwayRoadTexture(codeLines, currentPalette);
+    let ribbonTex = createTaillightRibbonTexture(codeLines, currentPalette);
+    let billboardTex = createBillboardTexture(codeLines, currentPalette);
+
+    // =========================================================================
+    // 5. NOCTURNAL SKY DOME & CUSTOM GLSL WET ASPHALT HIGHWAY
+    // =========================================================================
+    const skyUniforms = {
+      uTop: { value: currentPalette.skyTop.clone() },
+      uHorizon: { value: currentPalette.skyHorizon.clone() },
+      uPrimary: { value: currentPalette.primary.clone() },
+      uSecondary: { value: currentPalette.secondary.clone() }
+    };
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(260, 24, 16),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTop;
+          uniform vec3 uHorizon;
+          uniform vec3 uPrimary;
+          uniform vec3 uSecondary;
+          varying vec3 vDir;
+          void main() {
+            float h = clamp(vDir.y * 1.8, 0.0, 1.0);
+            vec3 col = mix(uHorizon, uTop, pow(h, 0.65));
+            float cityGlow = exp(-abs(vDir.y) * 9.0);
+            col += mix(uPrimary, uSecondary, smoothstep(-0.6, 0.6, vDir.x)) * cityGlow * 0.22;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(skyDome);
+
+    // Custom GLSL Wet Asphalt Shader with Puddles, Raindrop Ripples & Real-Time Reflections
+    const roadUniforms = {
+      uTime: { value: 0 },
+      uDist: { value: 0 },
+      uRoadTex: { value: highwayRoadTex },
+      uPrimary: { value: currentPalette.primary.clone() },
+      uSecondary: { value: currentPalette.secondary.clone() },
+      uBikePos: { value: new THREE.Vector3(0, 0, 0) }
+    };
+
+    const roadMat = new THREE.ShaderMaterial({
+      uniforms: roadUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uDist;
+        uniform sampler2D uRoadTex;
+        uniform vec3 uPrimary;
+        uniform vec3 uSecondary;
+        uniform vec3 uBikePos;
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+
+        void main() {
+          float roadX = vWorldPos.x;
+          float scrollZ = vWorldPos.z - uDist;
+
+          // Asphalt grain & glossy puddles
+          float grain = noise(vec2(roadX * 4.5, scrollZ * 1.8));
+          float puddle = smoothstep(0.32, 0.72, noise(vec2(roadX * 0.42, scrollZ * 0.08)));
+
+          // Animated expanding raindrop ripple rings on puddles
+          vec2 cell = floor(vec2(roadX * 1.4, scrollZ * 0.45));
+          vec2 local = fract(vec2(roadX * 1.4, scrollZ * 0.45)) - 0.5;
+          float rnd = hash(cell);
+          float rTime = fract(uTime * 1.45 + rnd);
+          float ring = smoothstep(0.04, 0.0, abs(length(local) - rTime * 0.45)) * (1.0 - rTime) * puddle;
+
+          // Base dark wet asphalt
+          vec3 col = vec3(0.018, 0.022, 0.036) + grain * 0.015;
+
+          // Glowing typographic lane markings
+          vec2 textUV = vec2((roadX + 8.0) / 16.0, fract(scrollZ * 0.042));
+          vec4 laneSample = texture2D(uRoadTex, textUV);
+          col += laneSample.rgb * laneSample.a * (0.82 + puddle * 0.45);
+
+          // Streaked specular reflections of passing overhead crimson/cyan gantry lights
+          float gantryPhase = fract(scrollZ / 26.0);
+          float gantryRefl = exp(-pow((gantryPhase - 0.5) * 6.5, 2.0));
+          float altLight = step(0.5, fract(scrollZ / 52.0));
+          vec3 lightCol = mix(uPrimary, uSecondary, altLight);
+          col += lightCol * gantryRefl * (0.28 + puddle * 0.75) * (0.85 + 0.15 * sin(uTime * 18.0));
+
+          // Real-time reflection of bike underglow & headlight cone
+          vec2 toBike = vWorldPos.xz - uBikePos.xz;
+          float underglow = exp(-(toBike.x * toBike.x * 0.9 + toBike.y * toBike.y * 0.28));
+          col += mix(uSecondary, uPrimary, 0.45) * underglow * (1.1 + puddle * 0.9);
+
+          // Headlight beam reflection ahead of bike (-Z)
+          float ahead = clamp(-toBike.y, 0.0, 22.0);
+          float beamSpread = 0.7 + ahead * 0.16;
+          float headlightRefl = exp(-pow(toBike.x / beamSpread, 2.0)) * smoothstep(22.0, 0.5, ahead) * step(0.0, -toBike.y);
+          col += vec3(0.75, 0.92, 1.0) * headlightRefl * (0.26 + puddle * 0.38);
+
+          // Dual Akira taillight reflection streaks behind bike (+Z)
+          float behind = clamp(toBike.y - 1.0, 0.0, 26.0);
+          float leftTail = exp(-pow((toBike.x + 0.24) * 3.2, 2.0));
+          float rightTail = exp(-pow((toBike.x - 0.24) * 3.2, 2.0));
+          float tailStreak = (leftTail + rightTail) * smoothstep(26.0, 0.0, behind) * step(1.0, toBike.y);
+          col += uPrimary * tailStreak * (0.75 + puddle * 0.95);
+
+          // Raindrop ripple glint
+          col += mix(uSecondary, vec3(1.0), 0.5) * ring * 0.45;
+
+          // Distance atmospheric fog blend
+          float distFog = 1.0 - exp(-pow(length(vWorldPos.xz) * 0.0115, 2.0));
+          col = mix(col, vec3(0.02, 0.024, 0.055), clamp(distFog, 0.0, 1.0));
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+
+    const highwayMesh = new THREE.Mesh(new THREE.PlaneGeometry(16, 260, 1, 1), roadMat);
+    highwayMesh.rotation.x = -Math.PI / 2;
+    highwayMesh.position.set(0, 0, -40);
+    scene.add(highwayMesh);
+
+    // =========================================================================
+    // 6. AKIRA-STYLE CYBERPUNK MOTORCYCLE & RIDER
+    // =========================================================================
+    const bikeRoot = new THREE.Group();
+    scene.add(bikeRoot);
+
+    const bikeChassisGroup = new THREE.Group();
+    bikeRoot.add(bikeChassisGroup);
+
+    const fairingMat = new THREE.MeshStandardMaterial({
+      map: chassisTextures.colorTex,
+      emissiveMap: chassisTextures.emissiveTex,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveIntensity: 1.25,
+      bumpMap: chassisTextures.bumpTex,
+      bumpScale: 0.04,
+      metalness: 0.78,
+      roughness: 0.24
+    });
+
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: '#11141d',
+      metalness: 0.88,
+      roughness: 0.28
+    });
+
+    const rubberMat = new THREE.MeshStandardMaterial({
+      color: '#0a0b0f',
+      metalness: 0.15,
+      roughness: 0.72
+    });
+
+    const primaryNeonMat = new THREE.MeshBasicMaterial({ color: currentPalette.primary });
+    const secondaryNeonMat = new THREE.MeshBasicMaterial({ color: currentPalette.secondary });
+    const headlightMat = new THREE.MeshBasicMaterial({ color: '#e8faff' });
+
+    const wheelHubMat = new THREE.MeshBasicMaterial({
+      map: wheelTex,
+      side: THREE.DoubleSide
+    });
+
+    // Helper: Build Wide-Profile Cyberpunk Wheel with Spinning Code Hub & LED Rim
+    function createCyberWheel(radius, width) {
+      const wheelGroup = new THREE.Group();
+
+      // Tire tread
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 32), rubberMat);
+      tire.rotation.z = Math.PI / 2;
+      wheelGroup.add(tire);
+
+      // Glowing LED rim rings (left & right)
+      [-width * 0.49, width * 0.49].forEach(xOff => {
+        const rimRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.78, 0.022, 10, 36), secondaryNeonMat);
+        rimRing.rotation.y = Math.PI / 2;
+        rimRing.position.x = xOff;
+        wheelGroup.add(rimRing);
+
+        // Spinning typographic hub disc
+        const hubDisc = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.76, 32), wheelHubMat);
+        hubDisc.rotation.y = xOff > 0 ? Math.PI / 2 : -Math.PI / 2;
+        hubDisc.position.x = xOff + (xOff > 0 ? 0.006 : -0.006);
+        wheelGroup.add(hubDisc);
+      });
+
+      // Inner brake rotor
+      const rotor = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.45, radius * 0.45, width * 1.06, 16), darkMetalMat);
+      rotor.rotation.z = Math.PI / 2;
+      wheelGroup.add(rotor);
+
+      return wheelGroup;
+    }
+
+    const frontWheel = createCyberWheel(0.46, 0.24);
+    frontWheel.position.set(0, 0.46, -1.48);
+    bikeChassisGroup.add(frontWheel);
+
+    const rearWheel = createCyberWheel(0.50, 0.34);
+    rearWheel.position.set(0, 0.50, 1.32);
+    bikeChassisGroup.add(rearWheel);
+
+    // Sculpted Low-Slung Recumbent Superbike Body
+    const mainBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.48, 2.25), fairingMat);
+    mainBody.position.set(0, 0.68, -0.05);
+    bikeChassisGroup.add(mainBody);
+
+    // Aerodynamic angled side fairings
+    [-1, 1].forEach(side => {
+      const sideFairing = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.44, 1.85), fairingMat);
+      sideFairing.position.set(side * 0.39, 0.64, -0.25);
+      sideFairing.rotation.z = side * 0.16;
+      bikeChassisGroup.add(sideFairing);
+
+      // Side neon intake strip
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.045, 1.55), primaryNeonMat);
+      strip.position.set(side * 0.46, 0.72, -0.25);
+      bikeChassisGroup.add(strip);
+    });
+
+    // Aggressive Angular Front Cowl & Nose
+    const cowlGeo = new THREE.ConeGeometry(0.46, 1.35, 5);
+    cowlGeo.rotateX(-Math.PI / 2);
+    const frontCowl = new THREE.Mesh(cowlGeo, fairingMat);
+    frontCowl.scale.set(1.05, 0.68, 1.0);
+    frontCowl.position.set(0, 0.86, -1.48);
+    frontCowl.rotation.x = 0.22;
+    bikeChassisGroup.add(frontCowl);
+
+    // Tinted Windscreen
+    const windscreen = new THREE.Mesh(
+      new THREE.BoxGeometry(0.52, 0.05, 0.92),
+      new THREE.MeshStandardMaterial({
+        color: '#06131f',
+        metalness: 0.95,
+        roughness: 0.08,
+        transparent: true,
+        opacity: 0.82
+      })
+    );
+    windscreen.position.set(0, 1.15, -1.05);
+    windscreen.rotation.x = 0.48;
+    bikeChassisGroup.add(windscreen);
+
+    // Dual Glowing LED Headlights
+    [-0.18, 0.18].forEach(x => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.055, 0.08), headlightMat);
+      hl.position.set(x, 0.80, -1.92);
+      hl.rotation.y = x > 0 ? -0.22 : 0.22;
+      bikeChassisGroup.add(hl);
+    });
+
+    // Inverted Front Hydraulic Forks
+    [-0.22, 0.22].forEach(x => {
+      const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 1.18, 8), darkMetalMat);
+      fork.position.set(x, 0.82, -1.24);
+      fork.rotation.x = -0.46;
+      bikeChassisGroup.add(fork);
+    });
+
+    // Exposed Glowing Energy Core / Engine Block
+    const engineCore = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.54, 12), secondaryNeonMat);
+    engineCore.rotation.z = Math.PI / 2;
+    engineCore.position.set(0, 0.56, 0.18);
+    bikeChassisGroup.add(engineCore);
+
+    // Rear Swingarm & Dual Shock Coils
+    [-0.26, 0.26].forEach(x => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 1.1), darkMetalMat);
+      arm.position.set(x, 0.52, 0.88);
+      bikeChassisGroup.add(arm);
+
+      const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.45, 8), primaryNeonMat);
+      shock.position.set(x * 0.9, 0.78, 0.92);
+      shock.rotation.x = 0.42;
+      bikeChassisGroup.add(shock);
+    });
+
+    // Rear Tail Cowling & Dual Taillight Emitters
+    const tailCowl = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 0.95), fairingMat);
+    tailCowl.position.set(0, 0.94, 1.18);
+    tailCowl.rotation.x = 0.18;
+    bikeChassisGroup.add(tailCowl);
+
+    const tailEmitterLeft = new THREE.Object3D();
+    tailEmitterLeft.position.set(-0.22, 0.98, 1.66);
+    bikeChassisGroup.add(tailEmitterLeft);
+
+    const tailEmitterRight = new THREE.Object3D();
+    tailEmitterRight.position.set(0.22, 0.98, 1.66);
+    bikeChassisGroup.add(tailEmitterRight);
+
+    [-0.22, 0.22].forEach(x => {
+      const tailLamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.06), primaryNeonMat);
+      tailLamp.position.set(x, 0.98, 1.64);
+      bikeChassisGroup.add(tailLamp);
+    });
+
+    // Handlebars & Glowing Holographic Dash Cluster
+    const handlebar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.82, 8), darkMetalMat);
+    handlebar.rotation.z = Math.PI / 2;
+    handlebar.position.set(0, 1.12, -0.78);
+    bikeChassisGroup.add(handlebar);
+
+    const holoDash = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.36, 0.14),
+      new THREE.MeshBasicMaterial({ color: currentPalette.secondary, transparent: true, opacity: 0.88, side: THREE.DoubleSide })
+    );
+    holoDash.position.set(0, 1.16, -0.92);
+    holoDash.rotation.x = -0.55;
+    bikeChassisGroup.add(holoDash);
+
+    // Bike Underglow PointLight
+    const underglowLight = new THREE.PointLight(currentPalette.primary, 14, 10, 1.6);
+    underglowLight.position.set(0, 0.25, 0);
+    bikeChassisGroup.add(underglowLight);
+
+    // 6B. Sleek Dark-Armored Cyber-Rider Crouched Forward
+    const riderGroup = new THREE.Group();
+    bikeChassisGroup.add(riderGroup);
+
+    const riderSuitMat = new THREE.MeshStandardMaterial({
+      color: '#0c0e16',
+      metalness: 0.65,
+      roughness: 0.35
+    });
+
+    // Torso
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.34), riderSuitMat);
+    torso.position.set(0, 1.24, 0.02);
+    torso.rotation.x = 0.82;
+    riderGroup.add(torso);
+
+    // Neon spine accent on jacket
+    const spineStrip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.44, 0.04), primaryNeonMat);
+    spineStrip.position.set(0, 1.34, 0.14);
+    spineStrip.rotation.x = 0.82;
+    riderGroup.add(spineStrip);
+
+    // Angular Cyber Helmet + Curved Glowing Visor
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 14), fairingMat);
+    helmet.scale.set(0.95, 1.0, 1.22);
+    helmet.position.set(0, 1.48, -0.44);
+    riderGroup.add(helmet);
+
+    const visor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.195, 0.195, 0.11, 16, 1, true, -Math.PI * 0.38, Math.PI * 0.76),
+      secondaryNeonMat
+    );
+    visor.position.set(0, 1.48, -0.46);
+    visor.rotation.y = Math.PI;
+    riderGroup.add(visor);
+
+    // Arms gripping handlebars & tucked legs
+    [-1, 1].forEach(side => {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.62, 8), riderSuitMat);
+      arm.position.set(side * 0.30, 1.22, -0.45);
+      arm.rotation.set(1.15, 0, side * 0.22);
+      riderGroup.add(arm);
+
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.68, 8), riderSuitMat);
+      leg.position.set(side * 0.32, 0.78, 0.38);
+      leg.rotation.set(-0.65, 0, side * -0.15);
+      riderGroup.add(leg);
+    });
+
+    // Wind-Whipped Neon Scarf / Collar Ribbon
+    const scarfSegs = [];
+    const scarfRoot = new THREE.Group();
+    scarfRoot.position.set(0.08, 1.38, -0.22);
+    riderGroup.add(scarfRoot);
+    let scarfParent = scarfRoot;
+    for (let i = 0; i < 7; i++) {
+      const seg = new THREE.Group();
+      seg.position.set(0, 0, i === 0 ? 0 : 0.22);
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.11 * (1 - i * 0.08), 0.24),
+        new THREE.MeshBasicMaterial({
+          color: currentPalette.primary,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.9 - i * 0.1
+        })
+      );
+      mesh.rotation.x = Math.PI / 2;
+      mesh.position.z = 0.11;
+      seg.add(mesh);
+      scarfParent.add(seg);
+      scarfSegs.push({ seg, mesh });
+      scarfParent = seg;
+    }
+
+    // =========================================================================
+    // 7. ICONIC AKIRA DUAL TAILLIGHT CODE RIBBONS
+    // =========================================================================
+    const RIBBON_SEGMENTS = 38;
+    const ribbonHistory = [];
+    for (let i = 0; i < RIBBON_SEGMENTS; i++) {
+      ribbonHistory.push({ x: 0, y: 0.98, lean: 0 });
+    }
+
+    const ribbonMat = new THREE.MeshBasicMaterial({
+      map: ribbonTex,
+      transparent: true,
+      opacity: 0.92,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    function createDynamicRibbonMesh() {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(RIBBON_SEGMENTS * 2 * 3);
+      const uvs = new Float32Array(RIBBON_SEGMENTS * 2 * 2);
+      const indices = [];
+
+      for (let i = 0; i < RIBBON_SEGMENTS; i++) {
+        const u = i / (RIBBON_SEGMENTS - 1);
+        uvs[i * 4] = u * 2.2;
+        uvs[i * 4 + 1] = 0;
+        uvs[i * 4 + 2] = u * 2.2;
+        uvs[i * 4 + 3] = 1;
+        if (i < RIBBON_SEGMENTS - 1) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      return new THREE.Mesh(geo, ribbonMat);
+    }
+
+    const leftRibbon = createDynamicRibbonMesh();
+    const rightRibbon = createDynamicRibbonMesh();
+    scene.add(leftRibbon);
+    scene.add(rightRibbon);
+
+    function updateTaillightRibbons(bikeX, bikeY, bikeLean) {
+      // Shift history back
+      for (let i = RIBBON_SEGMENTS - 1; i > 0; i--) {
+        ribbonHistory[i].x = ribbonHistory[i - 1].x;
+        ribbonHistory[i].y = ribbonHistory[i - 1].y;
+        ribbonHistory[i].lean = ribbonHistory[i - 1].lean;
+      }
+      ribbonHistory[0].x = bikeX;
+      ribbonHistory[0].y = bikeY;
+      ribbonHistory[0].lean = bikeLean;
+
+      // Scroll code along the ribbon
+      ribbonTex.offset.x = (simTime * 1.8 * speedMult) % 1;
+
+      const updateOne = (mesh, xOffset) => {
+        const posAttr = mesh.geometry.attributes.position;
+        for (let i = 0; i < RIBBON_SEGMENTS; i++) {
+          const h = ribbonHistory[i];
+          const z = 1.66 + i * 0.68;
+          const halfH = 0.14 * (1.0 - (i / RIBBON_SEGMENTS) * 0.55);
+          const rx = h.x + xOffset * Math.cos(h.lean);
+          const ry = h.y + xOffset * Math.sin(h.lean);
+
+          posAttr.setXYZ(i * 2, rx, ry - halfH, z);
+          posAttr.setXYZ(i * 2 + 1, rx, ry + halfH, z);
+        }
+        posAttr.needsUpdate = true;
+      };
+
+      updateOne(leftRibbon, -0.22);
+      updateOne(rightRibbon, 0.22);
+    }
+
+    // =========================================================================
+    // 8. PASSING BRIDGE ARCHES, GANTRY LIGHTS & CYBER MEGACITY SKYLINE
+    // =========================================================================
+    const bridgeGroup = new THREE.Group();
+    scene.add(bridgeGroup);
+
+    const bridgeSteelMat = new THREE.MeshStandardMaterial({
+      color: '#0e111b',
+      metalness: 0.82,
+      roughness: 0.36
+    });
+
+    const ARCH_COUNT = 10;
+    const ARCH_SPACING = 26;
+    const bridgeUnits = [];
+
+    for (let i = 0; i < ARCH_COUNT; i++) {
+      const unit = new THREE.Group();
+      const zPos = -i * ARCH_SPACING + 40;
+      unit.position.z = zPos;
+
+      // Left & Right Steel Towers
+      [-8.4, 8.4].forEach(x => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11.5, 0.85), bridgeSteelMat);
+        pillar.position.set(x, 5.75, 0);
+        unit.add(pillar);
+
+        // Guardrail segment
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.95, ARCH_SPACING), bridgeSteelMat);
+        rail.position.set(x * 0.94, 0.48, 0);
+        unit.add(rail);
+
+        // Neon guardrail strip
+        const railNeon = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, 0.08, ARCH_SPACING * 0.92),
+          i % 2 === 0 ? primaryNeonMat : secondaryNeonMat
+        );
+        railNeon.position.set(x * 0.90, 0.82, 0);
+        unit.add(railNeon);
+      });
+
+      // Overhead Gantry Crossbeam
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.65, 0.75), bridgeSteelMat);
+      beam.position.set(0, 10.6, 0);
+      unit.add(beam);
+
+      // Glowing Overhead Gantry Light Bar
+      const lightBarMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? currentPalette.primary : currentPalette.secondary
+      });
+      const lightBar = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.16, 0.25), lightBarMat);
+      lightBar.position.set(0, 10.2, 0);
+      unit.add(lightBar);
+
+      bridgeGroup.add(unit);
+      bridgeUnits.push({ unit, lightBarMat, isAlt: i % 2 === 1 });
+    }
+
+    // Distant Cyber Megacity Skyline flanking the bridge bay
+    const cityGroup = new THREE.Group();
+    scene.add(cityGroup);
+
+    const skyscraperMat = new THREE.MeshStandardMaterial({
+      color: '#070912',
+      emissiveMap: billboardTex,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveIntensity: 0.85,
+      roughness: 0.6
+    });
+
+    const beaconMat = new THREE.MeshBasicMaterial({ color: '#ff1e4d' });
+    const cityBuildings = [];
+    const BUILDING_COUNT = 34;
+
+    for (let i = 0; i < BUILDING_COUNT; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const bw = 6 + (i * 7 % 10);
+      const bh = 28 + (i * 19 % 58);
+      const bd = 8 + (i * 5 % 10);
+
+      const bMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), skyscraperMat);
+      const x = side * (22 + (i * 11 % 34));
+      const z = -190 + (i / BUILDING_COUNT) * 240;
+      bMesh.position.set(x, bh * 0.5 - 12, z);
+      cityGroup.add(bMesh);
+
+      // Aviation red beacon on tall towers
+      if (bh > 52) {
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), beaconMat);
+        beacon.position.set(x, bh - 11.5, z);
+        cityGroup.add(beacon);
+        cityBuildings.push({ bMesh, beacon, baseY: bh * 0.5 - 12, topY: bh - 11.5 });
+      } else {
+        cityBuildings.push({ bMesh, beacon: null, baseY: bh * 0.5 - 12, topY: 0 });
+      }
+    }
+
+    // =========================================================================
+    // 9. HIGH-SPEED SLANTED RAIN & REAR TIRE WATER SPRAY MIST
+    // =========================================================================
+    const RAIN_COUNT = isMobileDevice ? 450 : 750;
+    const rainPositions = new Float32Array(RAIN_COUNT * 2 * 3);
+    const rainSeeds = [];
+
+    for (let i = 0; i < RAIN_COUNT; i++) {
+      const rx = (Math.random() - 0.5) * 26;
+      const ry = Math.random() * 14;
+      const rz = (Math.random() - 0.5) * 65 - 15;
+      rainSeeds.push({ x: rx, y: ry, z: rz, speed: 24 + Math.random() * 14 });
+    }
+
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainMat = new THREE.LineBasicMaterial({
+      color: '#a8e6ff',
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending
+    });
+    const rainLines = new THREE.LineSegments(rainGeo, rainMat);
+    scene.add(rainLines);
+
+    // Rear Tire Water Spray Mist
+    const SPRAY_COUNT = 80;
+    const sprayPos = new Float32Array(SPRAY_COUNT * 3);
+    const sprayData = [];
+    for (let i = 0; i < SPRAY_COUNT; i++) {
+      sprayData.push({
+        x: 0, y: 0.1, z: 1.5,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: 0.6 + Math.random() * 1.4,
+        vz: 6 + Math.random() * 6,
+        life: Math.random()
+      });
+    }
+    const sprayGeo = new THREE.BufferGeometry();
+    sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
+    const sprayMat = new THREE.PointsMaterial({
+      color: currentPalette.secondary,
+      size: 0.18,
+      transparent: true,
+      opacity: 0.45,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sprayPoints = new THREE.Points(sprayGeo, sprayMat);
+    scene.add(sprayPoints);
+
+    // =========================================================================
+    // 10. SIMULATION STEP (LIVE & DETERMINISTIC EXPORT)
+    // =========================================================================
+    const desiredCamPos = new THREE.Vector3();
+    const desiredTarget = new THREE.Vector3();
+
+    function stepSimulation(dt) {
+      simTime += dt;
+      const velocity = 46.0 * speedMult;
+      roadDistance += velocity * dt;
+
+      // Subtle Akira highway weave + banking lean + micro suspension vibration
+      const weaveX = Math.sin(simTime * 0.72) * 2.15 + Math.sin(simTime * 1.35) * 0.45;
+      const weaveVelX = Math.cos(simTime * 0.72) * 2.15 * 0.72 + Math.cos(simTime * 1.35) * 0.45 * 1.35;
+      const leanAngle = THREE.MathUtils.clamp(-weaveVelX * 0.16, -0.42, 0.42);
+      const microVibY = Math.sin(simTime * 42.0) * 0.008 + Math.cos(simTime * 29.0) * 0.006;
+
+      bikeRoot.position.set(weaveX, microVibY, 0);
+      bikeChassisGroup.rotation.z = leanAngle;
+      bikeChassisGroup.rotation.x = Math.sin(simTime * 1.8) * 0.015;
+
+      // Spin wheels accurately with road speed
+      const wheelSpin = velocity * dt * 2.1;
+      frontWheel.rotation.x -= wheelSpin;
+      rearWheel.rotation.x -= wheelSpin * 0.92;
+
+      // Wind-whipped neon scarf animation
+      scarfSegs.forEach(({ seg }, idx) => {
+        seg.rotation.y = Math.sin(simTime * 16.0 - idx * 0.75) * 0.16 - leanAngle * 0.25;
+        seg.rotation.x = Math.cos(simTime * 13.0 - idx * 0.6) * 0.08;
+      });
+
+      // Update wet asphalt shader uniforms
+      roadUniforms.uTime.value = simTime;
+      roadUniforms.uDist.value = roadDistance;
+      roadUniforms.uBikePos.value.set(weaveX, 0, 0);
+
+      // Update streaming Akira taillight code ribbons
+      updateTaillightRibbons(weaveX, 0.98 + microVibY, leanAngle);
+
+      // Scroll bridge arches
+      const totalBridgeSpan = ARCH_COUNT * ARCH_SPACING;
+      bridgeUnits.forEach(({ unit }) => {
+        unit.position.z += velocity * dt;
+        if (unit.position.z > 40) {
+          unit.position.z -= totalBridgeSpan;
+        }
+      });
+
+      // Parallax scroll distant megacity skyline
+      const citySpeed = velocity * 0.22 * dt;
+      cityBuildings.forEach(b => {
+        b.bMesh.position.z += citySpeed;
+        if (b.bMesh.position.z > 55) {
+          b.bMesh.position.z -= 240;
+        }
+        if (b.beacon) {
+          b.beacon.position.z = b.bMesh.position.z;
+        }
+      });
+
+      // Update slanted rain streaks
+      const rAttr = rainGeo.attributes.position;
+      for (let i = 0; i < RAIN_COUNT; i++) {
+        const s = rainSeeds[i];
+        s.y -= s.speed * 0.48 * dt;
+        s.z += (velocity * 0.82 + s.speed * 0.35) * dt;
+        if (s.y < 0 || s.z > 18) {
+          s.y = 11 + Math.random() * 4;
+          s.z = -50 + Math.random() * 45;
+          s.x = weaveX + (Math.random() - 0.5) * 24;
+        }
+        rAttr.setXYZ(i * 2, s.x, s.y, s.z);
+        rAttr.setXYZ(i * 2 + 1, s.x - 0.06, s.y + 0.55, s.z - 1.35 * speedMult);
+      }
+      rAttr.needsUpdate = true;
+
+      // Update rear tire water spray mist
+      const sAttr = sprayGeo.attributes.position;
+      for (let i = 0; i < SPRAY_COUNT; i++) {
+        const p = sprayData[i];
+        p.life -= dt * 2.2;
+        if (p.life <= 0) {
+          p.life = 0.6 + Math.random() * 0.6;
+          p.x = weaveX + (Math.random() - 0.5) * 0.28;
+          p.y = 0.12 + Math.random() * 0.15;
+          p.z = 1.65;
+          p.vx = (Math.random() - 0.5) * 1.2;
+          p.vy = 0.8 + Math.random() * 1.4;
+          p.vz = 8 + Math.random() * 7 * speedMult;
+        } else {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy -= 2.4 * dt;
+          p.z += p.vz * dt;
+        }
+        sAttr.setXYZ(i, p.x, Math.max(0.04, p.y), p.z);
+      }
+      sAttr.needsUpdate = true;
+
+      // Camera Modes (automatically pulls back slightly on 9:16 portrait)
+      if (cameraMode === 'free') {
+        controls.update();
+      } else {
+        const portraitPull = camera.aspect < 0.85 ? 1.24 : 1.0;
+
+        if (cameraMode === 'chase') {
+          const swing = Math.sin(simTime * 0.42) * 3.1;
+          desiredCamPos.set(
+            weaveX * 0.65 + swing * portraitPull,
+            (1.65 + Math.sin(simTime * 0.65) * 0.45) * portraitPull,
+            (5.4 + Math.cos(simTime * 0.35) * 1.1) * portraitPull
+          );
+          desiredTarget.set(weaveX * 0.9, 0.92, -1.8);
+        } else if (cameraMode === 'lateral') {
+          desiredCamPos.set(
+            weaveX + 4.4 * portraitPull,
+            1.12,
+            0.35 + Math.sin(simTime * 0.5) * 0.8
+          );
+          desiredTarget.set(weaveX, 0.86, 0.25);
+        } else if (cameraMode === 'asphalt') {
+          desiredCamPos.set(
+            weaveX - 1.85 * portraitPull,
+            0.42,
+            -2.45 * portraitPull
+          );
+          desiredTarget.set(weaveX, 0.62, 0.6);
+        }
+
+        const lerpF = 1.0 - Math.exp(-Math.max(dt, 0.016) * 4.5);
+        camera.position.lerp(desiredCamPos, lerpF);
+        controls.target.lerp(desiredTarget, lerpF);
+        controls.update();
+      }
+
+      composer.render();
+    }
+
+    // =========================================================================
+    // 11. PALETTE, CODE FORGE & HUD CONTROLS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+    }
+
+    function rebuildAllCodeTextures() {
+      const lines = getCodeLines();
+
+      chassisTextures.colorTex.dispose();
+      chassisTextures.emissiveTex.dispose();
+      chassisTextures.bumpTex.dispose();
+      wheelTex.dispose();
+      highwayRoadTex.dispose();
+      ribbonTex.dispose();
+      billboardTex.dispose();
+
+      chassisTextures = createChassisTextures(lines, currentPalette);
+      wheelTex = createWheelTexture(lines, currentPalette);
+      highwayRoadTex = createHighwayRoadTexture(lines, currentPalette);
+      ribbonTex = createTaillightRibbonTexture(lines, currentPalette);
+      billboardTex = createBillboardTexture(lines, currentPalette);
+
+      fairingMat.map = chassisTextures.colorTex;
+      fairingMat.emissiveMap = chassisTextures.emissiveTex;
+      fairingMat.bumpMap = chassisTextures.bumpTex;
+      fairingMat.needsUpdate = true;
+
+      wheelHubMat.map = wheelTex;
+      wheelHubMat.needsUpdate = true;
+
+      roadUniforms.uRoadTex.value = highwayRoadTex;
+
+      ribbonMat.map = ribbonTex;
+      ribbonMat.needsUpdate = true;
+
+      skyscraperMat.emissiveMap = billboardTex;
+      skyscraperMat.needsUpdate = true;
+    }
+
+    function applyPalette(key) {
+      currentPaletteKey = key;
+      currentPalette = PALETTES[key];
+
+      scene.background.set(currentPalette.fogHex);
+      scene.fog.color.set(currentPalette.fogHex);
+
+      skyUniforms.uTop.value.copy(currentPalette.skyTop);
+      skyUniforms.uHorizon.value.copy(currentPalette.skyHorizon);
+      skyUniforms.uPrimary.value.copy(currentPalette.primary);
+      skyUniforms.uSecondary.value.copy(currentPalette.secondary);
+
+      roadUniforms.uPrimary.value.copy(currentPalette.primary);
+      roadUniforms.uSecondary.value.copy(currentPalette.secondary);
+
+      primaryNeonMat.color.copy(currentPalette.primary);
+      secondaryNeonMat.color.copy(currentPalette.secondary);
+      holoDash.material.color.copy(currentPalette.secondary);
+      underglowLight.color.copy(currentPalette.primary);
+      rimPrimaryLight.color.copy(currentPalette.primary);
+      rimSecondaryLight.color.copy(currentPalette.secondary);
+      sprayMat.color.copy(currentPalette.secondary);
+      scarfSegs.forEach(({ mesh }) => mesh.material.color.copy(currentPalette.primary));
+
+      bridgeUnits.forEach(({ lightBarMat, isAlt }) => {
+        lightBarMat.color.copy(isAlt ? currentPalette.secondary : currentPalette.primary);
+      });
+
+      const dot = document.getElementById('accent-dot');
+      dot.style.backgroundColor = currentPalette.accentCss;
+      dot.style.boxShadow = `0 0 12px ${currentPalette.accentCss}`;
+
+      rebuildAllCodeTextures();
+
+      document.querySelectorAll('.pal-btn').forEach(btn => {
+        const active = btn.dataset.palette === key;
+        btn.className = active
+          ? 'pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/18 border border-white/50 text-white transition flex flex-col items-center gap-1 cursor-pointer'
+          : 'pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer';
+      });
+    }
+
+    function setCameraMode(mode) {
+      cameraMode = mode;
+      document.getElementById('cam-status').textContent = mode === 'free' ? 'MANUAL' : 'AUTO';
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        const active = btn.dataset.cam === mode;
+        btn.className = active
+          ? 'cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-rose-500/20 border border-rose-400/50 text-rose-200 transition cursor-pointer'
+          : 'cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+    }
+
+    let hudVisible = true;
+    let drawerOpen = !isMobileDevice;
+
+    function syncHudVisibility() {
+      document.getElementById('watermark').classList.toggle('hud-hidden', !hudVisible);
+      document.getElementById('top-actions').classList.toggle('hud-hidden', !hudVisible);
+      document.getElementById('hud-panel').classList.toggle('hud-hidden', !hudVisible || !drawerOpen);
+      document.getElementById('drawer-btn-label').textContent = drawerOpen ? 'Close' : 'Controls';
+    }
+    syncHudVisibility();
+
+    function hideAllHud() {
+      hudVisible = false;
+      syncHudVisibility();
+      showToast('HUD hidden — double-tap anywhere (or press H) to restore');
+    }
+
+    function restoreAllHud() {
+      if (!hudVisible) {
+        hudVisible = true;
+        syncHudVisibility();
+        showToast('HUD restored');
+      }
+    }
+
+    document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
+      drawerOpen = !drawerOpen;
+      syncHudVisibility();
+    });
+    document.getElementById('btn-hide-hud').addEventListener('click', hideAllHud);
+
+    // Double-tap on canvas to restore HUD
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+    renderer.domElement.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0];
+      const now = performance.now();
+      if (now - lastTapTime < 340 && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < 32) {
+        if (!hudVisible) restoreAllHud();
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+        lastTapX = t.clientX;
+        lastTapY = t.clientY;
+      }
+    }, { passive: true });
+    renderer.domElement.addEventListener('dblclick', () => {
+      if (!hudVisible) restoreAllHud();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+      if (e.key.toLowerCase() === 'h') {
+        if (hudVisible) hideAllHud();
+        else restoreAllHud();
+      }
+      if (e.code === 'Space' && !isExporting) {
+        e.preventDefault();
+        isPaused = !isPaused;
+        document.getElementById('pause-label').textContent = isPaused ? 'Resume' : 'Pause';
+      }
+    });
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => setCameraMode(btn.dataset.cam));
+    });
+    document.querySelectorAll('.pal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyPalette(btn.dataset.palette);
+        showToast(`Palette shifted: ${PALETTES[btn.dataset.palette].name}`);
+      });
+    });
+
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      speedMult = parseFloat(e.target.value);
+      document.getElementById('val-speed').textContent = `${Math.round(240 * speedMult)} km/h`;
+    });
+    document.getElementById('slider-bloom').addEventListener('input', (e) => {
+      userBloomStrength = parseFloat(e.target.value);
+      bloomPass.strength = userBloomStrength;
+      document.getElementById('val-bloom').textContent = userBloomStrength.toFixed(2);
+    });
+    document.getElementById('btn-forge').addEventListener('click', () => {
+      rebuildAllCodeTextures();
+      showToast('Code forged onto chassis, wheels, road & taillight ribbons');
+    });
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      isPaused = !isPaused;
+      document.getElementById('pause-label').textContent = isPaused ? 'Resume' : 'Pause';
+    });
+
+    // 4K PNG Snapshot
+    document.getElementById('btn-snapshot').addEventListener('click', () => {
+      if (isExporting) return;
+      showToast('Rendering 4K PNG snapshot...');
+      setTimeout(() => {
+        const origW = window.innerWidth, origH = window.innerHeight;
+        const origPR = renderer.getPixelRatio(), origFov = camera.fov;
+        const aspect = origW / origH;
+        const maxEdge = Math.min(3840, MAX_SAFE_W, MAX_SAFE_H);
+        const tw = aspect >= 1 ? maxEdge : Math.round(maxEdge * aspect);
+        const th = aspect >= 1 ? Math.round(maxEdge / aspect) : maxEdge;
+
+        try {
+          renderer.setPixelRatio(1);
+          renderer.setSize(tw, th, false);
+          composer.setSize(tw, th);
+          camera.aspect = tw / th;
+          camera.fov = computeAdaptiveFov(camera.aspect);
+          camera.updateProjectionMatrix();
+          composer.render();
+
+          const link = document.createElement('a');
+          link.download = `neon-overdrive-4k-${Date.now()}.png`;
+          link.href = renderer.domElement.toDataURL('image/png');
+          link.click();
+          showToast(`PNG snapshot saved (${tw}×${th})`);
+        } catch (_) {
+          showToast('Snapshot failed — GPU memory limit exceeded');
+        } finally {
+          renderer.setPixelRatio(origPR);
+          renderer.setSize(origW, origH, false);
+          composer.setSize(origW, origH);
+          camera.aspect = origW / origH;
+          camera.fov = origFov;
+          camera.updateProjectionMatrix();
+        }
+      }, 60);
+    });
+
+    // =========================================================================
+    // 12. BUILT-IN DETERMINISTIC WEBCODECS MP4 & MEDIARECORDER EXPORT STUDIO
+    // =========================================================================
+    const EXPORT_PRESETS = {
+      reels_1080:  { w: 1080, h: 1920, tag: '9x16-1080p', bitrate: 16000000 },
+      reels_4k:    { w: 2160, h: 3840, tag: '9x16-4K',    bitrate: 32000000 },
+      x_1080:      { w: 1920, h: 1080, tag: '16x9-1080p', bitrate: 16000000 },
+      x_4k:        { w: 3840, h: 2160, tag: '16x9-4K',    bitrate: 35000000 },
+      square_1080: { w: 1080, h: 1080, tag: '1x1-1080p',  bitrate: 14000000 },
+      master_8k:   { w: 7680, h: 4320, tag: '16x9-8K',    bitrate: 60000000 }
+    };
+
+    const exportState = {
+      presetKey: isMobileDevice ? 'reels_1080' : 'x_1080',
+      fps: 60,
+      duration: 10,
+      hdrPop: true,
+      cancelled: false,
+      lastBlobUrl: null,
+      lastBlob: null,
+      lastFilename: ''
+    };
+
+    const modalBackdrop = document.getElementById('export-modal-backdrop');
+    const viewConfig = document.getElementById('export-view-config');
+    const viewProgress = document.getElementById('export-view-progress');
+    const viewResult = document.getElementById('export-view-result');
+    const warningBox = document.getElementById('export-warning-box');
+    const btnStartRender = document.getElementById('btn-start-render');
+
+    function showModalView(name) {
+      viewConfig.classList.toggle('hidden', name !== 'config');
+      viewProgress.classList.toggle('hidden', name !== 'progress');
+      viewResult.classList.toggle('hidden', name !== 'result');
+    }
+
+    function openExportModal() {
+      modalBackdrop.classList.remove('hidden');
+      modalBackdrop.classList.add('flex');
+      showModalView('config');
+      updateExportConfigUI();
+    }
+
+    function closeExportModal() {
+      if (isExporting) exportState.cancelled = true;
+      modalBackdrop.classList.add('hidden');
+      modalBackdrop.classList.remove('flex');
+      document.getElementById('result-video-preview').pause();
+    }
+
+    document.getElementById('btn-open-export-top').addEventListener('click', openExportModal);
+    document.getElementById('btn-open-export-hud').addEventListener('click', openExportModal);
+    document.getElementById('btn-close-export').addEventListener('click', closeExportModal);
+    document.getElementById('btn-render-another').addEventListener('click', () => {
+      document.getElementById('result-video-preview').pause();
+      showModalView('config');
+      updateExportConfigUI();
+    });
+
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    document.getElementById('cap-engine').textContent = hasWebCodecs
+      ? 'Engine: WebCodecs H.264 MP4 Ready'
+      : 'Engine: MediaRecorder Fallback';
+    document.getElementById('cap-engine').className = hasWebCodecs ? 'text-emerald-300' : 'text-amber-300';
+    document.getElementById('cap-gpu').textContent = `Max GL: ${MAX_SAFE_W}×${MAX_SAFE_H}`;
+
+    function updateExportConfigUI() {
+      const preset = EXPORT_PRESETS[exportState.presetKey];
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === exportState.presetKey;
+        btn.className = active
+          ? 'preset-btn text-left p-2.5 rounded-xl border bg-rose-500/20 border-rose-400/70 text-white transition cursor-pointer'
+          : 'preset-btn text-left p-2.5 rounded-xl border bg-white/5 border-white/10 text-white/75 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      document.querySelectorAll('.fps-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.fps, 10) === exportState.fps;
+        btn.className = active
+          ? 'fps-btn py-2 rounded-xl text-xs font-mono-code border bg-rose-500/20 border-rose-400/70 text-rose-200 transition cursor-pointer'
+          : 'fps-btn py-2 rounded-xl text-xs font-mono-code border bg-white/5 border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.dur, 10) === exportState.duration;
+        btn.className = active
+          ? 'dur-btn py-2 rounded-xl text-[10px] font-mono-code border bg-rose-500/20 border-rose-400/70 text-rose-200 transition cursor-pointer'
+          : 'dur-btn py-2 rounded-xl text-[10px] font-mono-code border bg-white/5 border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      const totalFrames = exportState.fps * exportState.duration;
+      const estMB = ((preset.bitrate / 8) * exportState.duration) / (1024 * 1024);
+      document.getElementById('summary-frames').textContent = `${totalFrames} frames @ ${preset.w}×${preset.h}`;
+      document.getElementById('summary-size').textContent = `Est. ~${Math.max(1, Math.round(estMB * 0.65))}–${Math.round(estMB)} MB`;
+
+      const exceedsHardware = preset.w > MAX_SAFE_W || preset.h > MAX_SAFE_H;
+      const isHeavyMobile = isMobileDevice && (preset.w * preset.h >= 2160 * 3840);
+
+      if (exceedsHardware) {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-rose-500/15 border-rose-400/50 text-rose-200';
+        warningBox.innerHTML = `<strong>Hardware Limit Exceeded:</strong> Your device's WebGL framebuffer caps at <strong>${MAX_SAFE_W}×${MAX_SAFE_H}</strong>. Choose 1080p or 4K to avoid GPU context loss.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = true;
+      } else if (exportState.presetKey === 'master_8k') {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-amber-500/15 border-amber-400/50 text-amber-200';
+        warningBox.innerHTML = `<strong>8K VRAM Notice:</strong> 7680×4320 with Bloom requires high desktop VRAM and H.264 Level 6.2 support. On mobile, use <strong>1080×1920</strong> or <strong>2160×3840</strong>.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = false;
+      } else if (isHeavyMobile) {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-amber-500/12 border-amber-400/40 text-amber-200';
+        warningBox.innerHTML = `<strong>Mobile 4K Tip:</strong> 4K works on flagship phones but takes longer per frame. For fastest Reels/X uploads, <strong>1080×1920</strong> is recommended.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = false;
+      } else {
+        warningBox.classList.add('hidden');
+        btnStartRender.disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => { exportState.presetKey = btn.dataset.preset; updateExportConfigUI(); });
+    });
+    document.querySelectorAll('.fps-btn').forEach(btn => {
+      btn.addEventListener('click', () => { exportState.fps = parseInt(btn.dataset.fps, 10); updateExportConfigUI(); });
+    });
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => { exportState.duration = parseInt(btn.dataset.dur, 10); updateExportConfigUI(); });
+    });
+    document.getElementById('toggle-hdr-pop').addEventListener('change', (e) => {
+      exportState.hdrPop = e.target.checked;
+    });
+
+    async function findSupportedH264Config(width, height, fps, bitrate) {
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+      const codecs = ['avc1.640034', 'avc1.640032', 'avc1.64002a', 'avc1.640028', 'avc1.4d0028', 'avc1.42001f'];
+      const accels = ['prefer-hardware', 'no-preference', 'prefer-software'];
+      for (const hardwareAcceleration of accels) {
+        for (const codec of codecs) {
+          const cfg = { codec, width, height, bitrate, framerate: fps, hardwareAcceleration, avc: { format: 'avc' } };
+          try {
+            const res = await VideoEncoder.isConfigSupported(cfg);
+            if (res && res.supported) return res.config || cfg;
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function updateProgressUI(frameIdx, totalFrames, startMs, subText) {
+      const pct = Math.min(100, Math.round((frameIdx / totalFrames) * 100));
+      document.getElementById('export-progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-frame-text').textContent = `Frame ${frameIdx} / ${totalFrames}`;
+      document.getElementById('progress-pct-text').textContent = `${pct}%`;
+
+      if (frameIdx > 2) {
+        const elapsed = (performance.now() - startMs) / 1000;
+        const rem = Math.max(0, Math.ceil((totalFrames - frameIdx) / (frameIdx / Math.max(elapsed, 0.01))));
+        document.getElementById('progress-eta-text').textContent = rem >= 60 ? `ETA ${Math.floor(rem / 60)}m ${rem % 60}s` : `ETA ${rem}s`;
+      } else {
+        document.getElementById('progress-eta-text').textContent = 'ETA --';
+      }
+      if (subText) document.getElementById('progress-sub-status').textContent = subText;
+    }
+
+    async function runWebCodecsExport(width, height, fps, duration, bitrate) {
+      const codecConfig = await findSupportedH264Config(width, height, fps, bitrate);
+      if (!codecConfig) throw new Error('No supported H.264 WebCodecs config');
+
+      const { Muxer, ArrayBufferTarget } = await import(
+        'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs'
+      );
+
+      document.getElementById('engine-badge').textContent = 'WebCodecs H.264 MP4';
+
+      const target = new ArrayBufferTarget();
+      const muxer = new Muxer({
+        target,
+        video: { codec: 'avc', width, height },
+        fastStart: 'in-memory',
+        firstTimestampBehavior: 'offset'
+      });
+
+      let encoderError = null;
+      const encoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: (err) => { encoderError = err; }
+      });
+      encoder.configure(codecConfig);
+
+      const totalFrames = fps * duration;
+      const dt = 1 / fps;
+      const frameDurationUs = Math.round(1_000_000 / fps);
+      const startMs = performance.now();
+
+      try {
+        for (let i = 0; i < totalFrames; i++) {
+          if (exportState.cancelled) throw new Error('CANCELLED');
+          if (encoderError) throw encoderError;
+
+          while (encoder.encodeQueueSize > 4 && !exportState.cancelled && !encoderError) {
+            await new Promise(r => setTimeout(r, 12));
+          }
+          if (exportState.cancelled) throw new Error('CANCELLED');
+          if (encoderError) throw encoderError;
+
+          stepSimulation(dt);
+
+          const frame = new VideoFrame(renderer.domElement, {
+            timestamp: Math.round((i * 1_000_000) / fps),
+            duration: frameDurationUs
+          });
+          try {
+            encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+          } finally {
+            frame.close();
+          }
+
+          updateProgressUI(i + 1, totalFrames, startMs, `Encoding ${codecConfig.codec} (${width}×${height} @ ${fps}fps)...`);
+          if (i % 2 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+
+        document.getElementById('progress-sub-status').textContent = 'Flushing H.264 stream & muxing MP4...';
+        await encoder.flush();
+        encoder.close();
+        muxer.finalize();
+
+        return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', engineName: 'WebCodecs H.264 MP4' };
+      } catch (err) {
+        try { if (encoder.state !== 'closed') encoder.close(); } catch (_) {}
+        throw err;
+      }
+    }
+
+    async function runMediaRecorderExport(width, height, fps, duration, bitrate) {
+      if (typeof MediaRecorder === 'undefined' || typeof renderer.domElement.captureStream !== 'function') {
+        throw new Error('Canvas video capture is not supported in this browser.');
+      }
+      document.getElementById('engine-badge').textContent = 'MediaRecorder Fallback';
+
+      const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      const chosenMime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const stream = renderer.domElement.captureStream(fps);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: bitrate } : { videoBitsPerSecond: bitrate });
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const stopped = new Promise((resolve, reject) => {
+        rec.onstop = resolve;
+        rec.onerror = (e) => reject(e.error || new Error('MediaRecorder error'));
+      });
+
+      rec.start(250);
+      const totalFrames = fps * duration;
+      const dt = 1 / fps;
+      const startMs = performance.now();
+      const targetMs = duration * 1000;
+
+      while (!exportState.cancelled && (performance.now() - startMs) < targetMs) {
+        stepSimulation(dt);
+        const approx = Math.min(totalFrames, Math.floor(((performance.now() - startMs) / targetMs) * totalFrames));
+        updateProgressUI(approx, totalFrames, startMs, `Recording real-time fallback (${chosenMime || 'default'})...`);
+        await new Promise(r => requestAnimationFrame(r));
+      }
+
+      if (rec.state !== 'inactive') rec.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await stopped;
+
+      if (exportState.cancelled) throw new Error('CANCELLED');
+      const finalMime = chosenMime || rec.mimeType || 'video/webm';
+      return {
+        blob: new Blob(chunks, { type: finalMime }),
+        ext: finalMime.includes('mp4') ? 'mp4' : 'webm',
+        engineName: 'MediaRecorder Fallback'
+      };
+    }
+
+    async function startVideoExport() {
+      if (isExporting) return;
+      const preset = EXPORT_PRESETS[exportState.presetKey];
+      const tw = preset.w - (preset.w % 2);
+      const th = preset.h - (preset.h % 2);
+
+      if (tw > MAX_SAFE_W || th > MAX_SAFE_H) {
+        showToast(`Resolution exceeds GPU max (${MAX_SAFE_W}×${MAX_SAFE_H})`);
+        return;
+      }
+
+      isExporting = true;
+      exportState.cancelled = false;
+      showModalView('progress');
+      updateProgressUI(0, exportState.fps * exportState.duration, performance.now(), 'Preparing WebGL export buffer...');
+
+      const origW = window.innerWidth, origH = window.innerHeight;
+      const origPR = renderer.getPixelRatio(), origFov = camera.fov;
+      const origExp = renderer.toneMappingExposure, origBloom = bloomPass.strength;
+
+      try {
+        renderer.setPixelRatio(1);
+        renderer.setSize(tw, th, false);
+        composer.setSize(tw, th);
+        camera.aspect = tw / th;
+        camera.fov = computeAdaptiveFov(camera.aspect);
+        camera.updateProjectionMatrix();
+
+        if (exportState.hdrPop) {
+          renderer.toneMappingExposure = 1.24;
+          bloomPass.strength = Math.min(1.5, userBloomStrength + 0.14);
+          hdrPopPass.uniforms.uEnabled.value = 1.0;
+        } else {
+          hdrPopPass.uniforms.uEnabled.value = 0.0;
+        }
+
+        let result = null;
+        try {
+          result = await runWebCodecsExport(tw, th, exportState.fps, exportState.duration, preset.bitrate);
+        } catch (err) {
+          if (err && err.message === 'CANCELLED') throw err;
+          showToast('Switching to MediaRecorder fallback...');
+          result = await runMediaRecorderExport(tw, th, exportState.fps, exportState.duration, preset.bitrate);
+        }
+
+        if (exportState.lastBlobUrl) URL.revokeObjectURL(exportState.lastBlobUrl);
+        exportState.lastBlobUrl = URL.createObjectURL(result.blob);
+        exportState.lastBlob = result.blob;
+        exportState.lastFilename = `neon-overdrive-${preset.tag}-${exportState.fps}fps-${Date.now()}.${result.ext}`;
+
+        const sizeMB = (result.blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('result-meta').textContent = `${sizeMB} MB • ${tw}×${th} • ${exportState.fps}fps • ${result.ext.toUpperCase()}`;
+
+        const vid = document.getElementById('result-video-preview');
+        vid.src = exportState.lastBlobUrl;
+        vid.load();
+        vid.play().catch(() => {});
+
+        const shareBtn = document.getElementById('btn-share-video');
+        let canShare = false;
+        try {
+          const f = new File([result.blob], exportState.lastFilename, { type: result.blob.type });
+          canShare = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] });
+        } catch (_) {}
+        shareBtn.classList.toggle('hidden', !canShare);
+        shareBtn.classList.toggle('flex', canShare);
+
+        showModalView('result');
+        showToast(`Export complete (${sizeMB} MB via ${result.engineName})`);
+      } catch (err) {
+        showToast(err && err.message === 'CANCELLED' ? 'Export cancelled — viewport restored' : `Export error: ${err?.message || 'Failed'}`);
+        showModalView('config');
+      } finally {
+        renderer.toneMappingExposure = origExp;
+        bloomPass.strength = origBloom;
+        hdrPopPass.uniforms.uEnabled.value = 0.0;
+
+        renderer.setPixelRatio(origPR);
+        renderer.setSize(origW, origH, false);
+        composer.setSize(origW, origH);
+        camera.aspect = origW / origH;
+        camera.fov = origFov;
+        camera.updateProjectionMatrix();
+
+        isExporting = false;
+        lastTime = performance.now();
+      }
+    }
+
+    btnStartRender.addEventListener('click', startVideoExport);
+    document.getElementById('btn-cancel-export').addEventListener('click', () => {
+      exportState.cancelled = true;
+      document.getElementById('progress-sub-status').textContent = 'Cancelling & cleaning up encoder...';
+    });
+
+    document.getElementById('btn-download-video').addEventListener('click', () => {
+      if (!exportState.lastBlobUrl) return;
+      const a = document.createElement('a');
+      a.href = exportState.lastBlobUrl;
+      a.download = exportState.lastFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloading ${exportState.lastFilename}`);
+    });
+
+    document.getElementById('btn-share-video').addEventListener('click', async () => {
+      if (!exportState.lastBlob) return;
+      try {
+        const file = new File([exportState.lastBlob], exportState.lastFilename, { type: exportState.lastBlob.type });
+        await navigator.share({
+          files: [file],
+          title: 'NEON OVERDRIVE — Typographic Cyberpunk Highway',
+          text: 'Akira-style typographic cyberpunk superbike tearing down a rain-slicked highway.'
+        });
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showToast('Share failed — use Download Video instead');
+      }
+    });
+
+    // =========================================================================
+    // 13. RESIZE & MAIN ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (isExporting) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.fov = computeAdaptiveFov(camera.aspect);
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    });
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (isExporting) return;
+      const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      stepSimulation(isPaused ? 0 : rawDt);
+    }
+
+    window.onload = function () {
+      lastTime = performance.now();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

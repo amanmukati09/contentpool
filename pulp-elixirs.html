@@ -1,0 +1,3638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PULP. — Small-Batch Botanical Craft Elixirs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #7A1624;
+      --bg-deep: #4A0B15;
+      --bg-card: rgba(255, 255, 255, 0.08);
+      --bg-card-border: rgba(255, 255, 255, 0.16);
+      --ink: #FDF6EC;
+      --ink-muted: rgba(253, 246, 236, 0.72);
+      --ink-faint: rgba(253, 246, 236, 0.16);
+      --pill-bg: rgba(255, 255, 255, 0.12);
+      --pill-active-bg: #FDF6EC;
+      --pill-active-ink: #3B0810;
+      --accent: #FF6B78;
+      --cta-bg: #FDF6EC;
+      --cta-ink: #3B0810;
+      --cream: #F6F1E7;
+      --obsidian: #110E10;
+      --obsidian-soft: #1B1619;
+      --font-display: 'Archivo Black', Impact, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--obsidian);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      overflow-x: hidden;
+      background: var(--bg);
+      transition: background-color 0.6s var(--ease-out-expo);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ============================================================
+       CUSTOM MAGNETIC CURSOR
+       ============================================================ */
+    .custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--cream);
+      color: var(--obsidian);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+      transition: transform 0.28s var(--ease-spring), opacity 0.2s ease, width 0.25s ease, height 0.25s ease;
+    }
+    .custom-cursor.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .custom-cursor.dragging {
+      transform: translate(-50%, -50%) scale(0.84);
+      background: #fff;
+    }
+    @media (hover: none), (max-width: 900px) {
+      .custom-cursor { display: none !important; }
+    }
+
+    /* ============================================================
+       FULLSCREEN GOOEY LIQUID WIPE CANVAS
+       ============================================================ */
+    #wipeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 800;
+    }
+
+    /* ============================================================
+       FIXED NAVIGATION BAR
+       ============================================================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 500;
+      padding: 18px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.35s ease, backdrop-filter 0.35s ease, color 0.35s ease, padding 0.3s ease;
+      color: var(--ink);
+    }
+    .navbar.scrolled {
+      padding: 12px 36px;
+      background: rgba(17, 14, 16, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--cream) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .navbar.on-light {
+      background: rgba(246, 241, 231, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--obsidian) !important;
+      border-bottom: 1px solid rgba(17, 14, 16, 0.08);
+    }
+
+    .nav-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: currentColor;
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: -0.04em;
+      position: relative;
+    }
+    .nav-logo .drop-dot {
+      display: inline-block;
+      width: 8px;
+      height: 11px;
+      background: currentColor;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      transform: translateY(3px);
+      animation: logoDrop 3.2s infinite ease-in-out;
+    }
+    @keyframes logoDrop {
+      0%, 72%, 100% { transform: translateY(3px) scaleY(1); }
+      84% { transform: translateY(7px) scaleY(1.25); }
+      92% { transform: translateY(2px) scaleY(0.9); }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: currentColor;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0.84;
+      position: relative;
+      transition: opacity 0.2s ease;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0%;
+      height: 2px;
+      background: currentColor;
+      transition: width 0.28s var(--ease-out-expo);
+    }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sound-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      opacity: 0.78;
+      display: grid;
+      place-items: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .sound-btn:hover { opacity: 1; transform: scale(1.06); }
+    .sound-btn.active { opacity: 1; background: rgba(255,255,255,0.14); }
+
+    .bag-trigger {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .bag-trigger:hover { transform: scale(1.08); }
+    .bag-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      padding: 0 5px;
+      transform: scale(0);
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .bag-badge.show { transform: scale(1); }
+
+    .nav-cta {
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, background 0.3s ease, color 0.3s ease;
+    }
+    .navbar.scrolled .nav-cta { background: var(--cream); color: var(--obsidian); }
+    .navbar.on-light .nav-cta { background: var(--obsidian); color: var(--cream); }
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ============================================================
+       HERO STAGE — FULL INTERACTIVE FLAVOR SHOWCASE
+       ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at 50% 44%, var(--bg) 0%, var(--bg-deep) 100%);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 96px 40px 28px;
+      overflow: hidden;
+      transition: color 0.45s ease;
+      user-select: none;
+    }
+
+    /* Ambient floating grain overlay */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 28px 28px;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Giant kinetic background typography */
+    .hero-bg-word {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+      font-family: var(--font-display);
+      font-size: clamp(140px, 23vw, 350px);
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.7s var(--ease-out-expo), opacity 0.4s ease, color 0.5s ease;
+      will-change: transform;
+    }
+    .hero-bg-word.switching {
+      opacity: 0;
+      transform: translate(-44%, -52%) scale(1.06);
+    }
+
+    /* Full-hero splash + floating botanical canvas behind glass */
+    #heroFxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* 3-Column Hero Grid */
+    .hero-grid {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(300px, 1fr) minmax(300px, 365px);
+      align-items: center;
+      gap: 24px;
+      flex: 1;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Left Column: Editorial Info */
+    .hero-info {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: opacity 0.35s ease, transform 0.55s var(--ease-out-expo);
+    }
+    .hero-info.anim-out {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+
+    .flavor-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.82;
+    }
+    .flavor-eyebrow .line {
+      width: 34px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.55;
+    }
+
+    .flavor-title {
+      font-family: var(--font-serif);
+      font-size: clamp(44px, 4.6vw, 68px);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+    }
+
+    .flavor-tagline {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      filter: brightness(1.08);
+    }
+    [data-theme="light"] .flavor-tagline {
+      filter: brightness(0.72) contrast(1.15);
+    }
+
+    .flavor-desc {
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+      max-width: 320px;
+    }
+
+    .flavor-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .flavor-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--bg-card-border);
+      background: var(--pill-bg);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+
+    .flavor-price-wrap {
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .flavor-price-wrap .from {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      opacity: 0.65;
+    }
+    .flavor-price-wrap .price {
+      font-family: var(--font-display);
+      font-size: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Center Stage: Interactive Living Glass */
+    .hero-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 520px;
+      cursor: grab;
+      perspective: 1200px;
+    }
+    .hero-stage:active { cursor: grabbing; }
+
+    .glass-halo {
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
+      filter: blur(22px);
+      pointer-events: none;
+      animation: haloPulse 4.5s ease-in-out infinite;
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(1); opacity: 0.72; }
+      50% { transform: scale(1.12); opacity: 0.96; }
+    }
+
+    .glass-rig {
+      position: relative;
+      width: 300px;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.65s var(--ease-spring), opacity 0.35s ease;
+      will-change: transform;
+    }
+    .glass-rig.exit-left {
+      transform: translateX(-160px) rotate(-14deg) scale(0.82);
+      opacity: 0;
+    }
+    .glass-rig.exit-right {
+      transform: translateX(160px) rotate(14deg) scale(0.82);
+      opacity: 0;
+    }
+    .glass-rig.enter-from-right {
+      transform: translateX(150px) rotate(10deg) scale(0.86);
+      opacity: 0;
+      transition: none;
+    }
+    .glass-rig.enter-from-left {
+      transform: translateX(-150px) rotate(-10deg) scale(0.86);
+      opacity: 0;
+      transition: none;
+    }
+
+    .glass-shadow {
+      position: absolute;
+      bottom: 10px;
+      width: 190px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .glass-svg-wrap {
+      position: relative;
+      width: 280px;
+      height: 480px;
+      transition: transform 0.45s var(--ease-spring);
+      filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.28));
+    }
+    .glass-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    #innerFizzCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Orbiting floating botanical badges around glass */
+    .orbit-item {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.25));
+      transition: transform 0.7s var(--ease-spring), opacity 0.4s ease;
+      will-change: transform;
+    }
+    .orbit-1 { top: 8%; left: -14%; width: 78px; animation: floatA 5.2s ease-in-out infinite; }
+    .orbit-2 { top: 22%; right: -16%; width: 68px; animation: floatB 6.1s ease-in-out infinite; }
+    .orbit-3 { bottom: 18%; left: -12%; width: 62px; animation: floatB 5.7s ease-in-out infinite reverse; }
+    .orbit-4 { bottom: 26%; right: -12%; width: 74px; animation: floatA 4.8s ease-in-out infinite reverse; }
+
+    @keyframes floatA {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(-16px) rotate(8deg); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translateY(0px) rotate(10deg); }
+      50% { transform: translateY(14px) rotate(-8deg); }
+    }
+
+    /* Right Column: Live Glassmorphic Configurator Panel */
+    .builder-card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 24px;
+      padding: 22px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.16);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .builder-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--bg-card-border);
+      padding-bottom: 11px;
+    }
+    .builder-header h3 {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .builder-header span {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    .builder-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .builder-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+
+    .seg-grid {
+      display: grid;
+      gap: 7px;
+    }
+    .seg-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .seg-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--bg-card-border);
+      background: var(--pill-bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.22s var(--ease-out-expo);
+      text-align: center;
+      line-height: 1.15;
+    }
+    .seg-btn small {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      opacity: 0.72;
+    }
+    .seg-btn:hover {
+      border-color: currentColor;
+      transform: translateY(-1px);
+    }
+    .seg-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .fizz-note {
+      font-size: 11px;
+      font-style: italic;
+      opacity: 0.75;
+      min-height: 15px;
+    }
+
+    /* Checkboxes for Finishes */
+    .finish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .finish-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      font-size: 12.5px;
+    }
+    .finish-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .finish-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .finish-box {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid currentColor;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s var(--ease-spring);
+      flex-shrink: 0;
+    }
+    .finish-item.checked .finish-box {
+      background: var(--pill-active-bg);
+      border-color: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      transform: scale(1.08);
+    }
+    .finish-price {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    /* Quantity & Add to Bag Row */
+    .builder-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .qty-control {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--bg-card-border);
+      background: var(--pill-bg);
+      border-radius: 999px;
+      height: 44px;
+      padding: 0 6px;
+    }
+    .qty-control button {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+    .qty-control button:hover { background: rgba(255,255,255,0.14); }
+    .qty-control span {
+      min-width: 24px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .add-bag-btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease;
+    }
+    .add-bag-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+    }
+    .add-bag-btn:active { transform: scale(0.97); }
+
+    /* Bottom Dock: Circular Flavor Carousel */
+    .hero-dock {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .dock-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--bg-card-border);
+      background: var(--pill-bg);
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+    }
+    .dock-arrow:hover {
+      transform: scale(1.1);
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+    }
+
+    .dock-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .dock-thumb {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+      overflow: visible;
+    }
+    .dock-thumb-inner {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255,255,255,0.35);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .dock-thumb:hover { transform: translateY(-4px) scale(1.08); }
+    .dock-thumb.active { transform: scale(1.16); }
+    .dock-thumb.active .dock-thumb-inner { border-color: #fff; }
+    .dock-thumb.active::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px dashed currentColor;
+      animation: spinSlow 14s linear infinite;
+    }
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .dock-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      opacity: 0.78;
+    }
+    .dock-progress-track {
+      width: 90px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+    [data-theme="light"] .dock-progress-track {
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .dock-progress-fill {
+      height: 100%;
+      width: 16.66%;
+      background: currentColor;
+      border-radius: 99px;
+      transition: width 0.5s var(--ease-out-expo);
+    }
+
+    /* ============================================================
+       MELTING DRIP DIVIDER (DYNAMIC HERO COLOR -> CREAM)
+       ============================================================ */
+    .drip-divider {
+      position: relative;
+      width: 100%;
+      background: var(--cream);
+      line-height: 0;
+      margin-top: -2px;
+      overflow: hidden;
+    }
+    .drip-divider svg {
+      width: 100%;
+      height: clamp(70px, 9vw, 130px);
+      display: block;
+    }
+    .drip-divider path {
+      fill: var(--bg-deep);
+      transition: fill 0.6s var(--ease-out-expo);
+    }
+
+    /* ============================================================
+       SECTION 2: MENU — ON THE TAP
+       ============================================================ */
+    .menu-section {
+      background: var(--cream);
+      color: var(--obsidian);
+      padding: 40px 40px 110px;
+    }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 14px;
+    }
+
+    .stacked-title {
+      font-family: var(--font-display);
+      font-size: clamp(54px, 8.2vw, 118px);
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--obsidian);
+      text-shadow: 5px 5px 0px #DEC9A4;
+      margin-bottom: 34px;
+    }
+
+    .menu-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-pill {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(17, 14, 16, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--obsidian);
+      transition: all 0.22s var(--ease-out-expo);
+    }
+    .filter-pill:hover {
+      border-color: var(--obsidian);
+      transform: translateY(-2px);
+    }
+    .filter-pill.active {
+      background: var(--obsidian);
+      color: var(--cream);
+      border-color: var(--obsidian);
+    }
+
+    .seasonal-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      opacity: 0.65;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seasonal-tag .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #E63946;
+      animation: pingDot 1.8s infinite;
+    }
+    @keyframes pingDot {
+      0% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(230, 57, 70, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0); }
+    }
+
+    /* 3x2 Flavor Cards Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .menu-card {
+      position: relative;
+      border-radius: 28px;
+      padding: 26px 26px 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 455px;
+      transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 26px 50px rgba(17, 14, 16, 0.18);
+    }
+    .menu-card.hidden-card {
+      display: none;
+    }
+
+    .card-watermark {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-display);
+      font-size: 88px;
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      opacity: 0.15;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: transform 0.5s var(--ease-out-expo);
+    }
+    .menu-card:hover .card-watermark {
+      transform: translateX(-50%) scale(1.06);
+    }
+
+    .card-visual {
+      position: relative;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: transform 0.5s var(--ease-spring);
+    }
+    .menu-card:hover .card-visual {
+      transform: translateY(-8px) scale(1.05);
+    }
+    .card-visual svg {
+      height: 215px;
+      width: auto;
+      filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.24));
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .card-cat {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .card-price {
+      font-family: var(--font-display);
+      font-size: 20px;
+    }
+    .card-desc {
+      font-size: 13.5px;
+      line-height: 1.5;
+      opacity: 0.82;
+      margin-bottom: 12px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid currentColor;
+      border-color: rgba(255, 255, 255, 0.18);
+      padding-top: 14px;
+    }
+    .menu-card.light-card .card-actions {
+      border-color: rgba(17, 14, 16, 0.14);
+    }
+
+    .card-explore {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.88;
+      position: relative;
+    }
+    .card-explore:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+    .card-add-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #FDF6EC;
+      color: #141114;
+      transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+    }
+    .menu-card.light-card .card-add-btn {
+      background: #141114;
+      color: #FDF6EC;
+    }
+    .card-add-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ============================================================
+       SECTION 3: INGREDIENTS — NOTHING FAKE GOES IN.
+       ============================================================ */
+    .ingredients-section {
+      background: var(--obsidian);
+      color: var(--cream);
+      padding: 110px 40px 90px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .extruded-headline {
+      font-family: var(--font-display);
+      font-size: clamp(52px, 8.6vw, 128px);
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 64px;
+      text-shadow:
+        0 3px 0 #F45B9A,
+        0 6px 0 #7CC4EE,
+        0 9px 0 #E6B84C,
+        0 12px 0 #9BB264,
+        0 15px 0 #6C3FB5;
+    }
+
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .ing-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 28px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.38s var(--ease-out-expo);
+      transform-style: preserve-3d;
+    }
+    .ing-card:hover {
+      transform: translateY(-6px);
+    }
+    .ing-num {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      font-family: var(--font-display);
+      font-size: 96px;
+      line-height: 0.85;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+    .ing-art {
+      position: relative;
+      z-index: 2;
+      height: 175px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.45s var(--ease-spring);
+    }
+    .ing-card:hover .ing-art {
+      transform: scale(1.09) rotate(-4deg);
+    }
+    .ing-art svg {
+      width: 155px;
+      height: 155px;
+      filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.3));
+    }
+    .ing-text {
+      position: relative;
+      z-index: 2;
+    }
+    .ing-text h4 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .ing-text p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      opacity: 0.82;
+    }
+
+    /* ============================================================
+       SECTION 4: KINETIC MARQUEE RIBBON
+       ============================================================ */
+    .marquee-wrap {
+      background: var(--obsidian);
+      padding: 36px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      display: flex;
+    }
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      white-space: nowrap;
+      animation: marqueeScroll 28s linear infinite;
+      will-change: transform;
+    }
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-word {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 6.2vw, 84px);
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1.8px rgba(246, 241, 231, 0.72);
+      transition: color 0.25s ease;
+    }
+    .marquee-word:hover {
+      color: var(--cream);
+    }
+    .marquee-word.filled {
+      color: var(--cream);
+      -webkit-text-stroke: 0;
+    }
+    .marquee-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       SECTION 5: SCROLL-REACTIVE MANIFESTO
+       ============================================================ */
+    .manifesto-section {
+      background: var(--obsidian);
+      color: var(--cream);
+      padding: 130px 40px 140px;
+    }
+    .manifesto-grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 180px 1fr 270px;
+      gap: 48px;
+      align-items: start;
+    }
+    .manifesto-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 14px;
+      opacity: 0.75;
+    }
+    .manifesto-kicker .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FF6B78;
+    }
+
+    .manifesto-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(32px, 4.3vw, 56px);
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .manifesto-quote .m-word {
+      display: inline-block;
+      margin-right: 0.24em;
+      color: rgba(246, 241, 231, 0.17);
+      transition: color 0.35s ease, text-shadow 0.35s ease;
+    }
+    .manifesto-quote .m-word.lit {
+      color: var(--cream);
+      text-shadow: 0 0 28px rgba(246, 241, 231, 0.14);
+    }
+
+    .manifesto-side {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: rgba(246, 241, 231, 0.68);
+      padding-top: 12px;
+    }
+
+    /* ============================================================
+       SECTION 6: FOOTER — NEXT DROP & GIANT DRIPPING WORDMARK
+       ============================================================ */
+    .footer-section {
+      background: #0B090B;
+      color: var(--cream);
+      padding: 90px 40px 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .footer-top {
+      max-width: 1380px;
+      margin: 0 auto 70px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .footer-drop-title {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5vw, 66px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .footer-drop-sub {
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(246, 241, 231, 0.7);
+      margin-bottom: 24px;
+      max-width: 380px;
+    }
+
+    .newsletter-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 430px;
+    }
+    .newsletter-form input {
+      flex: 1;
+      height: 50px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 241, 231, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      padding: 0 22px;
+      font-size: 14px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .newsletter-form input:focus {
+      border-color: var(--cream);
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .newsletter-form button {
+      height: 50px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--obsidian);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .newsletter-form button:hover { transform: scale(1.05); }
+    .newsletter-msg {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #9BB264;
+      min-height: 18px;
+    }
+
+    /* Mystery 07 Glass */
+    .mystery-glass-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .mystery-glass-box svg {
+      width: 130px;
+      height: 195px;
+      transition: transform 0.45s var(--ease-spring);
+    }
+    .mystery-glass-box:hover svg {
+      transform: translateY(-6px) scale(1.05);
+    }
+    .mystery-fill {
+      transform-origin: bottom;
+      transform: scaleY(0.05);
+      opacity: 0.12;
+      transition: transform 0.9s var(--ease-out-expo), opacity 0.5s ease;
+    }
+    .mystery-glass-box:hover .mystery-fill,
+    .mystery-glass-box.unlocked .mystery-fill {
+      transform: scaleY(1);
+      opacity: 0.92;
+    }
+    .mystery-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(246, 241, 231, 0.55);
+      text-transform: uppercase;
+    }
+
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .footer-col h5 {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(246, 241, 231, 0.45);
+      margin-bottom: 14px;
+    }
+    .footer-col p, .footer-col a {
+      display: block;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: rgba(246, 241, 231, 0.85);
+      text-decoration: none;
+    }
+    .footer-col a:hover { color: #fff; text-decoration: underline; }
+
+    /* Giant Dripping Wordmark */
+    .giant-wordmark-wrap {
+      max-width: 1440px;
+      margin: 0 auto 24px;
+      width: 100%;
+    }
+    .giant-wordmark-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .wordmark-drip-anim {
+      animation: stretchDrip 5.5s ease-in-out infinite;
+      transform-origin: top center;
+    }
+    .wordmark-drip-anim.d2 { animation-delay: 1.6s; animation-duration: 6.4s; }
+    .wordmark-drip-anim.d3 { animation-delay: 3.1s; animation-duration: 5.9s; }
+    @keyframes stretchDrip {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.22); }
+    }
+
+    .footer-bottom {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: rgba(246, 241, 231, 0.45);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       SLIDE-OVER BAG DRAWER + TOAST
+       ============================================================ */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 10, 0.62);
+      backdrop-filter: blur(6px);
+      z-index: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bag-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background: var(--cream);
+      color: var(--obsidian);
+      z-index: 950;
+      transform: translateX(100%);
+      transition: transform 0.45s var(--ease-out-expo);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35);
+    }
+    .bag-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 24px 26px;
+      border-bottom: 1px solid rgba(17, 14, 16, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-header h3 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(17, 14, 16, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .drawer-close:hover { background: var(--obsidian); color: var(--cream); }
+
+    .drawer-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bag-empty {
+      margin: auto;
+      text-align: center;
+      opacity: 0.55;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .bag-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid rgba(17, 14, 16, 0.08);
+      align-items: center;
+    }
+    .bag-swatch {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 14px;
+    }
+    .bag-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .bag-item-info h4 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      margin-bottom: 3px;
+    }
+    .bag-item-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      opacity: 0.65;
+      line-height: 1.45;
+    }
+    .bag-item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .bag-item-price {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .bag-remove {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      opacity: 0.55;
+      text-decoration: underline;
+    }
+    .bag-remove:hover { opacity: 1; color: #C92A42; }
+
+    .drawer-footer {
+      padding: 20px 26px 26px;
+      border-top: 1px solid rgba(17, 14, 16, 0.1);
+      background: #EFE9DD;
+    }
+    .drawer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+    .drawer-row span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .drawer-row strong {
+      font-family: var(--font-display);
+      font-size: 26px;
+    }
+    .checkout-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--obsidian);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .checkout-btn:hover { transform: translateY(-2px); }
+
+    /* Floating Toast */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--obsidian);
+      color: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      z-index: 1000;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transition: transform 0.4s var(--ease-spring), opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ============================================================
+       SCROLL REVEAL ANIMATIONS
+       ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.75s var(--ease-out-expo), transform 0.75s var(--ease-out-expo);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       RESPONSIVE LAYOUT
+       ============================================================ */
+    @media (max-width: 1120px) {
+      .hero-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+      }
+      .hero-info { grid-column: 1 / 2; }
+      .hero-stage { grid-column: 2 / 3; min-height: 440px; }
+      .builder-card { grid-column: 1 / -1; max-width: 540px; width: 100%; margin: 10px auto 0; }
+      .menu-grid, .ingredients-grid { grid-template-columns: repeat(2, 1fr); }
+      .manifesto-grid { grid-template-columns: 1fr; gap: 24px; }
+      .footer-top { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    @media (max-width: 720px) {
+      .navbar { padding: 14px 18px; }
+      .nav-links { display: none; }
+      .hero { padding: 84px 18px 24px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 16px; }
+      .hero-info { grid-column: 1; text-align: center; align-items: center; }
+      .flavor-desc { max-width: 100%; }
+      .flavor-tags { justify-content: center; }
+      .hero-stage { grid-column: 1; min-height: 390px; }
+      .glass-rig { transform: scale(0.86); }
+      .menu-section, .ingredients-section, .manifesto-section, .footer-section {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      .menu-grid, .ingredients-grid { grid-template-columns: 1fr; }
+      .dock-thumbs { gap: 6px; padding: 5px 8px; }
+      .dock-thumb { width: 40px; height: 40px; }
+      .dock-thumb-inner { width: 35px; height: 35px; }
+      .footer-cols { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <!-- Custom Magnetic Cursor -->
+  <div class="custom-cursor" id="customCursor">&lt; DRAG &gt;</div>
+
+  <!-- Fullscreen Liquid Curtain Wipe Canvas -->
+  <canvas id="wipeCanvas"></canvas>
+
+  <!-- Fixed Navbar -->
+  <header class="navbar" id="navbar">
+    <a href="#top" class="nav-logo">
+      PULP<span class="drop-dot"></span>
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#top">Elixirs</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#ingredients">Ingredients</a></li>
+        <li><a href="#craft">Philosophy</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="sound-btn" id="soundBtn" title="Toggle Fizz & Glass Audio FX" aria-label="Toggle Sound">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundIcon">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button class="bag-trigger" id="bagTrigger" aria-label="Open Bag">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span class="bag-badge" id="bagBadge">0</span>
+      </button>
+      <button class="nav-cta" id="navOrderBtn">ORDER NOW</button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       SECTION 1: INTERACTIVE HERO SHOWCASE
+       ============================================================ -->
+  <section class="hero" id="top">
+    <div class="hero-bg-word" id="heroBgWord">RUBY</div>
+    <canvas id="heroFxCanvas"></canvas>
+
+    <div class="hero-grid">
+      <!-- Left Editorial Column -->
+      <div class="hero-info" id="heroInfo">
+        <div class="flavor-eyebrow">
+          <span id="flavorIndexText">01</span>
+          <span class="line"></span>
+          <span id="flavorSubCat">CITRUS SPARKLING ELIXIR</span>
+        </div>
+        <h1 class="flavor-title" id="flavorTitle">Blood Ruby<br>Yuzu</h1>
+        <p class="flavor-tagline" id="flavorTagline">BRIGHT, BITTER, A LITTLE ELECTRIC.</p>
+        <p class="flavor-desc" id="flavorDesc">
+          Cold-pressed Sicilian blood oranges macerated with aromatic Japanese yuzu peel, a whisper of wild chili honey, and crisp micro-carbonation.
+        </p>
+        <div class="flavor-tags" id="flavorTags"></div>
+        <div class="flavor-price-wrap">
+          <span class="from">FROM</span>
+          <span class="price" id="flavorBasePrice">$6.95</span>
+        </div>
+      </div>
+
+      <!-- Center Living Crystal Glass Stage -->
+      <div class="hero-stage" id="heroStage" data-cursor="< DRAG >">
+        <div class="glass-halo" id="glassHalo"></div>
+
+        <!-- Orbiting Botanicals -->
+        <div class="orbit-item orbit-1" id="orbit1"></div>
+        <div class="orbit-item orbit-2" id="orbit2"></div>
+        <div class="orbit-item orbit-3" id="orbit3"></div>
+        <div class="orbit-item orbit-4" id="orbit4"></div>
+
+        <div class="glass-rig" id="glassRig">
+          <div class="glass-shadow"></div>
+          <div class="glass-svg-wrap" id="glassSvgWrap">
+            <!-- Master Fluted Elixir Glass SVG -->
+            <svg viewBox="0 0 280 480" fill="none" xmlns="http://www.w3.org/2000/svg" id="heroGlassSvg">
+              <defs>
+                <!-- Liquid vertical gradient -->
+                <linearGradient id="liqGrad" x1="140" y1="110" x2="140" y2="390" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" id="liqStop0" stop-color="#FF5E6C" />
+                  <stop offset="52%" id="liqStop1" stop-color="#B91C32" />
+                  <stop offset="100%" id="liqStop2" stop-color="#5A0B18" />
+                </linearGradient>
+
+                <!-- Foam dome gradient -->
+                <linearGradient id="foamGrad" x1="140" y1="68" x2="140" y2="145" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" id="foamStop0" stop-color="#FFF9F4" />
+                  <stop offset="100%" id="foamStop1" stop-color="#F7C9CE" />
+                </linearGradient>
+
+                <!-- Crystal Glass Sheen -->
+                <linearGradient id="glassSheen" x1="56" y1="120" x2="224" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.48)" />
+                  <stop offset="16%" stop-color="rgba(255,255,255,0.08)" />
+                  <stop offset="50%" stop-color="rgba(255,255,255,0.02)" />
+                  <stop offset="84%" stop-color="rgba(255,255,255,0.16)" />
+                  <stop offset="100%" stop-color="rgba(255,255,255,0.42)" />
+                </linearGradient>
+
+                <!-- Pedestal crystal gradient -->
+                <linearGradient id="pedestalGrad" x1="80" y1="395" x2="200" y2="462" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.68)" />
+                  <stop offset="45%" stop-color="rgba(255,255,255,0.18)" />
+                  <stop offset="100%" stop-color="rgba(255,255,255,0.52)" />
+                </linearGradient>
+
+                <!-- Striped Straw Pattern -->
+                <pattern id="strawStripe" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                  <rect width="16" height="16" id="strawBg" fill="#FFF8F2" />
+                  <rect width="7" height="16" id="strawFg" fill="#D9253B" />
+                </pattern>
+
+                <!-- Clip path for inner liquid & drips -->
+                <clipPath id="glassInnerClip">
+                  <path d="M62 118 L218 118 C215 190 202 288 184 366 C179 384 162 394 140 394 C118 394 101 384 96 366 C78 288 65 190 62 118 Z" />
+                </clipPath>
+              </defs>
+
+              <!-- Striped Straw (Back) -->
+              <g transform="rotate(-12 140 120)">
+                <rect x="128" y="10" width="15" height="145" rx="6" fill="url(#strawStripe)" stroke="rgba(0,0,0,0.12)" stroke-width="1"/>
+                <rect x="131" y="10" width="3.5" height="145" fill="rgba(255,255,255,0.38)"/>
+              </g>
+
+              <!-- Optional Rim Garnish (Citrus Wheel / Mint / Cherry etc.) -->
+              <g id="garnishSlotBack" opacity="0" style="transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34,1.56,0.64,1);"></g>
+
+              <!-- Back Rim Ellipse -->
+              <ellipse cx="140" cy="118" rx="80" ry="12" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+
+              <!-- Liquid Body Clipped Inside Glass -->
+              <g clip-path="url(#glassInnerClip)">
+                <rect x="55" y="114" width="170" height="288" fill="url(#liqGrad)" />
+
+                <!-- Translucent floating ice cubes inside liquid -->
+                <g id="iceGroup" opacity="0.65">
+                  <rect x="86" y="168" width="38" height="38" rx="8" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" transform="rotate(-14 105 187)"/>
+                  <rect x="138" y="152" width="42" height="42" rx="9" fill="rgba(255,255,255,0.25)" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" transform="rotate(16 159 173)"/>
+                  <rect x="108" y="218" width="40" height="40" rx="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.48)" stroke-width="1.4" transform="rotate(9 128 238)"/>
+                  <rect x="148" y="246" width="34" height="34" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.42)" stroke-width="1.2" transform="rotate(-19 165 263)"/>
+                </g>
+
+                <!-- Inner Syrup Ribbon Swirls -->
+                <path id="syrupSwirl1" d="M68 122 C84 166 72 224 94 272 C108 302 104 345 118 378" stroke="rgba(255,255,255,0.28)" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.55"/>
+                <path id="syrupSwirl2" d="M206 126 C188 182 198 228 176 286 C164 316 168 352 152 380" stroke="rgba(0,0,0,0.22)" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.45"/>
+
+                <!-- Extra Syrup Ribbon Toggleable Layer -->
+                <g id="extraRibbonLayer" opacity="0" style="transition: opacity 0.35s ease;">
+                  <path d="M84 120 Q114 195 88 265 T128 380" stroke="#FFF4D9" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.65"/>
+                  <path d="M194 120 Q162 205 186 278 T148 382" stroke="#FFF4D9" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
+                </g>
+
+                <!-- Vertical Glass Flute Ribs -->
+                <line x1="92" y1="122" x2="108" y2="386" stroke="rgba(255,255,255,0.2)" stroke-width="3"/>
+                <line x1="122" y1="124" x2="128" y2="390" stroke="rgba(255,255,255,0.16)" stroke-width="2.5"/>
+                <line x1="158" y1="124" x2="152" y2="390" stroke="rgba(255,255,255,0.16)" stroke-width="2.5"/>
+                <line x1="188" y1="122" x2="172" y2="386" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
+              </g>
+
+              <!-- Whipped Botanical Cloud Foam Crown -->
+              <g id="foamCrown">
+                <path d="M64 118 C64 96 86 84 106 86 C114 68 144 62 166 76 C188 74 214 90 216 118 C202 128 172 132 140 132 C108 132 78 128 64 118 Z" fill="url(#foamGrad)" />
+                <path d="M98 92 C112 72 146 66 168 82 C178 88 184 96 176 104 C162 114 114 114 96 104 C90 100 92 96 98 92 Z" fill="rgba(255,255,255,0.58)" />
+                <!-- Foam Syrup Drizzle -->
+                <path id="foamDrizzle" d="M88 100 Q114 114 134 94 T178 102 T206 116" stroke="#8C1322" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.82"/>
+                <path id="foamDrizzle2" d="M108 82 Q136 96 156 80 T192 98" stroke="#8C1322" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.65"/>
+              </g>
+
+              <!-- Rim Salt/Sugar/Spice Coating Toggle Layer -->
+              <g id="rimCoatingLayer" opacity="0" style="transition: opacity 0.35s ease;">
+                <path d="M62 119 C85 130 195 130 218 119" stroke="#FFE7B3" stroke-width="5.5" stroke-dasharray="2 4" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- Front Glass Shell & Specular Reflections -->
+              <path d="M60 118 L220 118 C217 192 204 290 186 368 C180 388 162 398 140 398 C118 398 100 388 94 368 C76 290 63 192 60 118 Z"
+                    fill="url(#glassSheen)" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
+
+              <!-- Crisp Specular Left Highlight -->
+              <path d="M74 136 C78 205 88 282 104 356" stroke="rgba(255,255,255,0.68)" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.62"/>
+              <path d="M85 152 C88 192 92 232 98 270" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <!-- Specular Right Highlight -->
+              <path d="M204 148 C198 214 190 278 177 344" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+              <!-- Condensation Droplets -->
+              <g fill="rgba(255,255,255,0.62)">
+                <circle cx="96" cy="196" r="2.6"/>
+                <circle cx="102" cy="235" r="1.9"/>
+                <circle cx="182" cy="212" r="2.8"/>
+                <circle cx="174" cy="264" r="2.1"/>
+                <circle cx="114" cy="306" r="2.4"/>
+                <circle cx="164" cy="184" r="1.8"/>
+                <circle cx="132" cy="276" r="2.2"/>
+              </g>
+
+              <!-- Front Rim Gloss -->
+              <path d="M60 118 C82 131 198 131 220 118" stroke="rgba(255,255,255,0.75)" stroke-width="2.2" fill="none"/>
+
+              <!-- Sculpted Crystal Pedestal Stem & Base -->
+              <path d="M116 396 L164 396 L154 426 L126 426 Z" fill="url(#pedestalGrad)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+              <ellipse cx="140" cy="427" rx="22" ry="6" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.6)" stroke-width="1.2"/>
+              <path d="M122 429 C110 439 86 443 82 452 C80 458 106 465 140 465 C174 465 200 458 198 452 C194 443 170 439 158 429 Z"
+                    fill="url(#pedestalGrad)" stroke="rgba(255,255,255,0.62)" stroke-width="1.8"/>
+              <ellipse cx="140" cy="454" rx="54" ry="8" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.5"/>
+
+              <!-- Front Garnish Topper (Cherry / Citrus / Herb / Gold Shimmer) -->
+              <g id="garnishSlotFront"></g>
+            </svg>
+            <!-- Live Carbonation Bubble Canvas Inside Glass -->
+            <canvas id="innerFizzCanvas" width="280" height="480"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Glassmorphic Builder -->
+      <aside class="builder-card" aria-label="Build Your Elixir">
+        <div class="builder-header">
+          <h3>BUILD YOURS</h3>
+          <span id="builderFlavorName">Blood Ruby Yuzu</span>
+        </div>
+
+        <!-- Size -->
+        <div class="builder-group">
+          <div class="builder-label">SIZE</div>
+          <div class="seg-grid cols-3" data-group="size">
+            <button class="seg-btn" data-val="12" data-delta="0">12 oz<small>Standard</small></button>
+            <button class="seg-btn active" data-val="16" data-delta="1.25">16 oz<small>+$1.25</small></button>
+            <button class="seg-btn" data-val="22" data-delta="2.25">22 oz<small>+$2.25</small></button>
+          </div>
+        </div>
+
+        <!-- Base -->
+        <div class="builder-group">
+          <div class="builder-label">SPARKLING BASE</div>
+          <div class="seg-grid cols-4" data-group="base">
+            <button class="seg-btn active" data-val="Spring" data-delta="0">Spring</button>
+            <button class="seg-btn" data-val="Tonic" data-delta="0.50">Tonic<small>+$0.50</small></button>
+            <button class="seg-btn" data-val="Coconut" data-delta="0.75">Coco<small>+$0.75</small></button>
+            <button class="seg-btn" data-val="Ginger" data-delta="0.60">Ginger<small>+$0.60</small></button>
+          </div>
+        </div>
+
+        <!-- Fizz Intensity -->
+        <div class="builder-group">
+          <div class="builder-label">FIZZ INTENSITY</div>
+          <div class="seg-grid cols-3" data-group="fizz">
+            <button class="seg-btn" data-val="Gentle" data-delta="0">Gentle</button>
+            <button class="seg-btn active" data-val="Crisp" data-delta="0">Crisp</button>
+            <button class="seg-btn" data-val="Hyper-Fizz" data-delta="0">Hyper-Fizz</button>
+          </div>
+          <div class="fizz-note" id="fizzNote">Fine champagne-style bubbles that lift the citrus aroma.</div>
+        </div>
+
+        <!-- Sweetness -->
+        <div class="builder-group">
+          <div class="builder-label">SWEETNESS</div>
+          <div class="seg-grid cols-3" data-group="sweet">
+            <button class="seg-btn" data-val="Dry" data-delta="0">Dry</button>
+            <button class="seg-btn active" data-val="Balanced" data-delta="0">Balanced</button>
+            <button class="seg-btn" data-val="Nectar" data-delta="0">Nectar</button>
+          </div>
+        </div>
+
+        <!-- Finish Add-ons -->
+        <div class="builder-group">
+          <div class="builder-label">FINISH</div>
+          <div class="finish-list" id="finishList"></div>
+        </div>
+
+        <!-- Qty + Add to Bag -->
+        <div class="builder-footer">
+          <div class="qty-control">
+            <button id="qtyMinus" aria-label="Decrease Quantity">&minus;</button>
+            <span id="qtyValue">1</span>
+            <button id="qtyPlus" aria-label="Increase Quantity">&plus;</button>
+          </div>
+          <button class="add-bag-btn" id="addToBagBtn">
+            <span>ADD TO BAG</span>
+            <span id="livePriceText">$8.20</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Flavor Carousel Dock -->
+    <div class="hero-dock">
+      <div class="dock-controls">
+        <button class="dock-arrow" id="prevFlavorBtn" aria-label="Previous Flavor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="dock-thumbs" id="dockThumbs"></div>
+        <button class="dock-arrow" id="nextFlavorBtn" aria-label="Next Flavor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <div class="dock-meta">
+        <span id="dockCounter">01 / 06</span>
+        <div class="dock-progress-track">
+          <div class="dock-progress-fill" id="dockProgress"></div>
+        </div>
+        <span>DRAG OR KEYS TO EXPLORE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Animated Viscous Melting Drip Divider -->
+  <div class="drip-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 130" preserveAspectRatio="none">
+      <path d="M0,0 L1440,0 L1440,34 C1422,34 1420,92 1404,92 C1388,92 1388,28 1368,28 C1348,28 1348,66 1330,66 C1312,66 1314,22 1288,22 C1262,22 1264,108 1244,108 C1224,108 1226,30 1196,30 C1168,30 1170,74 1152,74 C1134,74 1134,18 1102,18 C1070,18 1072,118 1052,118 C1032,118 1034,36 1006,36 C978,36 980,68 960,68 C940,68 942,24 912,24 C884,24 886,96 866,96 C846,96 848,20 818,20 C790,20 792,82 772,82 C752,82 754,34 726,34 C698,34 700,122 680,122 C660,122 662,26 632,26 C604,26 606,72 586,72 C566,72 568,18 538,18 C510,18 512,102 492,102 C472,102 474,30 444,30 C414,30 416,66 396,66 C376,66 378,22 348,22 C318,22 320,114 300,114 C280,114 282,34 252,34 C224,34 226,76 206,76 C186,76 188,20 158,20 C128,20 130,98 110,98 C90,98 92,32 62,32 C34,32 36,68 18,68 C6,68 4,40 0,34 Z" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       SECTION 2: MENU — ON THE TAP
+       ============================================================ -->
+  <section class="menu-section" id="menu">
+    <div class="container">
+      <div class="section-eyebrow reveal">THE MENU &nbsp;&middot;&nbsp; SIX SMALL-BATCH ELIXIRS</div>
+      <h2 class="stacked-title reveal">ON THE<br>TAP</h2>
+
+      <div class="menu-toolbar reveal">
+        <div class="filter-pills" id="filterPills">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="citrus">Citrus</button>
+          <button class="filter-pill" data-filter="botanical">Botanical</button>
+          <button class="filter-pill" data-filter="tropical">Tropical</button>
+          <button class="filter-pill" data-filter="roast">Roast</button>
+        </div>
+        <div class="seasonal-tag">
+          <span class="pulse-dot"></span>
+          PRESSED FRESH DAILY &rarr;
+        </div>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 3: INGREDIENTS — NOTHING FAKE GOES IN.
+       ============================================================ -->
+  <section class="ingredients-section" id="ingredients">
+    <div class="container">
+      <div class="section-eyebrow reveal">INGREDIENTS</div>
+      <h2 class="extruded-headline reveal">NOTHING<br>FAKE<br>GOES IN.</h2>
+      <div class="ingredients-grid" id="ingredientsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 4: KINETIC INFINITE MARQUEE
+       ============================================================ -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <!-- ============================================================
+       SECTION 5: SCROLL-LIT MANIFESTO
+       ============================================================ -->
+  <section class="manifesto-section" id="craft">
+    <div class="manifesto-grid">
+      <div class="manifesto-kicker">
+        <span class="dot"></span>
+        <span>THE POUR</span>
+      </div>
+      <p class="manifesto-quote" id="manifestoQuote" data-text="A real pour is a slow thing. Cold-pressed before sunrise, steeped with whole roots and peel, and carbonated sharp enough to wake the whole room."></p>
+      <div class="manifesto-side reveal">
+        Every syrup is macerated in small glass carboys behind the counter: real orchard fruit, stone-ground tea leaf, roasted spices, nothing pumped from a plastic jug. Six elixirs, one heavy fluted glass, zero shortcuts.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 6: FOOTER — NEXT DROP & GIANT DRIPPING WORDMARK
+       ============================================================ -->
+  <footer class="footer-section" id="visit">
+    <div class="footer-top">
+      <div>
+        <h3 class="footer-drop-title">BE FIRST.<br>NEXT DROP.</h3>
+        <p class="footer-drop-sub">
+          Limited micro-batch elixirs pour on the first Friday of every month. Get the tasting notes and secret glass card a week early.
+        </p>
+        <form class="newsletter-form" id="newsletterForm">
+          <input type="email" id="newsletterEmail" placeholder="your@email.com" required />
+          <button type="submit">COUNT ME IN</button>
+        </form>
+        <div class="newsletter-msg" id="newsletterMsg"></div>
+      </div>
+
+      <div class="mystery-glass-box" id="mysteryGlassBox" title="Hover or subscribe to preview Batch 07">
+        <svg viewBox="0 0 150 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mysteryGrad" x1="75" y1="30" x2="75" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF6B9D" />
+              <stop offset="50%" stop-color="#8B5CF6" />
+              <stop offset="100%" stop-color="#38BDF8" />
+            </linearGradient>
+            <clipPath id="mClip">
+              <path d="M32 36 L118 36 C116 84 108 130 98 164 C95 174 86 179 75 179 C64 179 55 174 52 164 C42 130 34 84 32 36 Z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#mClip)">
+            <rect class="mystery-fill" x="28" y="42" width="94" height="140" fill="url(#mysteryGrad)" />
+          </g>
+          <ellipse cx="75" cy="36" rx="44" ry="7" stroke="rgba(246,241,231,0.45)" stroke-width="1.5"/>
+          <path d="M31 36 L119 36 C117 85 109 131 99 165 C96 175 86 180 75 180 C64 180 54 175 51 165 C41 131 33 85 31 36 Z" stroke="rgba(246,241,231,0.55)" stroke-width="1.6"/>
+          <line x1="52" y1="42" x2="60" y2="174" stroke="rgba(246,241,231,0.22)" stroke-width="1.4"/>
+          <line x1="75" y1="43" x2="75" y2="178" stroke="rgba(246,241,231,0.18)" stroke-width="1.4"/>
+          <line x1="98" y1="42" x2="90" y2="174" stroke="rgba(246,241,231,0.22)" stroke-width="1.4"/>
+          <path d="M62 180 L88 180 L83 196 L67 196 Z" stroke="rgba(246,241,231,0.45)" stroke-width="1.4"/>
+          <path d="M65 196 C58 202 44 204 42 209 C41 213 55 216 75 216 C95 216 109 213 108 209 C106 204 92 202 85 196 Z" stroke="rgba(246,241,231,0.55)" stroke-width="1.5"/>
+        </svg>
+        <div class="mystery-caption" id="mysteryCaption">07 / ??? &nbsp;&middot;&nbsp; THE GLASS IS EMPTY. FOR NOW.</div>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h5>VISIT</h5>
+          <p>42 Citrus Lane<br>Harbourside District<br>Follow the hum of<br>the carbonator</p>
+        </div>
+        <div class="footer-col">
+          <h5>HOURS</h5>
+          <p>Mon&ndash;Thu 11&ndash;22<br>Fri&ndash;Sat 11&ndash;24<br>Sun 12&ndash;21</p>
+        </div>
+        <div class="footer-col">
+          <h5>FOLLOW</h5>
+          <a href="#top">Instagram</a>
+          <a href="#top">TikTok</a>
+          <a href="#top">Tasting Notes</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colossal Dripping PULP. Wordmark -->
+    <div class="giant-wordmark-wrap" aria-label="PULP.">
+      <svg viewBox="0 0 1200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="50%" y="198" text-anchor="middle" fill="#F2E9DA" font-family="'Archivo Black', Impact, sans-serif" font-size="250" letter-spacing="-8">PULP.</text>
+        <!-- Viscous Melting Drips Hanging From Letters -->
+        <g fill="#F2E9DA">
+          <path class="wordmark-drip-anim" d="M235 194 L255 194 L255 244 C255 256 235 256 235 244 Z"/>
+          <path class="wordmark-drip-anim d2" d="M358 194 L374 194 L374 226 C374 236 358 236 358 226 Z"/>
+          <path class="wordmark-drip-anim d3" d="M525 194 L547 194 L547 260 C547 273 525 273 525 260 Z"/>
+          <path class="wordmark-drip-anim" d="M680 194 L696 194 L696 232 C696 242 680 242 680 232 Z"/>
+          <path class="wordmark-drip-anim d2" d="M842 194 L864 194 L864 252 C864 265 842 265 842 252 Z"/>
+          <path class="wordmark-drip-anim d3" d="M976 194 L992 194 L992 224 C992 234 976 234 976 224 Z"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 PULP BOTANICAL SODA BAR &mdash; A CONCEPT CRAFT EXPERIENCE</span>
+      <span>COLD PRESSED. LOUDLY CARBONATED.</span>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Interactive Bag Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="bag-drawer" id="bagDrawer" aria-label="Your Order Bag">
+    <div class="drawer-header">
+      <h3>YOUR TRAY</h3>
+      <button class="drawer-close" id="drawerClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-items" id="drawerItems">
+      <div class="bag-empty">Your tray is currently empty.<br>Configure an elixir and hit Add to Bag.</div>
+    </div>
+    <div class="drawer-footer">
+      <div class="drawer-row">
+        <span>SUBTOTAL</span>
+        <strong id="bagSubtotal">$0.00</strong>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn">POUR MY ORDER</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       FLAVOR CATALOG & VISUAL THEME DATA
+       ============================================================ */
+    const FLAVORS = [
+      {
+        id: 'ruby',
+        num: '01',
+        category: 'citrus',
+        subCat: 'CITRUS SPARKLING ELIXIR',
+        bgWord: 'RUBY',
+        name: 'Blood Ruby Yuzu',
+        titleHtml: 'Blood Ruby<br>Yuzu',
+        tagline: 'BRIGHT, BITTER, A LITTLE ELECTRIC.',
+        desc: 'Cold-pressed Sicilian blood oranges macerated with aromatic Japanese yuzu peel, a whisper of wild chili honey, and crisp micro-carbonation.',
+        tags: ['BLOOD ORANGE', 'YUZU PEEL', 'CHILI HONEY'],
+        basePrice: 6.95,
+        theme: 'dark',
+        colors: {
+          bg: '#8C1A2B',
+          bgDeep: '#4B0A15',
+          cardBg: '#7A1624',
+          ink: '#FDF6EC',
+          inkMuted: 'rgba(253, 246, 236, 0.78)',
+          inkFaint: 'rgba(253, 246, 236, 0.12)',
+          accent: '#FF8A75',
+          ctaBg: '#FDF6EC',
+          ctaInk: '#3D0710',
+          liq0: '#FF646E',
+          liq1: '#C21E37',
+          liq2: '#5B0B17',
+          foam0: '#FFF8F3',
+          foam1: '#F7C7CC',
+          drizzle: '#6E0C1B',
+          strawBg: '#FFF8F2',
+          strawFg: '#D9253B',
+          splashA: '#FF6B78',
+          splashB: '#FFBD59'
+        },
+        finishes: [
+          { id: 'citrus', label: 'Charred blood orange wheel', price: 0.70, effect: 'garnish-citrus' },
+          { id: 'rim', label: 'Chili-lime sea salt rim', price: 0.50, effect: 'rim' },
+          { id: 'ribbon', label: 'Extra yuzu honey ribbon', price: 0.80, effect: 'ribbon' }
+        ],
+        orbitType: 'citrus'
+      },
+      {
+        id: 'matcha',
+        num: '02',
+        category: 'botanical',
+        subCat: 'BOTANICAL CLOUD ELIXIR',
+        bgWord: 'MATCHA',
+        name: 'Matcha Melon',
+        titleHtml: 'Matcha<br>Melon Fizz',
+        tagline: 'STONE-GROUND. COOL AS SHADE.',
+        desc: 'First-harvest Uji ceremonial matcha whisked into cold-pressed Japanese honeydew, topped with salted sweet-cream foam and bruised mint.',
+        tags: ['UJI MATCHA', 'HONEYDEW', 'GARDEN MINT'],
+        basePrice: 7.45,
+        theme: 'light',
+        colors: {
+          bg: '#A5BC72',
+          bgDeep: '#789146',
+          cardBg: '#9CB369',
+          ink: '#1A2713',
+          inkMuted: 'rgba(26, 39, 19, 0.78)',
+          inkFaint: 'rgba(26, 39, 19, 0.11)',
+          accent: '#284517',
+          ctaBg: '#1A2713',
+          ctaInk: '#F4F7EB',
+          liq0: '#D4E996',
+          liq1: '#86AA46',
+          liq2: '#3D5B1C',
+          foam0: '#FAFFF2',
+          foam1: '#DDF0BC',
+          drizzle: '#3A5818',
+          strawBg: '#F9FFF0',
+          strawFg: '#4B7222',
+          splashA: '#C2DF78',
+          splashB: '#496E20'
+        },
+        finishes: [
+          { id: 'mint', label: 'Slapped garden mint crown', price: 0.60, effect: 'garnish-mint' },
+          { id: 'rim', label: 'Matcha sea-salt dust rim', price: 0.55, effect: 'rim' },
+          { id: 'ribbon', label: 'White chocolate melon drizzle', price: 0.85, effect: 'ribbon' }
+        ],
+        orbitType: 'matcha'
+      },
+      {
+        id: 'mango',
+        num: '03',
+        category: 'tropical',
+        subCat: 'GOLDEN NECTAR ELIXIR',
+        bgWord: 'MANGO',
+        name: 'Mango Saffron',
+        titleHtml: 'Mango<br>Saffron Crush',
+        tagline: 'THE GOLDEN HOUR, CARBONATED.',
+        desc: 'Sun-ripened Alphonso mango puree steeped with Kashmiri saffron threads, green cardamom pods, and a crisp sparkling finish.',
+        tags: ['ALPHONSO MANGO', 'SAFFRON', 'CARDAMOM'],
+        basePrice: 7.25,
+        theme: 'light',
+        colors: {
+          bg: '#ECC056',
+          bgDeep: '#CA9020',
+          cardBg: '#E6B749',
+          ink: '#261706',
+          inkMuted: 'rgba(38, 23, 6, 0.78)',
+          inkFaint: 'rgba(38, 23, 6, 0.11)',
+          accent: '#873A04',
+          ctaBg: '#261706',
+          ctaInk: '#FDF6E2',
+          liq0: '#FFE07D',
+          liq1: '#F29F1D',
+          liq2: '#A84B07',
+          foam0: '#FFFBF0',
+          foam1: '#FCE1A6',
+          drizzle: '#9E3E05',
+          strawBg: '#FFFBF0',
+          strawFg: '#D9730D',
+          splashA: '#FFD15C',
+          splashB: '#D95D14'
+        },
+        finishes: [
+          { id: 'citrus', label: 'Torched mango & lime coin', price: 0.75, effect: 'garnish-citrus' },
+          { id: 'rim', label: 'Toasted cardamom sugar rim', price: 0.55, effect: 'rim' },
+          { id: 'ribbon', label: 'Saffron nectar swirl', price: 0.90, effect: 'ribbon' }
+        ],
+        orbitType: 'mango'
+      },
+      {
+        id: 'lychee',
+        num: '04',
+        category: 'tropical',
+        subCat: 'GLACIAL BOTANICAL ELIXIR',
+        bgWord: 'LYCHEE',
+        name: 'Blue Lychee Cloud',
+        titleHtml: 'Blue Lychee<br>Cloud',
+        tagline: 'CRISP AIR, SKY HIGH.',
+        desc: 'Blue spirulina and butterfly pea flower chilled over fragrant white lychee juice, floating beneath a blush rosewater whipped cloud.',
+        tags: ['BLUE SPIRULINA', 'WHITE LYCHEE', 'ROSEWATER'],
+        basePrice: 7.10,
+        theme: 'light',
+        colors: {
+          bg: '#84C9F0',
+          bgDeep: '#4B9AD0',
+          cardBg: '#7AC2EC',
+          ink: '#0E243C',
+          inkMuted: 'rgba(14, 36, 60, 0.78)',
+          inkFaint: 'rgba(14, 36, 60, 0.10)',
+          accent: '#D83B7B',
+          ctaBg: '#D83B7B',
+          ctaInk: '#FFFFFF',
+          liq0: '#BCE7FF',
+          liq1: '#4CAEE8',
+          liq2: '#1F62A6',
+          foam0: '#FFF4F8',
+          foam1: '#FBBED8',
+          drizzle: '#E44E8F',
+          strawBg: '#FFF5F9',
+          strawFg: '#E44E8F',
+          splashA: '#99DBFF',
+          splashB: '#FF8EC0'
+        },
+        finishes: [
+          { id: 'berry', label: 'Chilled lychee pearl skewer', price: 0.80, effect: 'garnish-berry' },
+          { id: 'rim', label: 'Pink crystal sugar rim', price: 0.50, effect: 'rim' },
+          { id: 'ribbon', label: 'Double rosewater ribbon', price: 0.75, effect: 'ribbon' }
+        ],
+        orbitType: 'lychee'
+      },
+      {
+        id: 'hibiscus',
+        num: '05',
+        category: 'botanical',
+        subCat: 'FLORAL VELVET ELIXIR',
+        bgWord: 'VELVET',
+        name: 'Hibiscus Ube',
+        titleHtml: 'Hibiscus<br>Ube Moon',
+        tagline: 'VIOLET, TART, RARE.',
+        desc: 'Sun-dried wild hibiscus petals brewed deep and layered with silky roasted purple yam cream and toasted coconut mist.',
+        tags: ['WILD HIBISCUS', 'UBE VELVET', 'COCONUT MIST'],
+        basePrice: 7.60,
+        theme: 'dark',
+        colors: {
+          bg: '#653A9F',
+          bgDeep: '#361963',
+          cardBg: '#5B3491',
+          ink: '#F6F0FF',
+          inkMuted: 'rgba(246, 240, 255, 0.78)',
+          inkFaint: 'rgba(246, 240, 255, 0.12)',
+          accent: '#E2A6FF',
+          ctaBg: '#F6F0FF',
+          ctaInk: '#2F1457',
+          liq0: '#C28CFF',
+          liq1: '#7B42C7',
+          liq2: '#3B186E',
+          foam0: '#FCF9FF',
+          foam1: '#DFC4FF',
+          drizzle: '#471B7A',
+          strawBg: '#FAF5FF',
+          strawFg: '#7D3ECF',
+          splashA: '#C78FFF',
+          splashB: '#FF7AD1'
+        },
+        finishes: [
+          { id: 'berry', label: 'Candied violet & blackberry', price: 0.85, effect: 'garnish-berry' },
+          { id: 'rim', label: 'Toasted coconut flake rim', price: 0.60, effect: 'rim' },
+          { id: 'ribbon', label: 'Hibiscus reduction swirl', price: 0.80, effect: 'ribbon' }
+        ],
+        orbitType: 'hibiscus'
+      },
+      {
+        id: 'roast',
+        num: '06',
+        category: 'roast',
+        subCat: 'ESPRESSO TONIC ELIXIR',
+        bgWord: 'ROAST',
+        name: 'Blackout Cherry',
+        titleHtml: 'Blackout<br>Cherry Roast',
+        tagline: 'LIGHTS OUT. FIZZ UP.',
+        desc: '18-hour single-origin Ethiopian cold brew cascaded over dark Morello cherry reduction, smoked vanilla bean, and crisp tonic bubbles.',
+        tags: ['COLD BREW', 'MORELLO CHERRY', 'SMOKED VANILLA'],
+        basePrice: 7.75,
+        theme: 'dark',
+        colors: {
+          bg: '#231C20',
+          bgDeep: '#0D0A0C',
+          cardBg: '#1C161A',
+          ink: '#F5EFE6',
+          inkMuted: 'rgba(245, 239, 230, 0.74)',
+          inkFaint: 'rgba(245, 239, 230, 0.10)',
+          accent: '#E8C39E',
+          ctaBg: '#F5EFE6',
+          ctaInk: '#141012',
+          liq0: '#8F4D37',
+          liq1: '#3C1D1B',
+          liq2: '#12090B',
+          foam0: '#FFF8F0',
+          foam1: '#DFC5AC',
+          drizzle: '#1F0C0E',
+          strawBg: '#F5EFE6',
+          strawFg: '#291A1D',
+          splashA: '#C84B5B',
+          splashB: '#D9A77A'
+        },
+        finishes: [
+          { id: 'berry', label: 'Double Amarena cherry topper', price: 0.90, effect: 'garnish-berry' },
+          { id: 'rim', label: 'Crushed cacao nib rim', price: 0.65, effect: 'rim' },
+          { id: 'ribbon', label: 'Extra dark espresso crema', price: 0.85, effect: 'ribbon' }
+        ],
+        orbitType: 'roast'
+      }
+    ];
+
+    const FIZZ_NOTES = {
+      'Gentle': 'Soft mineral effervescence — smooth, velvety, and easy on the palate.',
+      'Crisp': 'Fine champagne-style bubbles that lift the botanical aroma.',
+      'Hyper-Fizz': 'High-pressure 4.5 vol carbonation for a loud, electric bite.'
+    };
+
+    const INGREDIENTS_DATA = [
+      {
+        num: '01',
+        title: 'SICILIAN BLOOD ORANGES',
+        desc: 'Cold-pressed whole with zest oil intact, never pasteurized or concentrated.',
+        bg: '#7A1624',
+        ink: '#FDF6EC',
+        art: 'orange'
+      },
+      {
+        num: '02',
+        title: 'UJI CEREMONIAL MATCHA',
+        desc: 'Shade-grown and granite-milled in Kyoto; whisked to order for every pour.',
+        bg: '#8FA85A',
+        ink: '#182412',
+        art: 'matcha'
+      },
+      {
+        num: '03',
+        title: 'ALPHONSO MANGOES',
+        desc: 'Tree-ripened Ratnagiri fruit blended raw with crushed green cardamom.',
+        bg: '#E2B345',
+        ink: '#241606',
+        art: 'mango'
+      },
+      {
+        num: '04',
+        title: 'BLUE SPIRULINA & LYCHEE',
+        desc: 'Natural mineral algae pigment folded into fragrant cold-juiced white lychee.',
+        bg: '#74BDEA',
+        ink: '#0D233B',
+        art: 'lychee'
+      },
+      {
+        num: '05',
+        title: 'WILD HIBISCUS & UBE',
+        desc: 'Slow-steeped ruby calyces paired with roasted violet yam velvet.',
+        bg: '#5C3593',
+        ink: '#F6F0FF',
+        art: 'hibiscus'
+      },
+      {
+        num: '06',
+        title: 'ETHIOPIAN COLD BREW',
+        desc: 'Washed heirloom beans steeped 18 hours in filtered chilled water.',
+        bg: '#231B20',
+        ink: '#F5EFE6',
+        art: 'coffee'
+      }
+    ];
+
+    /* ============================================================
+       STATE
+       ============================================================ */
+    const state = {
+      index: 0,
+      isTransitioning: false,
+      size: { val: '16', delta: 1.25 },
+      base: { val: 'Spring', delta: 0 },
+      fizz: { val: 'Crisp', delta: 0 },
+      sweet: { val: 'Balanced', delta: 0 },
+      finishes: new Set(),
+      qty: 1,
+      bag: [],
+      soundEnabled: false,
+      mouse: { x: 0, y: 0, nx: 0, ny: 0 }
+    };
+
+    /* ============================================================
+       WEB AUDIO SYNTHESIZED FIZZ & GLASS CLINK FX
+       ============================================================ */
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playFizzSound() {
+      if (!state.soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      // Short crisp soda fizz noise burst
+      const bufferSize = audioCtx.sampleRate * 0.32;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(3400, now);
+      filter.Q.setValueAtTime(1.4, now);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      noise.connect(filter).connect(gain).connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    function playClinkSound(pitch = 1150) {
+      if (!state.soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 1.18, now + 0.08);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    /* ============================================================
+       DOM REFERENCES
+       ============================================================ */
+    const rootStyle = document.documentElement.style;
+    const navbar = document.getElementById('navbar');
+    const heroBgWord = document.getElementById('heroBgWord');
+    const heroInfo = document.getElementById('heroInfo');
+    const heroStage = document.getElementById('heroStage');
+    const glassRig = document.getElementById('glassRig');
+    const glassSvgWrap = document.getElementById('glassSvgWrap');
+    const finishListEl = document.getElementById('finishList');
+    const dockThumbsEl = document.getElementById('dockThumbs');
+    const dockCounterEl = document.getElementById('dockCounter');
+    const dockProgressEl = document.getElementById('dockProgress');
+    const livePriceEl = document.getElementById('livePriceText');
+    const qtyValueEl = document.getElementById('qtyValue');
+    const fizzNoteEl = document.getElementById('fizzNote');
+    const bagBadge = document.getElementById('bagBadge');
+    const bagDrawer = document.getElementById('bagDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawerItems = document.getElementById('drawerItems');
+    const bagSubtotal = document.getElementById('bagSubtotal');
+    const toastEl = document.getElementById('toast');
+    const customCursor = document.getElementById('customCursor');
+
+    /* ============================================================
+       BESPOKE SVG ART GENERATORS (BOTANICALS & MINI GLASSES)
+       ============================================================ */
+    function getOrbitSvgs(type) {
+      if (type === 'citrus') {
+        return [
+          // Blood orange slice
+          `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#F25C2A"/><circle cx="40" cy="40" r="29" fill="#FFF3E0"/><circle cx="40" cy="40" r="26" fill="#C91D34"/>
+            <g stroke="#FFF3E0" stroke-width="2.4"><line x1="40" y1="14" x2="40" y2="66"/><line x1="14" y1="40" x2="66" y2="40"/><line x1="21" y1="21" x2="59" y2="59"/><line x1="59" y1="21" x2="21" y2="59"/></g>
+            <circle cx="40" cy="40" r="4" fill="#FFF3E0"/></svg>`,
+          // Yuzu half
+          `<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="27" fill="#FFCA3A"/><circle cx="35" cy="35" r="22" fill="#FFF6C9"/><circle cx="35" cy="35" r="19" fill="#F4B41A"/>
+            <path d="M35 16 L35 54 M16 35 L54 35" stroke="#FFF6C9" stroke-width="2"/></svg>`,
+          // Ice crystal
+          `<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="9" fill="rgba(255,255,255,0.28)" stroke="rgba(255,255,255,0.75)" stroke-width="2" transform="rotate(18 32 32)"/></svg>`,
+          // Red chili / berry
+          `<svg viewBox="0 0 76 76"><path d="M22 52 C34 52 54 38 58 18 C46 28 32 32 18 34 C14 38 16 52 22 52 Z" fill="#E63946"/><path d="M56 20 C59 14 63 12 66 12" stroke="#4D8B31" stroke-width="3.5" stroke-linecap="round"/></svg>`
+        ];
+      }
+      if (type === 'matcha') {
+        return [
+          // Mint leaf cluster
+          `<svg viewBox="0 0 80 80"><path d="M18 58 C18 28 42 16 64 16 C64 42 50 62 18 58 Z" fill="#3B6E22"/><path d="M20 56 L58 22" stroke="#A7D96C" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+          // Melon ball
+          `<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="24" fill="#C7E88B"/><ellipse cx="28" cy="27" rx="8" ry="5" fill="rgba(255,255,255,0.45)" transform="rotate(-25 28 27)"/></svg>`,
+          // Ice cube
+          `<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="9" fill="rgba(255,255,255,0.34)" stroke="rgba(255,255,255,0.8)" stroke-width="2" transform="rotate(-16 32 32)"/></svg>`,
+          // Lime wedge
+          `<svg viewBox="0 0 76 76"><path d="M14 48 A30 30 0 0 1 66 28 Z" fill="#467E26"/><path d="M19 45 A24 24 0 0 1 61 29 Z" fill="#BCE374"/></svg>`
+        ];
+      }
+      if (type === 'mango') {
+        return [
+          // Mango cube
+          `<svg viewBox="0 0 76 76"><rect x="16" y="16" width="44" height="44" rx="12" fill="#FF9F1C" transform="rotate(14 38 38)"/><rect x="23" y="21" width="16" height="10" rx="5" fill="rgba(255,255,255,0.35)" transform="rotate(14 38 38)"/></svg>`,
+          // Saffron strands
+          `<svg viewBox="0 0 70 70"><path d="M16 50 Q35 22 56 18" stroke="#C1121F" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M22 56 Q38 36 58 34" stroke="#E03A1E" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>`,
+          // Cardamom pod
+          `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="18" ry="11" fill="#84A94B" transform="rotate(-32 32 32)"/><line x1="20" y1="40" x2="44" y2="24" stroke="#5B7830" stroke-width="2"/></svg>`,
+          // Golden citrus coin
+          `<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="26" fill="#FFD166"/><circle cx="37" cy="37" r="20" fill="#FFF3C4"/><circle cx="37" cy="37" r="16" fill="#F4A261"/></svg>`
+        ];
+      }
+      if (type === 'lychee') {
+        return [
+          // White lychee pearl
+          `<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="26" fill="#F4F9FF"/><circle cx="38" cy="38" r="13" fill="#8C4A56" opacity="0.28"/><ellipse cx="29" cy="28" rx="9" ry="5" fill="#fff" transform="rotate(-28 29 28)"/></svg>`,
+          // Rose petal
+          `<svg viewBox="0 0 70 70"><path d="M18 46 C14 22 40 12 56 26 C64 44 40 60 18 46 Z" fill="#F472B6"/><path d="M24 44 C30 34 40 28 50 28" stroke="rgba(255,255,255,0.45)" stroke-width="2" fill="none"/></svg>`,
+          // Glacial ice shard
+          `<svg viewBox="0 0 64 64"><polygon points="32,8 54,28 42,56 14,44 16,20" fill="rgba(255,255,255,0.38)" stroke="#fff" stroke-width="1.8"/></svg>`,
+          // Sparkle bubble
+          `<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="22" fill="rgba(255,255,255,0.25)" stroke="rgba(255,255,255,0.8)" stroke-width="2"/><circle cx="27" cy="27" r="5" fill="#fff"/></svg>`
+        ];
+      }
+      if (type === 'hibiscus') {
+        return [
+          // Hibiscus blossom
+          `<svg viewBox="0 0 80 80"><g fill="#E056A0"><circle cx="40" cy="22" r="14"/><circle cx="57" cy="34" r="14"/><circle cx="50" cy="54" r="14"/><circle cx="30" cy="54" r="14"/><circle cx="23" cy="34" r="14"/></g><circle cx="40" cy="40" r="8" fill="#FFD166"/></svg>`,
+          // Blackberry
+          `<svg viewBox="0 0 70 70"><g fill="#2A124C"><circle cx="35" cy="24" r="9"/><circle cx="26" cy="34" r="9"/><circle cx="44" cy="34" r="9"/><circle cx="30" cy="45" r="9"/><circle cx="40" cy="45" r="9"/><circle cx="35" cy="36" r="9"/></g><circle cx="32" cy="22" r="2.5" fill="rgba(255,255,255,0.4)"/></svg>`,
+          // Coconut shard
+          `<svg viewBox="0 0 64 64"><path d="M12 42 Q32 14 54 34 Q36 52 12 42 Z" fill="#FFF8F0" stroke="#7A5138" stroke-width="3"/></svg>`,
+          // Violet crystal ice
+          `<svg viewBox="0 0 72 72"><rect x="16" y="16" width="40" height="40" rx="10" fill="rgba(226,166,255,0.28)" stroke="rgba(255,255,255,0.7)" stroke-width="2" transform="rotate(24 36 36)"/></svg>`
+        ];
+      }
+      // roast
+      return [
+        // Roasted coffee bean
+        `<svg viewBox="0 0 76 76"><ellipse cx="38" cy="38" rx="22" ry="28" fill="#3B231A" transform="rotate(24 38 38)"/><path d="M30 16 Q42 38 46 60" stroke="#160C09" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+        // Dark cherry
+        `<svg viewBox="0 0 72 72"><circle cx="36" cy="44" r="19" fill="#8C1327"/><ellipse cx="29" cy="38" rx="6" ry="3.5" fill="rgba(255,255,255,0.42)" transform="rotate(-25 29 38)"/><path d="M36 25 Q40 12 52 10" stroke="#608C3E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+        // Ice cube
+        `<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" stroke-width="1.8" transform="rotate(-14 32 32)"/></svg>`,
+        // Vanilla pod
+        `<svg viewBox="0 0 76 76"><path d="M14 56 Q38 34 62 18" stroke="#5A3724" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M14 56 Q38 34 62 18" stroke="#D9B382" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/></svg>`
+      ];
+    }
+
+    function renderMiniGlassSvg(f, size = 190) {
+      const uid = 'mg_' + f.id + '_' + Math.random().toString(36).slice(2, 6);
+      return `
+        <svg viewBox="0 0 180 280" width="${size * 0.64}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}_l" x1="90" y1="65" x2="90" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${f.colors.liq0}"/>
+              <stop offset="55%" stop-color="${f.colors.liq1}"/>
+              <stop offset="100%" stop-color="${f.colors.liq2}"/>
+            </linearGradient>
+            <linearGradient id="${uid}_f" x1="90" y1="40" x2="90" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${f.colors.foam0}"/>
+              <stop offset="100%" stop-color="${f.colors.foam1}"/>
+            </linearGradient>
+            <clipPath id="${uid}_c">
+              <path d="M40 70 L140 70 C138 116 130 174 118 220 C115 232 104 238 90 238 C76 238 65 232 62 220 C50 174 42 116 40 70 Z"/>
+            </clipPath>
+          </defs>
+          <rect x="82" y="8" width="10" height="84" rx="4" fill="${f.colors.strawFg}" transform="rotate(-12 90 70)"/>
+          <g clip-path="url(#${uid}_c)">
+            <rect x="36" y="68" width="108" height="174" fill="url(#${uid}_l)"/>
+            <rect x="56" y="102" width="24" height="24" rx="5" fill="rgba(255,255,255,0.22)" transform="rotate(-14 68 114)"/>
+            <rect x="92" y="96" width="26" height="26" rx="6" fill="rgba(255,255,255,0.24)" transform="rotate(15 105 109)"/>
+            <line x1="60" y1="74" x2="70" y2="234" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+            <line x1="120" y1="74" x2="110" y2="234" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+          </g>
+          <path d="M42 70 C42 54 58 48 70 49 C76 38 96 34 110 44 C124 42 138 53 138 70 C128 77 110 79 90 79 C70 79 52 77 42 70 Z" fill="url(#${uid}_f)"/>
+          <path d="M56 58 Q74 68 88 56 T120 62" stroke="${f.colors.drizzle}" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+          <path d="M39 70 L141 70 C139 117 131 175 119 221 C116 233 104 239 90 239 C76 239 64 233 61 221 C49 175 41 117 39 70 Z" stroke="rgba(255,255,255,0.58)" stroke-width="1.6"/>
+          <path d="M49 82 C52 126 58 172 68 214" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M75 239 L105 239 L99 256 L81 256 Z" fill="rgba(255,255,255,0.42)" stroke="rgba(255,255,255,0.55)"/>
+          <path d="M78 256 C70 262 56 264 54 270 C53 274 69 277 90 277 C111 277 127 274 126 270 C124 264 110 262 102 256 Z" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.62)"/>
+        </svg>
+      `;
+    }
+
+    function renderIngredientArt(art) {
+      if (art === 'orange') {
+        return `<svg viewBox="0 0 160 160">
+          <circle cx="80" cy="84" r="56" fill="#E84A27"/>
+          <circle cx="80" cy="84" r="49" fill="#FFF1DC"/>
+          <circle cx="80" cy="84" r="44" fill="#B5172E"/>
+          <g stroke="#FFF1DC" stroke-width="3.5">
+            <line x1="80" y1="40" x2="80" y2="128"/><line x1="36" y1="84" x2="124" y2="84"/>
+            <line x1="49" y1="53" x2="111" y2="115"/><line x1="111" y1="53" x2="49" y2="115"/>
+          </g>
+          <circle cx="80" cy="84" r="7" fill="#FFF1DC"/>
+          <path d="M84 28 C102 12 122 18 118 32 C106 38 92 38 84 28 Z" fill="#4E8C31"/>
+        </svg>`;
+      }
+      if (art === 'matcha') {
+        return `<svg viewBox="0 0 160 160">
+          <ellipse cx="80" cy="112" rx="54" ry="26" fill="#233617"/>
+          <path d="M36 106 Q80 34 124 106 Z" fill="#638E2C"/>
+          <path d="M46 106 Q80 48 114 106 Z" fill="#89BA42"/>
+          <circle cx="62" cy="88" r="3" fill="#D4F097"/><circle cx="94" cy="82" r="2.5" fill="#D4F097"/>
+          <path d="M88 46 C106 24 134 26 132 46 C118 58 98 58 88 46 Z" fill="#3C6B1F"/>
+        </svg>`;
+      }
+      if (art === 'mango') {
+        return `<svg viewBox="0 0 160 160">
+          <path d="M52 124 C34 94 48 40 94 30 C124 24 134 54 124 88 C114 122 72 142 52 124 Z" fill="#FF9F1C"/>
+          <path d="M56 120 C42 94 54 48 92 38 C114 32 122 52 114 82 C104 112 72 132 56 120 Z" fill="#FFD166"/>
+          <path d="M92 30 C98 16 116 12 122 22 C112 30 100 32 92 30 Z" fill="#4F8A2F"/>
+          <ellipse cx="76" cy="68" rx="14" ry="7" fill="rgba(255,255,255,0.4)" transform="rotate(-35 76 68)"/>
+        </svg>`;
+      }
+      if (art === 'lychee') {
+        return `<svg viewBox="0 0 160 160">
+          <circle cx="62" cy="92" r="38" fill="#D8436A"/>
+          <circle cx="102" cy="76" r="36" fill="#F2F8FF"/>
+          <circle cx="102" cy="76" r="16" fill="#6D3342"/>
+          <ellipse cx="94" cy="68" rx="7" ry="4" fill="rgba(255,255,255,0.65)" transform="rotate(-28 94 68)"/>
+          <circle cx="48" cy="82" r="3" fill="#FF85A5"/><circle cx="66" cy="108" r="3" fill="#FF85A5"/>
+          <circle cx="56" cy="98" r="2.5" fill="#FF85A5"/>
+        </svg>`;
+      }
+      if (art === 'hibiscus') {
+        return `<svg viewBox="0 0 160 160">
+          <g fill="#D9468F">
+            <circle cx="80" cy="48" r="26"/><circle cx="110" cy="70" r="26"/>
+            <circle cx="98" cy="106" r="26"/><circle cx="62" cy="106" r="26"/>
+            <circle cx="50" cy="70" r="26"/>
+          </g>
+          <circle cx="80" cy="80" r="18" fill="#7D2158"/>
+          <line x1="80" y1="80" x2="112" y2="44" stroke="#FFD166" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="114" cy="42" r="7" fill="#FFE699"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 160 160">
+        <ellipse cx="64" cy="86" rx="28" ry="38" fill="#4A2B1F" transform="rotate(-22 64 86)"/>
+        <path d="M52 54 Q66 86 76 118" stroke="#190D09" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="104" cy="74" rx="26" ry="36" fill="#351E15" transform="rotate(24 104 74)"/>
+        <path d="M114 44 Q102 74 92 104" stroke="#120906" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    /* ============================================================
+       UPDATE HERO GLASS GARNISHES BASED ON CHECKED FINISHES
+       ============================================================ */
+    function updateGlassVisuals() {
+      const f = FLAVORS[state.index];
+      // Size scaling
+      const scaleMap = { '12': 0.92, '16': 1.0, '22': 1.07 };
+      glassSvgWrap.style.transform = `scale(${scaleMap[state.size.val] || 1})`;
+
+      // Finishes visual toggles
+      let showRim = false;
+      let showRibbon = false;
+      let garnishType = null;
+
+      f.finishes.forEach(fin => {
+        if (state.finishes.has(fin.id)) {
+          if (fin.effect === 'rim') showRim = true;
+          if (fin.effect === 'ribbon') showRibbon = true;
+          if (fin.effect.startsWith('garnish-')) garnishType = fin.effect;
+        }
+      });
+
+      document.getElementById('rimCoatingLayer').setAttribute('opacity', showRim ? '1' : '0');
+      document.getElementById('extraRibbonLayer').setAttribute('opacity', showRibbon ? '1' : '0');
+
+      const backSlot = document.getElementById('garnishSlotBack');
+      const frontSlot = document.getElementById('garnishSlotFront');
+
+      if (garnishType === 'garnish-citrus') {
+        backSlot.setAttribute('opacity', '1');
+        backSlot.innerHTML = `<g transform="translate(182, 68) rotate(14)">
+          <circle cx="26" cy="26" r="26" fill="#F25C2A"/>
+          <circle cx="26" cy="26" r="22" fill="#FFF3DC"/>
+          <circle cx="26" cy="26" r="19" fill="${f.colors.liq1}"/>
+          <path d="M26 7 L26 45 M7 26 L45 26 M13 13 L39 39 M39 13 L13 39" stroke="#FFF3DC" stroke-width="2"/>
+        </g>`;
+        frontSlot.innerHTML = '';
+      } else if (garnishType === 'garnish-mint') {
+        backSlot.setAttribute('opacity', '1');
+        backSlot.innerHTML = `<g transform="translate(152, 44)">
+          <path d="M12 46 C10 18 32 6 52 8 C52 30 38 48 12 46 Z" fill="#2E6B1E"/>
+          <path d="M16 44 L44 14" stroke="#9EE064" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 48 C-8 32 -2 12 16 14 C22 30 18 44 6 48 Z" fill="#428B2A"/>
+        </g>`;
+        frontSlot.innerHTML = '';
+      } else if (garnishType === 'garnish-berry') {
+        backSlot.setAttribute('opacity', '0');
+        frontSlot.innerHTML = `<g transform="translate(120, 44)">
+          <circle cx="22" cy="34" r="13" fill="${f.id === 'lychee' ? '#FFF5FA' : '#7D1128'}"/>
+          <ellipse cx="18" cy="30" rx="4" ry="2.2" fill="rgba(255,255,255,0.55)" transform="rotate(-25 18 30)"/>
+          <path d="M22 21 Q27 8 38 6" stroke="#538A35" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>`;
+      } else {
+        backSlot.setAttribute('opacity', '0');
+        backSlot.innerHTML = '';
+        frontSlot.innerHTML = '';
+      }
+    }
+
+    /* ============================================================
+       PRICE CALCULATION
+       ============================================================ */
+    function computeUnitPrice() {
+      const f = FLAVORS[state.index];
+      let p = f.basePrice + state.size.delta + state.base.delta;
+      f.finishes.forEach(fin => {
+        if (state.finishes.has(fin.id)) p += fin.price;
+      });
+      return p;
+    }
+
+    function updatePriceUI() {
+      const total = computeUnitPrice() * state.qty;
+      livePriceEl.textContent = `$${total.toFixed(2)}`;
+      qtyValueEl.textContent = state.qty;
+    }
+
+    /* ============================================================
+       APPLY FLAVOR THEME TO HERO & DOM
+       ============================================================ */
+    function applyFlavor(idx, direction = 1, skipWipe = false) {
+      if (state.isTransitioning && !skipWipe) return;
+      const prevIdx = state.index;
+      const nextIdx = (idx + FLAVORS.length) % FLAVORS.length;
+      const f = FLAVORS[nextIdx];
+
+      const commitData = () => {
+        state.index = nextIdx;
+        state.finishes.clear();
+        state.qty = 1;
+
+        // CSS Theme Vars
+        document.body.setAttribute('data-theme', f.theme);
+        rootStyle.setProperty('--bg', f.colors.bg);
+        rootStyle.setProperty('--bg-deep', f.colors.bgDeep);
+        rootStyle.setProperty('--ink', f.colors.ink);
+        rootStyle.setProperty('--ink-muted', f.colors.inkMuted);
+        rootStyle.setProperty('--ink-faint', f.colors.inkFaint);
+        rootStyle.setProperty('--accent', f.colors.accent);
+        rootStyle.setProperty('--cta-bg', f.colors.ctaBg);
+        rootStyle.setProperty('--cta-ink', f.colors.ctaInk);
+
+        if (f.theme === 'light') {
+          rootStyle.setProperty('--bg-card', 'rgba(255, 255, 255, 0.28)');
+          rootStyle.setProperty('--bg-card-border', 'rgba(20, 20, 20, 0.14)');
+          rootStyle.setProperty('--pill-bg', 'rgba(255, 255, 255, 0.25)');
+          rootStyle.setProperty('--pill-active-bg', f.colors.ink);
+          rootStyle.setProperty('--pill-active-ink', '#FDFBF7');
+        } else {
+          rootStyle.setProperty('--bg-card', 'rgba(255, 255, 255, 0.08)');
+          rootStyle.setProperty('--bg-card-border', 'rgba(255, 255, 255, 0.16)');
+          rootStyle.setProperty('--pill-bg', 'rgba(255, 255, 255, 0.10)');
+          rootStyle.setProperty('--pill-active-bg', '#FDF6EC');
+          rootStyle.setProperty('--pill-active-ink', '#180B10');
+        }
+
+        // Update SVG gradients
+        document.getElementById('liqStop0').setAttribute('stop-color', f.colors.liq0);
+        document.getElementById('liqStop1').setAttribute('stop-color', f.colors.liq1);
+        document.getElementById('liqStop2').setAttribute('stop-color', f.colors.liq2);
+        document.getElementById('foamStop0').setAttribute('stop-color', f.colors.foam0);
+        document.getElementById('foamStop1').setAttribute('stop-color', f.colors.foam1);
+        document.getElementById('foamDrizzle').setAttribute('stroke', f.colors.drizzle);
+        document.getElementById('foamDrizzle2').setAttribute('stroke', f.colors.drizzle);
+        document.getElementById('strawBg').setAttribute('fill', f.colors.strawBg);
+        document.getElementById('strawFg').setAttribute('fill', f.colors.strawFg);
+
+        // Update Left Editorial Text
+        heroBgWord.textContent = f.bgWord;
+        document.getElementById('flavorIndexText').textContent = f.num;
+        document.getElementById('flavorSubCat').textContent = f.subCat;
+        document.getElementById('flavorTitle').innerHTML = f.titleHtml;
+        document.getElementById('flavorTagline').textContent = f.tagline;
+        document.getElementById('flavorDesc').textContent = f.desc;
+        document.getElementById('flavorBasePrice').textContent = `$${f.basePrice.toFixed(2)}`;
+        document.getElementById('builderFlavorName').textContent = f.name;
+
+        const tagsEl = document.getElementById('flavorTags');
+        tagsEl.innerHTML = f.tags.map(t => `<span class="flavor-tag">${t}</span>`).join('');
+
+        // Update Orbiting Botanicals
+        const orbits = getOrbitSvgs(f.orbitType);
+        orbits.forEach((svg, i) => {
+          document.getElementById('orbit' + (i + 1)).innerHTML = svg;
+        });
+
+        // Update Finish Checkboxes
+        finishListEl.innerHTML = f.finishes.map(fin => `
+          <div class="finish-item" data-finish="${fin.id}">
+            <div class="finish-left">
+              <span class="finish-box"></span>
+              <span>${fin.label}</span>
+            </div>
+            <span class="finish-price">+$${fin.price.toFixed(2)}</span>
+          </div>
+        `).join('');
+
+        finishListEl.querySelectorAll('.finish-item').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = el.dataset.finish;
+            if (state.finishes.has(id)) {
+              state.finishes.delete(id);
+              el.classList.remove('checked');
+              el.querySelector('.finish-box').innerHTML = '';
+            } else {
+              state.finishes.add(id);
+              el.classList.add('checked');
+              el.querySelector('.finish-box').innerHTML = '&#10003;';
+              playClinkSound(1380);
+              spawnSplashBurst(f.colors.splashA, f.colors.splashB, 14);
+            }
+            updateGlassVisuals();
+            updatePriceUI();
+          });
+        });
+
+        // Update Dock
+        dockCounterEl.textContent = `${f.num} / 0${FLAVORS.length}`;
+        dockProgressEl.style.width = `${((nextIdx + 1) / FLAVORS.length) * 100}%`;
+        dockThumbsEl.querySelectorAll('.dock-thumb').forEach((btn, i) => {
+          btn.classList.toggle('active', i === nextIdx);
+        });
+
+        updateGlassVisuals();
+        updatePriceUI();
+      };
+
+      if (skipWipe) {
+        commitData();
+        return;
+      }
+
+      if (nextIdx === prevIdx) return;
+      state.isTransitioning = true;
+      playFizzSound();
+
+      // Trigger liquid curtain wipe + kinetic exit/entrance
+      heroInfo.classList.add('anim-out');
+      heroBgWord.classList.add('switching');
+      glassRig.classList.add(direction > 0 ? 'exit-left' : 'exit-right');
+
+      triggerLiquidWipe(f.colors.bg, () => {
+        commitData();
+        glassRig.classList.remove('exit-left', 'exit-right');
+        glassRig.classList.add(direction > 0 ? 'enter-from-right' : 'enter-from-left');
+        // Force reflow
+        void glassRig.offsetWidth;
+        glassRig.classList.remove('enter-from-right', 'enter-from-left');
+        heroInfo.classList.remove('anim-out');
+        heroBgWord.classList.remove('switching');
+        spawnSplashBurst(f.colors.splashA, f.colors.splashB, 28);
+      }, () => {
+        state.isTransitioning = false;
+      });
+    }
+
+    /* ============================================================
+       CANVAS 1: FULLSCREEN GOOEY LIQUID CURTAIN WIPE
+       ============================================================ */
+    const wipeCanvas = document.getElementById('wipeCanvas');
+    const wCtx = wipeCanvas.getContext('2d');
+    function resizeWipe() {
+      wipeCanvas.width = window.innerWidth;
+      wipeCanvas.height = window.innerHeight;
+    }
+    resizeWipe();
+    window.addEventListener('resize', resizeWipe);
+
+    let wipeAnim = null;
+    function triggerLiquidWipe(color, onMidpoint, onComplete) {
+      const cols = 14;
+      const offsets = Array.from({ length: cols + 1 }, () => Math.random() * 0.28);
+      const startTime = performance.now();
+      const totalDur = 760;
+      let midFired = false;
+
+      if (wipeAnim) cancelAnimationFrame(wipeAnim);
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / totalDur);
+        const W = wipeCanvas.width;
+        const H = wipeCanvas.height;
+        wCtx.clearRect(0, 0, W, H);
+
+        if (t >= 0.48 && !midFired) {
+          midFired = true;
+          onMidpoint();
+        }
+
+        // Phase 1 (0 -> 0.5): Curtain drops down from top with gooey drips
+        // Phase 2 (0.5 -> 1): Curtain melts away downward revealing new flavor
+        const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+        wCtx.fillStyle = color;
+        wCtx.beginPath();
+        const step = W / cols;
+
+        if (t < 0.52) {
+          const p = ease(Math.min(1, t / 0.52));
+          wCtx.moveTo(0, 0);
+          wCtx.lineTo(W, 0);
+          const rightY = (p * 1.38 - offsets[cols] * (1 - p)) * H;
+          wCtx.lineTo(W, Math.max(0, rightY));
+
+          for (let i = cols - 1; i >= 0; i--) {
+            const x = i * step;
+            const nx = (i + 1) * step;
+            const y1 = Math.max(0, (p * 1.38 - offsets[i + 1] * (1 - p * 0.85)) * H);
+            const y2 = Math.max(0, (p * 1.38 - offsets[i] * (1 - p * 0.85)) * H);
+            const midX = (x + nx) / 2;
+            const bulge = Math.sin(i * 1.7 + t * 8) * 34 * (1 - p * 0.7);
+            wCtx.quadraticCurveTo(midX, (y1 + y2) / 2 + bulge, x, y2);
+          }
+          wCtx.closePath();
+          wCtx.fill();
+        } else {
+          const p = ease((t - 0.52) / 0.48);
+          const topYBase = p * 1.35 * H;
+          wCtx.moveTo(0, H);
+          wCtx.lineTo(W, H);
+          const rightTop = topYBase - offsets[cols] * H * (1 - p);
+          wCtx.lineTo(W, rightTop);
+
+          for (let i = cols - 1; i >= 0; i--) {
+            const x = i * step;
+            const nx = (i + 1) * step;
+            const y1 = topYBase - offsets[i + 1] * H * (1 - p * 0.8);
+            const y2 = topYBase - offsets[i] * H * (1 - p * 0.8);
+            const midX = (x + nx) / 2;
+            const wave = Math.cos(i * 1.9 + t * 9) * 38 * (1 - p);
+            wCtx.quadraticCurveTo(midX, (y1 + y2) / 2 + wave, x, y2);
+          }
+          wCtx.closePath();
+          wCtx.fill();
+        }
+
+        if (t < 1) {
+          wipeAnim = requestAnimationFrame(frame);
+        } else {
+          wCtx.clearRect(0, 0, W, H);
+          onComplete();
+        }
+      }
+      wipeAnim = requestAnimationFrame(frame);
+    }
+
+    /* ============================================================
+       CANVAS 2: HERO SPLASH RIBBONS & AMBIENT SPARKLE PARTICLES
+       ============================================================ */
+    const heroFxCanvas = document.getElementById('heroFxCanvas');
+    const fxCtx = heroFxCanvas.getContext('2d');
+    let splashParticles = [];
+    let splashRibbons = [];
+
+    function resizeHeroFx() {
+      const rect = heroFxCanvas.parentElement.getBoundingClientRect();
+      heroFxCanvas.width = rect.width;
+      heroFxCanvas.height = rect.height;
+    }
+    resizeHeroFx();
+    window.addEventListener('resize', resizeHeroFx);
+
+    function spawnSplashBurst(colorA, colorB, count = 22) {
+      const cx = heroFxCanvas.width * 0.5;
+      const cy = heroFxCanvas.height * 0.48;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 4 + Math.random() * 9;
+        splashParticles.push({
+          x: cx + Math.cos(angle) * 40,
+          y: cy + Math.sin(angle) * 40,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.5,
+          r: 3 + Math.random() * 7,
+          life: 1,
+          decay: 0.016 + Math.random() * 0.014,
+          color: i % 2 === 0 ? colorA : colorB
+        });
+      }
+      // Two sweeping liquid splash ribbons
+      splashRibbons.push(
+        { cx, cy, startAngle: -0.4, sweep: 1.9, radius: 135, width: 16, life: 1, dir: 1, color: colorA },
+        { cx, cy, startAngle: 2.3, sweep: 1.6, radius: 165, width: 12, life: 1, dir: -1, color: colorB }
+      );
+    }
+
+    // Ambient slow bokeh bubbles in hero
+    const ambientDots = Array.from({ length: 24 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 2 + Math.random() * 5.5,
+      vy: 0.00025 + Math.random() * 0.0005,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function animateHeroFx(t) {
+      const W = heroFxCanvas.width;
+      const H = heroFxCanvas.height;
+      fxCtx.clearRect(0, 0, W, H);
+
+      // Ambient fizz bokeh
+      ambientDots.forEach(d => {
+        d.y -= d.vy;
+        if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
+        const px = d.x * W + Math.sin(t * 0.001 + d.phase) * 18;
+        const py = d.y * H;
+        fxCtx.beginPath();
+        fxCtx.arc(px, py, d.r, 0, Math.PI * 2);
+        fxCtx.fillStyle = 'rgba(255,255,255,0.12)';
+        fxCtx.fill();
+      });
+
+      // Sweeping liquid ribbons
+      for (let i = splashRibbons.length - 1; i >= 0; i--) {
+        const r = splashRibbons[i];
+        r.life -= 0.024;
+        r.radius += 2.2;
+        r.startAngle += 0.065 * r.dir;
+        if (r.life <= 0) { splashRibbons.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = r.life * 0.65;
+        fxCtx.strokeStyle = r.color;
+        fxCtx.lineWidth = r.width * r.life;
+        fxCtx.lineCap = 'round';
+        fxCtx.beginPath();
+        fxCtx.arc(r.cx, r.cy, r.radius, r.startAngle, r.startAngle + r.sweep * r.life);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      // Droplet burst particles
+      for (let i = splashParticles.length - 1; i >= 0; i--) {
+        const p = splashParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24; // gravity
+        p.vx *= 0.985;
+        p.life -= p.decay;
+        if (p.life <= 0) { splashParticles.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(animateHeroFx);
+    }
+    requestAnimationFrame(animateHeroFx);
+
+    /* ============================================================
+       CANVAS 3: LIVE CARBONATION BUBBLES INSIDE THE FLUTED GLASS
+       ============================================================ */
+    const fizzCanvas = document.getElementById('innerFizzCanvas');
+    const fzCtx = fizzCanvas.getContext('2d');
+    const bubbles = Array.from({ length: 75 }, () => resetBubble({}, true));
+
+    function resetBubble(b, randomY = false) {
+      b.y = randomY ? 132 + Math.random() * 252 : 378 + Math.random() * 12;
+      // Glass narrows toward bottom: lerp width based on y
+      const norm = (b.y - 125) / 265;
+      const halfW = 68 - norm * 28;
+      b.x = 140 + (Math.random() * 2 - 1) * halfW;
+      b.r = 1.2 + Math.random() * 3.1;
+      b.speed = 0.6 + Math.random() * 1.4;
+      b.wobble = Math.random() * Math.PI * 2;
+      return b;
+    }
+
+    function animateInnerFizz(t) {
+      fzCtx.clearRect(0, 0, 280, 480);
+
+      // Clip to inner glass contour
+      fzCtx.save();
+      fzCtx.beginPath();
+      fzCtx.moveTo(64, 128);
+      fzCtx.lineTo(216, 128);
+      fzCtx.bezierCurveTo(212, 195, 200, 286, 182, 365);
+      fzCtx.bezierCurveTo(177, 382, 160, 392, 140, 392);
+      fzCtx.bezierCurveTo(120, 392, 103, 382, 98, 365);
+      fzCtx.bezierCurveTo(80, 286, 68, 195, 64, 128);
+      fzCtx.closePath();
+      fzCtx.clip();
+
+      const fizzMode = state.fizz.val;
+      const activeCount = fizzMode === 'Gentle' ? 24 : fizzMode === 'Crisp' ? 48 : 75;
+      const speedMult = fizzMode === 'Gentle' ? 0.55 : fizzMode === 'Crisp' ? 1.1 : 2.15;
+
+      for (let i = 0; i < activeCount; i++) {
+        const b = bubbles[i];
+        b.y -= b.speed * speedMult;
+        const bx = b.x + Math.sin(t * 0.004 + b.wobble) * 2.8;
+        if (b.y < 130) resetBubble(b, false);
+
+        fzCtx.beginPath();
+        fzCtx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+        fzCtx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+        fzCtx.fill();
+        fzCtx.beginPath();
+        fzCtx.arc(bx - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.32, 0, Math.PI * 2);
+        fzCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        fzCtx.fill();
+      }
+      fzCtx.restore();
+      requestAnimationFrame(animateInnerFizz);
+    }
+    requestAnimationFrame(animateInnerFizz);
+
+    /* ============================================================
+       BUILD STATIC/DYNAMIC SECTIONS (DOCK, MENU, INGREDIENTS, MARQUEE, MANIFESTO)
+       ============================================================ */
+    function initDock() {
+      dockThumbsEl.innerHTML = FLAVORS.map((f, i) => `
+        <button class="dock-thumb ${i === 0 ? 'active' : ''}" data-idx="${i}" title="${f.name}" aria-label="Select ${f.name}">
+          <span class="dock-thumb-inner" style="background: radial-gradient(circle at 35% 30%, ${f.colors.liq0}, ${f.colors.bgDeep});">
+            ${renderMiniGlassSvg(f, 38)}
+          </span>
+        </button>
+      `).join('');
+
+      dockThumbsEl.querySelectorAll('.dock-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.idx);
+          applyFlavor(target, target > state.index ? 1 : -1);
+        });
+      });
+    }
+
+    function initMenu() {
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = FLAVORS.map((f, idx) => `
+        <article class="menu-card ${f.theme === 'light' ? 'light-card' : ''} reveal" data-cat="${f.category}"
+          style="background: linear-gradient(155deg, ${f.colors.bg} 0%, ${f.colors.bgDeep} 100%); color: ${f.colors.ink};">
+          <div class="card-watermark">${f.bgWord}</div>
+          <div class="card-visual">
+            ${renderMiniGlassSvg(f, 208)}
+          </div>
+          <div class="card-body">
+            <div class="card-cat">${f.subCat}</div>
+            <div class="card-title-row">
+              <h3 class="card-title">${f.name}</h3>
+              <span class="card-price">$${f.basePrice.toFixed(2)}</span>
+            </div>
+            <p class="card-desc">${f.desc}</p>
+            <div class="card-actions">
+              <button class="card-explore" data-explore="${idx}">EXPLORE POUR &rarr;</button>
+              <button class="card-add-btn" data-quickadd="${idx}">ADD +</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-explore]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.explore);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => applyFlavor(i, i >= state.index ? 1 : -1), 280);
+        });
+      });
+
+      grid.querySelectorAll('[data-quickadd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = FLAVORS[Number(btn.dataset.quickadd)];
+          addItemToBag({
+            flavorName: f.name,
+            color: f.colors.bg,
+            initials: f.num,
+            meta: '16 oz · Spring · Crisp · Balanced',
+            qty: 1,
+            unitPrice: f.basePrice + 1.25
+          });
+          playClinkSound(1420);
+        });
+      });
+
+      // Filter pills
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const cat = pill.dataset.filter;
+          grid.querySelectorAll('.menu-card').forEach(card => {
+            const match = cat === 'all' || card.dataset.cat === cat;
+            card.classList.toggle('hidden-card', !match);
+          });
+        });
+      });
+    }
+
+    function initIngredients() {
+      const grid = document.getElementById('ingredientsGrid');
+      grid.innerHTML = INGREDIENTS_DATA.map(item => `
+        <div class="ing-card reveal" style="background: ${item.bg}; color: ${item.ink};">
+          <div class="ing-num">${item.num}</div>
+          <div class="ing-art">${renderIngredientArt(item.art)}</div>
+          <div class="ing-text">
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function initMarquee() {
+      const track = document.getElementById('marqueeTrack');
+      const items = [
+        { word: 'BLOOD RUBY', dot: '#FF646E', filled: false },
+        { word: 'MATCHA MELON', dot: '#A5BC72', filled: true },
+        { word: 'MANGO SAFFRON', dot: '#ECC056', filled: false },
+        { word: 'BLUE LYCHEE', dot: '#84C9F0', filled: true },
+        { word: 'HIBISCUS UBE', dot: '#B983FF', filled: false },
+        { word: 'BLACKOUT CHERRY', dot: '#E8C39E', filled: true }
+      ];
+      const html = items.map(it =>
+        `<span class="marquee-word ${it.filled ? 'filled' : ''}">${it.word}</span><span class="marquee-dot" style="background:${it.dot}"></span>`
+      ).join('');
+      track.innerHTML = html + html;
+    }
+
+    function initManifesto() {
+      const el = document.getElementById('manifestoQuote');
+      const words = el.dataset.text.split(' ');
+      el.innerHTML = words.map(w => `<span class="m-word">${w}</span>`).join('');
+    }
+
+    /* ============================================================
+       BUILDER CONTROLS & BAG MANAGEMENT
+       ============================================================ */
+    document.querySelectorAll('.seg-grid').forEach(group => {
+      const groupName = group.dataset.group;
+      group.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state[groupName] = { val: btn.dataset.val, delta: parseFloat(btn.dataset.delta || '0') };
+          if (groupName === 'fizz') {
+            fizzNoteEl.textContent = FIZZ_NOTES[btn.dataset.val];
+            playFizzSound();
+          } else {
+            playClinkSound(1180);
+          }
+          updateGlassVisuals();
+          updatePriceUI();
+        });
+      });
+    });
+
+    document.getElementById('qtyMinus').addEventListener('click', () => {
+      if (state.qty > 1) { state.qty--; updatePriceUI(); playClinkSound(920); }
+    });
+    document.getElementById('qtyPlus').addEventListener('click', () => {
+      if (state.qty < 12) { state.qty++; updatePriceUI(); playClinkSound(1260); }
+    });
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    function addItemToBag(item) {
+      state.bag.push(item);
+      renderBag();
+      showToast(`Added ${item.qty}x ${item.flavorName} to your tray`);
+    }
+
+    function renderBag() {
+      const totalCount = state.bag.reduce((s, it) => s + it.qty, 0);
+      const subtotal = state.bag.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+      bagBadge.textContent = totalCount;
+      bagBadge.classList.toggle('show', totalCount > 0);
+      bagSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+
+      if (state.bag.length === 0) {
+        drawerItems.innerHTML = `<div class="bag-empty">Your tray is currently empty.<br>Configure an elixir and hit Add to Bag.</div>`;
+        return;
+      }
+
+      drawerItems.innerHTML = state.bag.map((it, idx) => `
+        <div class="bag-item">
+          <div class="bag-swatch" style="background: ${it.color}">${it.initials}</div>
+          <div class="bag-item-info">
+            <h4>${it.qty}&times; ${it.flavorName}</h4>
+            <div class="bag-item-meta">${it.meta}</div>
+          </div>
+          <div class="bag-item-right">
+            <div class="bag-item-price">$${(it.unitPrice * it.qty).toFixed(2)}</div>
+            <button class="bag-remove" data-rm="${idx}">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      drawerItems.querySelectorAll('[data-rm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bag.splice(Number(btn.dataset.rm), 1);
+          renderBag();
+        });
+      });
+    }
+
+    document.getElementById('addToBagBtn').addEventListener('click', () => {
+      const f = FLAVORS[state.index];
+      const finLabels = f.finishes.filter(x => state.finishes.has(x.id)).map(x => x.label);
+      const meta = `${state.size.val} oz · ${state.base.val} · ${state.fizz.val} · ${state.sweet.val}` +
+        (finLabels.length ? ` · + ${finLabels.join(', ')}` : '');
+      addItemToBag({
+        flavorName: f.name,
+        color: f.colors.bg,
+        initials: f.num,
+        meta,
+        qty: state.qty,
+        unitPrice: computeUnitPrice()
+      });
+      playClinkSound(1500);
+      spawnSplashBurst(f.colors.splashA, f.colors.splashB, 20);
+    });
+
+    function openBag() {
+      bagDrawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    }
+    function closeBag() {
+      bagDrawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    }
+    document.getElementById('bagTrigger').addEventListener('click', openBag);
+    document.getElementById('navOrderBtn').addEventListener('click', openBag);
+    document.getElementById('drawerClose').addEventListener('click', closeBag);
+    drawerBackdrop.addEventListener('click', closeBag);
+
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      if (state.bag.length === 0) {
+        showToast('Add an elixir to your tray first!');
+        return;
+      }
+      const ticket = Math.floor(100 + Math.random() * 900);
+      state.bag = [];
+      renderBag();
+      closeBag();
+      playFizzSound();
+      showToast(`Order #${ticket} sent to the carbonator! Pouring now.`);
+    });
+
+    /* ============================================================
+       NAVIGATION, DRAG TO EXPLORE, KEYBOARD, PARALLAX & CURSOR
+       ============================================================ */
+    document.getElementById('prevFlavorBtn').addEventListener('click', () => applyFlavor(state.index - 1, -1));
+    document.getElementById('nextFlavorBtn').addEventListener('click', () => applyFlavor(state.index + 1, 1));
+
+    window.addEventListener('keydown', e => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') applyFlavor(state.index + 1, 1);
+      if (e.key === 'ArrowLeft') applyFlavor(state.index - 1, -1);
+      if (e.key === 'Escape') closeBag();
+    });
+
+    // Drag gesture on Hero Stage
+    let dragStartX = null;
+    heroStage.addEventListener('pointerdown', e => {
+      dragStartX = e.clientX;
+      customCursor.classList.add('dragging');
+    });
+    window.addEventListener('pointerup', e => {
+      if (dragStartX === null) return;
+      const dx = e.clientX - dragStartX;
+      dragStartX = null;
+      customCursor.classList.remove('dragging');
+      if (Math.abs(dx) > 48) {
+        applyFlavor(state.index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      }
+    });
+
+    // Parallax + Magnetic Custom Cursor
+    window.addEventListener('pointermove', e => {
+      state.mouse.x = e.clientX;
+      state.mouse.y = e.clientY;
+      state.mouse.nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      state.mouse.ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      customCursor.style.left = e.clientX + 'px';
+      customCursor.style.top = e.clientY + 'px';
+
+      if (!state.isTransitioning && window.scrollY < window.innerHeight) {
+        glassRig.style.transform = `rotateY(${state.mouse.nx * 7}deg) rotateX(${-state.mouse.ny * 5}deg) translate3d(${state.mouse.nx * 10}px, ${state.mouse.ny * 8}px, 0)`;
+        heroBgWord.style.transform = `translate(calc(-50% + ${-state.mouse.nx * 24}px), calc(-52% + ${-state.mouse.ny * 14}px))`;
+      }
+    });
+
+    heroStage.addEventListener('pointerenter', () => customCursor.classList.add('visible'));
+    heroStage.addEventListener('pointerleave', () => customCursor.classList.remove('visible'));
+
+    // Sound Toggle
+    const soundBtn = document.getElementById('soundBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    soundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundBtn.classList.toggle('active', state.soundEnabled);
+      if (state.soundEnabled) {
+        soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
+        playFizzSound();
+        showToast('Audio FX enabled');
+      } else {
+        soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+        showToast('Audio FX muted');
+      }
+    });
+
+    // Newsletter & Mystery 07 Unlock
+    document.getElementById('newsletterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('newsletterEmail');
+      const msg = document.getElementById('newsletterMsg');
+      msg.textContent = `You're on the list! Batch 07 preview unlocked below.`;
+      document.getElementById('mysteryGlassBox').classList.add('unlocked');
+      document.getElementById('mysteryCaption').textContent = '07 / PRISM DRAGONFRUIT — UNLOCKED FOR FIRST FRIDAY';
+      input.value = '';
+      playFizzSound();
+    });
+
+    /* ============================================================
+       SCROLL HANDLERS: ADAPTIVE NAVBAR, REVEALS & WORD-BY-WORD MANIFESTO
+       ============================================================ */
+    const menuSection = document.getElementById('menu');
+    const ingredientsSection = document.getElementById('ingredients');
+    const manifestoSection = document.getElementById('craft');
+
+    function handleScroll() {
+      const y = window.scrollY;
+      const menuTop = menuSection.offsetTop - 70;
+      const ingTop = ingredientsSection.offsetTop - 70;
+
+      if (y < 60) {
+        navbar.classList.remove('scrolled', 'on-light');
+      } else if (y >= menuTop && y < ingTop) {
+        navbar.classList.remove('scrolled');
+        navbar.classList.add('on-light');
+      } else {
+        navbar.classList.remove('on-light');
+        navbar.classList.add('scrolled');
+      }
+
+      // Word-by-word scroll illumination for manifesto
+      const rect = manifestoSection.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.max(0, Math.min(1, (vh * 0.78 - rect.top) / (rect.height * 0.68)));
+      const words = document.querySelectorAll('#manifestoQuote .m-word');
+      const litCount = Math.floor(progress * words.length);
+      words.forEach((w, idx) => w.classList.toggle('lit', idx < litCount));
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // IntersectionObserver for smooth scroll reveals
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    /* ============================================================
+       BOOT
+       ============================================================ */
+    initDock();
+    initMenu();
+    initIngredients();
+    initMarquee();
+    initManifesto();
+    applyFlavor(0, 1, true);
+    handleScroll();
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+  </script>
+</body>
+</html>

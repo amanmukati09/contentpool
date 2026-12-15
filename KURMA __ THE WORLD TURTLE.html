@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KURMA // THE WORLD TURTLE — 4K Real-Time 3D WebGL Odyssey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #020308;
+      --gold: #e6b866;
+      --cyan: #4cd4e8;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --glass: rgba(6, 9, 18, 0.74);
+      --glass-strong: rgba(5, 8, 15, 0.94);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f1f5f9;
+      --muted: rgba(214, 224, 240, 0.65);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: none;
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+
+    /* Singularity Fade Veil */
+    #fade-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 84px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-el { transition: opacity 0.28s ease, transform 0.28s ease; }
+    .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: translateY(-10px); }
+    .hud-hidden-b { opacity: 0 !important; pointer-events: none !important; transform: translate(-50%, 16px) !important; }
+
+    /* =========================================================================
+       TOP BAR
+       ========================================================================= */
+    #top-bar {
+      position: fixed;
+      top: calc(10px + var(--safe-t));
+      left: calc(10px + var(--safe-l));
+      right: calc(10px + var(--safe-r));
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(230, 184, 102, 0.8);
+    }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--gold); }
+
+    .exp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .exp-pill b { color: var(--gold); min-width: 28px; text-align: right; }
+    .exp-pill input { width: 64px; }
+
+    .pill-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn:hover { border-color: rgba(230, 184, 102, 0.55); }
+    .pill-btn.active {
+      background: rgba(76, 212, 232, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .pill-export {
+      background: linear-gradient(135deg, #d8a64e, #48bdd4);
+      color: #020308;
+      border: none;
+      font-weight: 800;
+    }
+
+    @media (max-width: 680px) {
+      .hide-sm { display: none !important; }
+      .brand-title { font-size: 10px; letter-spacing: 0.1em; }
+      .pill-btn { padding: 6px 8px; font-size: 9.5px; }
+      .exp-pill { padding: 4px 8px; font-size: 9.5px; }
+      .exp-pill input { width: 50px; }
+    }
+
+    /* =========================================================================
+       BOTTOM CINEMA TIMELINE DOCK
+       ========================================================================= */
+    #bottom-dock {
+      position: fixed;
+      bottom: calc(10px + var(--safe-b));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(840px, calc(100vw - 16px));
+      border-radius: 18px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .scrub-row { display: flex; align-items: center; gap: 7px; }
+    .ctrl-sm {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(230, 184, 102, 0.42);
+      background: rgba(230, 184, 102, 0.14);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .time-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    .stage-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stage-pills::-webkit-scrollbar { display: none; }
+    .st-pill {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .st-pill.active {
+      background: rgba(230, 184, 102, 0.24);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       4K WYSIWYG EXPORT STUDIO MODAL
+       ========================================================================= */
+    #export-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 3, 8, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #export-backdrop.open { display: flex; }
+    .export-modal {
+      width: 100%;
+      max-width: 495px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+    .export-title { font-family: 'Cinzel', serif; font-size: 15px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold); }
+    .export-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .close-x { width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #fff; cursor: pointer; font-size: 14px; }
+
+    .sec-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .opt-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .opt-btn.active { background: rgba(230, 184, 102, 0.22); border-color: var(--gold); color: #fff; }
+    .opt-btn .sub { display: block; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+
+    .warn-box {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      border: 1px solid rgba(255, 80, 90, 0.5);
+      background: rgba(255, 80, 90, 0.14);
+      color: #fecdd3;
+    }
+    .warn-box.show { display: block; }
+
+    .cta-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #d8a64e, #48bdd4);
+      color: #020308;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .cta-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .prog-track { width: 100%; height: 11px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--cyan)); transition: width 0.12s linear; }
+    .video-box { width: 100%; max-height: 38dvh; border-radius: 13px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,0.14); display: flex; justify-content: center; align-items: center; }
+    .video-box video { max-width: 100%; max-height: 38dvh; object-fit: contain; }
+
+    #toast {
+      position: fixed;
+      top: calc(58px + var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #fff;
+      border-color: rgba(230, 184, 102, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+  </style>
+
+  <!-- Three.js 0.170.0 ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div id="fade-veil"></div>
+
+  <!-- Top Minimalist Bar -->
+  <header id="top-bar" class="hud-el">
+    <div class="top-left">
+      <div class="glass brand-pill">
+        <span class="brand-dot"></span>
+        <span class="brand-title">KURMA // <span>WORLD TURTLE</span></span>
+      </div>
+      <div class="glass exp-pill" title="Calibrated Cinema Exposure (Default 0.92)">
+        <span>EXPOSURE</span>
+        <input type="range" id="rng-exp" min="0.50" max="1.30" step="0.02" value="0.92" />
+        <b id="val-exp">0.92</b>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button class="glass pill-btn active" id="btn-mode">CINEMA TOUR</button>
+      <button class="glass pill-btn" id="btn-audio" title="Toggle Procedural Score & Biome Ambience">🔇 <span class="hide-sm">SOUND</span></button>
+      <button class="glass pill-btn" id="btn-hide" title="Hide HUD (H) — Double-tap canvas to restore">👁</button>
+      <button class="pill-btn pill-export" id="btn-export">EXPORT 4K</button>
+    </div>
+  </header>
+
+  <!-- Bottom Cinema Timeline & 8 Chapter Quick-Jump Pills -->
+  <footer id="bottom-dock" class="glass hud-el">
+    <div class="scrub-row">
+      <button class="ctrl-sm" id="btn-play" title="Play / Pause (Space)">⏸</button>
+      <button class="ctrl-sm" id="btn-spd" title="Playback Speed">1×</button>
+      <input type="range" id="rng-scrub" min="0" max="50" step="0.05" value="0" />
+      <span class="time-txt" id="time-txt">00:00 / 00:50</span>
+    </div>
+    <div class="stage-pills" id="stage-pills">
+      <button class="st-pill active" data-st="0">1. JUNGLE</button>
+      <button class="st-pill" data-st="5.2">2. ARCH</button>
+      <button class="st-pill" data-st="10.2">3. AUTUMN</button>
+      <button class="st-pill" data-st="16.0">4. AURORA</button>
+      <button class="st-pill" data-st="19.2">5. VOLCANO</button>
+      <button class="st-pill" data-st="22.5">6. NECK &amp; EYE</button>
+      <button class="st-pill" data-st="32.2">7. TURTLE</button>
+      <button class="st-pill" data-st="39.0">8. SINGULARITY</button>
+    </div>
+  </footer>
+
+  <!-- Deterministic 1:1 WYSIWYG 4K MP4 Export Studio Modal -->
+  <div id="export-backdrop">
+    <div class="glass-strong export-modal">
+      <div class="export-header">
+        <div>
+          <div class="export-title">4K WYSIWYG EXPORT STUDIO</div>
+          <div class="export-sub">DETERMINISTIC ZERO-DROP CAPTURE · WEBCODECS H.264 MP4</div>
+        </div>
+        <button class="close-x" id="btn-close-export">✕</button>
+      </div>
+
+      <!-- VIEW 1: CONFIG -->
+      <div id="exp-cfg" style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);">
+          <span id="cap-eng" style="color:#34d399;">Checking encoder...</span>
+          <span id="cap-gpu" style="color:var(--muted);">Max GL: --</span>
+        </div>
+
+        <div>
+          <div class="sec-title">Aspect &amp; Resolution</div>
+          <div class="grid-2">
+            <button class="opt-btn" data-ep="x_4k">16:9 4K UHD<span class="sub">3840×2160</span></button>
+            <button class="opt-btn" data-ep="x_1080">16:9 Cinema HD<span class="sub">1920×1080</span></button>
+            <button class="opt-btn" data-ep="reels_1080">9:16 Reels / Shorts<span class="sub">1080×1920</span></button>
+            <button class="opt-btn" data-ep="square_1080">1:1 Square<span class="sub">1080×1080</span></button>
+          </div>
+        </div>
+
+        <div id="exp-warn" class="warn-box"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="sec-title">Frame Rate</div>
+            <div class="grid-2">
+              <button class="opt-btn" data-efps="30" style="text-align:center;">30 fps</button>
+              <button class="opt-btn active" data-efps="60" style="text-align:center;">60 fps</button>
+            </div>
+          </div>
+          <div>
+            <div class="sec-title">Duration</div>
+            <div class="grid-3">
+              <button class="opt-btn" data-edur="15" style="text-align:center;">15s</button>
+              <button class="opt-btn" data-edur="25" style="text-align:center;">25s</button>
+              <button class="opt-btn active" data-edur="50" style="text-align:center;">50s</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);">
+          <span id="exp-sum-f">3000 frames · Exposure 0.92</span>
+          <span id="exp-sum-mb">Est. ~70–110 MB</span>
+        </div>
+
+        <button class="cta-btn" id="btn-start-export">Start Deterministic Export</button>
+      </div>
+
+      <!-- VIEW 2: PROGRESS -->
+      <div id="exp-prog" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Rendering World Turtle Odyssey...</span>
+          <span id="exp-eng-tag" class="font-mono" style="font-size:10px;color:var(--gold);">WebCodecs H.264 MP4</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="exp-bar"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;">
+          <span id="exp-f-txt">Frame 0 / 3000</span>
+          <span id="exp-pct-txt" style="color:var(--gold);font-weight:700;">0%</span>
+          <span id="exp-eta-txt" style="color:var(--muted);">ETA --</span>
+        </div>
+        <div id="exp-sub-txt" class="font-mono" style="font-size:10px;color:var(--muted);text-align:center;">Encoding frames deterministically...</div>
+        <button class="opt-btn" id="btn-cancel-exp" style="text-align:center;border-color:rgba(255,80,90,0.5);color:#fecdd3;">Cancel Export &amp; Restore</button>
+      </div>
+
+      <!-- VIEW 3: RESULT -->
+      <div id="exp-res" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;color:#34d399;">Render Complete</span>
+          <span id="exp-res-meta" class="font-mono" style="font-size:10px;color:var(--muted);">-- MB</span>
+        </div>
+        <div class="video-box"><video id="exp-video" controls playsinline muted autoplay loop></video></div>
+        <div class="grid-2">
+          <button class="cta-btn" id="btn-dl-mp4">Download MP4</button>
+          <button class="opt-btn" id="btn-sh-mp4" style="display:none;text-align:center;border-color:var(--gold);color:#fff;">Share / Save</button>
+        </div>
+        <button class="opt-btn" id="btn-exp-again" style="text-align:center;">← Render Another Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="glass">Ready</div>
+
+  <!-- =========================================================================
+       THREE.JS 0.170.0 — KURMA // THE WORLD TURTLE ENGINE
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. RENDERER, CALIBRATED EXPOSURE, SCENE & LIGHTING
+    // =========================================================================
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const TOTAL_DUR = 50.0;
+
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#020308');
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.25, 2200);
+    camera.position.set(18, 42, 128);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    const liveDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
+    renderer.setPixelRatio(liveDpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.92;
+    wrap.appendChild(renderer.domElement);
+
+    const MAX_ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+    const glCtx = renderer.getContext();
+    const MAX_SAFE_W = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[0],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+    const MAX_SAFE_H = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[1],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxDistance = 680;
+    controls.minDistance = 8;
+    controls.enabled = false;
+
+    // Calibrated Space + Warm Rim Lighting (No Overexposure)
+    scene.add(new THREE.HemisphereLight('#9bc4eb', '#18141c', 0.65));
+    const keySun = new THREE.DirectionalLight('#fff2db', 1.55);
+    keySun.position.set(140, 210, 120);
+    scene.add(keySun);
+
+    const blackHoleRim = new THREE.DirectionalLight('#ff9d47', 1.1);
+    blackHoleRim.position.set(0, 60, -400);
+    scene.add(blackHoleRim);
+
+    const auroraFill = new THREE.PointLight('#34d399', 1.2, 160);
+    auroraFill.position.set(-55, 55, -25);
+    scene.add(auroraFill);
+
+    const volcanoLight = new THREE.PointLight('#ff5a1f', 2.4, 130);
+    volcanoLight.position.set(-56, 32, -66);
+    scene.add(volcanoLight);
+
+    // =========================================================================
+    // 2. DETERMINISTIC NOISE & MULTI-BIOME HEIGHTFIELD MATH
+    // =========================================================================
+    function hash2(x, z) {
+      const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+    function noise2(x, z) {
+      const ix = Math.floor(x), iz = Math.floor(z);
+      const fx = x - ix, fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+      const a = hash2(ix, iz), b = hash2(ix + 1, iz);
+      const c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
+      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+    function fbm(x, z, oct = 4) {
+      let v = 0, amp = 0.5, freq = 1;
+      for (let i = 0; i < oct; i++) {
+        v += amp * noise2(x * freq, z * freq);
+        freq *= 2.04;
+        amp *= 0.5;
+      }
+      return v;
+    }
+    function gauss(dx, dz, sx, sz) {
+      return Math.exp(-(dx * dx) / (2 * sx * sx) - (dz * dz) / (2 * sz * sz));
+    }
+
+    const SHELL_RX = 112;
+    const SHELL_RZ = 122;
+
+    // Returns { h, biome, weights } for any (x, z) on the World Turtle's shell
+    function evaluateShellTerrain(x, z) {
+      const nx = x / SHELL_RX;
+      const nz = z / SHELL_RZ;
+      const r2 = nx * nx + nz * nz;
+      const r = Math.sqrt(r2);
+      if (r >= 1.0) return { h: -6.0, r, wJungle: 0, wDesert: 0, wAutumn: 0, wSnow: 0, wVolcano: 0, wLagoon: 0 };
+
+      // Smooth domed carapace base
+      const dome = Math.pow(Math.max(0, 1.0 - r2), 0.52) * 14.5;
+
+      // Smooth biome sector weights
+      const wJungle  = gauss(x - 16, z - 62, 46, 44);
+      const wDesert  = gauss(x - 62, z - 4,  34, 38);
+      const wAutumn  = gauss(x - 18, z + 42, 34, 30);
+      const wSnow    = gauss(x + 48, z + 10, 34, 38);
+      const wVolcano = gauss(x + 54, z + 66, 26, 26);
+      const wLagoon  = gauss(x - 0,  z + 92, 34, 24);
+
+      const n1 = fbm(x * 0.025 + 4.1, z * 0.025 - 2.3, 4);
+      const n2 = fbm(x * 0.075 - 1.7, z * 0.075 + 6.4, 3);
+
+      let h = dome + (n1 - 0.5) * 7.0;
+
+      // 1. Jungle Canyon & River carving (x ≈ 14 + 14*sin(z*0.045))
+      if (wJungle > 0.02) {
+        const riverCenter = 16 + Math.sin(z * 0.045) * 14;
+        const distRiver = Math.abs(x - riverCenter);
+        const canyonCarve = Math.exp(-(distRiver * distRiver) / 145) * 10.5;
+        const hills = (n1 * 13.0 + n2 * 4.5) * wJungle;
+        h += hills - canyonCarve * wJungle;
+        // Waterfall cliff shelf around z=32..48
+        if (z > 24 && z < 56) {
+          h += gauss(x - 28, z - 38, 14, 10) * 14.0;
+        }
+      }
+
+      // 2. Red-Rock Desert Mesas & Flat-Topped Buttes
+      if (wDesert > 0.02) {
+        const rawMesa = n1 * 16.0;
+        const terraced = Math.floor(rawMesa / 3.5) * 3.5 + (rawMesa % 3.5) * 0.35;
+        // Keep central arch trail at (62, -4) smooth & flat for flythrough
+        const archFlat = gauss(x - 62, z + 4, 15, 22);
+        h += (terraced - 4.0) * wDesert * (1.0 - archFlat * 0.85);
+      }
+
+      // 3. Autumn Highlands & Mirror Lake Basin
+      if (wAutumn > 0.02) {
+        const lakeDip = gauss(x - 18, z + 44, 16, 14) * 11.5;
+        h += (n1 * 12.0 + n2 * 3.0) * wAutumn - lakeDip;
+      }
+
+      // 4. Jagged Snow-Capped Frost Peaks
+      if (wSnow > 0.02) {
+        const ridge = 1.0 - Math.abs(n1 * 2.0 - 1.0);
+        const peaks = Math.pow(ridge, 1.8) * 30.0 + n2 * 6.0;
+        // Glacial valley pass for camera
+        const pass = gauss(x + 42, z + 16, 12, 26) * 14.0;
+        h += (peaks - pass) * wSnow;
+      }
+
+      // 5. Obsidian Volcano Cone & Crater
+      const vDist = Math.hypot(x + 56, z + 66);
+      if (vDist < 34) {
+        const cone = Math.max(0, 1.0 - vDist / 32.0);
+        const crater = vDist < 7.5 ? (7.5 - vDist) * 1.45 : 0;
+        h += Math.pow(cone, 1.35) * 38.0 - crater;
+      }
+
+      // 6. Turquoise Tropical Lagoon Basin (Front near Neck)
+      if (wLagoon > 0.02) {
+        const lagoonDip = gauss(x, z + 92, 26, 16) * 13.5;
+        h -= lagoonDip;
+        // Two green sea-stack islets inside the lagoon
+        h += gauss(x + 15, z + 92, 4.5, 4.5) * 11.0;
+        h += gauss(x - 16, z + 95, 4.2, 4.2) * 10.5;
+      }
+
+      // Smoothly taper outer shell rim
+      const edgeTaper = THREE.MathUtils.smoothstep(r, 0.86, 1.0);
+      h = THREE.MathUtils.lerp(h, -2.5, edgeTaper);
+
+      return { h, r, wJungle, wDesert, wAutumn, wSnow, wVolcano, wLagoon };
+    }
+
+    // =========================================================================
+    // 3. DEEP COSMOS SKY DOME & 18,000-STAR FIELD
+    // =========================================================================
+    {
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vDir;
+          float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+          float noise(vec3 p) {
+            vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(hash(i), hash(i+vec3(1,0,0)), f.x), mix(hash(i+vec3(0,1,0)), hash(i+vec3(1,1,0)), f.x), f.y),
+              mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), f.x), mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), f.x), f.y), f.z);
+          }
+          float fbm3(vec3 p) {
+            float v = 0.0, a = 0.5;
+            for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.05; a *= 0.5; }
+            return v;
+          }
+          void main() {
+            vec3 d = normalize(vDir);
+            float n1 = fbm3(d * 3.2 + vec3(0.4, -0.2, 0.8));
+            float n2 = fbm3(d * 6.5 - vec3(1.1, 0.7, -0.3));
+            float band = exp(-pow(d.y * 2.2 + d.x * 0.45, 2.0));
+            vec3 col = vec3(0.008, 0.012, 0.028);
+            col += vec3(0.02, 0.08, 0.14) * smoothstep(0.35, 0.8, n1) * (0.4 + 0.6 * band);
+            col += vec3(0.11, 0.03, 0.12) * smoothstep(0.45, 0.85, n2) * band;
+            col += vec3(0.06, 0.04, 0.09) * smoothstep(0.4, 0.9, n1 * n2);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(1600, 32, 24), skyMat));
+
+      // 18,000 Crisp Stars
+      const starCount = isMobile ? 8000 : 18000;
+      const sPos = new Float32Array(starCount * 3);
+      const sCol = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const r = 680 + Math.random() * 820;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        sPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        sPos[i * 3 + 1] = r * Math.cos(ph);
+        sPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        const lum = 0.35 + Math.random() * 0.65;
+        const t = Math.random();
+        sCol[i * 3] = lum * (t > 0.75 ? 1.0 : 0.82);
+        sCol[i * 3 + 1] = lum * 0.90;
+        sCol[i * 3 + 2] = lum * (t < 0.35 ? 1.0 : 0.78);
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+      scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({
+        size: 1.9, vertexColors: true, transparent: true, opacity: 0.88, depthWrite: false
+      })));
+    }
+
+    // =========================================================================
+    // 4. MONUMENTAL CUSTOM GLSL GARGANTUA BLACK HOLE
+    // =========================================================================
+    const blackHoleGroup = new THREE.Group();
+    blackHoleGroup.position.set(0, 42, -720);
+    scene.add(blackHoleGroup);
+
+    const bhUniforms = { uTime: { value: 0 } };
+    const BH_R = 54;
+
+    // Pure Pitch-Black Event Horizon Sphere
+    blackHoleGroup.add(new THREE.Mesh(
+      new THREE.SphereGeometry(BH_R, 48, 36),
+      new THREE.MeshBasicMaterial({ color: '#000000' })
+    ));
+
+    // Wide Swirling Doppler-Shifted Relativistic Accretion Disk
+    const diskGeo = new THREE.RingGeometry(BH_R * 1.06, BH_R * 3.85, 128, 4);
+    diskGeo.rotateX(-Math.PI / 2);
+    const diskMat = new THREE.ShaderMaterial({
+      uniforms: bhUniforms,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec3 vP;
+        void main() {
+          float r = length(vP.xz);
+          float a = atan(vP.z, vP.x);
+          float t = clamp((r - 57.0) / 150.0, 0.0, 1.0);
+          float swirl1 = sin(a * 4.0 + r * 0.14 - uTime * 2.1) * 0.5 + 0.5;
+          float swirl2 = sin(a * 9.0 - r * 0.24 - uTime * 3.4) * 0.5 + 0.5;
+          float doppler = clamp(0.82 - 0.34 * cos(a + 0.4), 0.42, 1.2);
+          vec3 inner = vec3(1.0, 0.86, 0.54);
+          vec3 mid   = vec3(0.92, 0.44, 0.10);
+          vec3 outer = vec3(0.45, 0.12, 0.02);
+          vec3 col = mix(inner, mid, smoothstep(0.0, 0.35, t));
+          col = mix(col, outer, smoothstep(0.35, 1.0, t));
+          col *= (0.62 + 0.38 * swirl1 * swirl2) * doppler;
+          float photonRing = exp(-pow((r - 58.0) / 3.2, 2.0)) * 0.75;
+          col += vec3(1.0, 0.92, 0.72) * photonRing;
+          float alpha = smoothstep(0.0, 0.06, t) * pow(1.0 - t, 1.45) * 0.92;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const bhDisk = new THREE.Mesh(diskGeo, diskMat);
+    bhDisk.rotation.z = 0.14;
+    bhDisk.rotation.x = 0.16;
+    blackHoleGroup.add(bhDisk);
+
+    // Gravitationally Lensed Upper & Lower Einstein-Ring Photon Arches
+    const lensGeo = new THREE.RingGeometry(BH_R * 1.01, BH_R * 1.95, 128);
+    const lensMat = new THREE.ShaderMaterial({
+      uniforms: bhUniforms,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec3 vP;
+        void main() {
+          float r = length(vP.xy);
+          float a = atan(vP.y, vP.x);
+          float t = clamp((r - 54.5) / 51.0, 0.0, 1.0);
+          float arch = 0.25 + 0.75 * abs(sin(a));
+          float plasma = 0.72 + 0.28 * sin(a * 5.0 - uTime * 2.2);
+          vec3 col = mix(vec3(1.0, 0.88, 0.60), vec3(0.82, 0.32, 0.06), t) * plasma;
+          float thinRing = exp(-pow((r - 55.2) / 2.2, 2.0)) * 0.95;
+          col += vec3(1.0, 0.94, 0.78) * thinRing;
+          float alpha = (arch * smoothstep(0.0, 0.10, t) * pow(1.0 - t, 1.85) + thinRing * 0.55) * 0.86;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const bhLensRing = new THREE.Mesh(lensGeo, lensMat);
+    blackHoleGroup.add(bhLensRing);
+
+    // =========================================================================
+    // 5. UNIFIED 3D WORLD TURTLE GROUP (SHELL + BIOMES + LIVING BODY)
+    // =========================================================================
+    const worldTurtleGroup = new THREE.Group();
+    scene.add(worldTurtleGroup);
+
+    // --- 5A. HIGH-DPI PROCEDURAL VORONOI MOSAIC REPTILIAN SCALE TEXTURES ---
+    function createTurtleScaleMaps() {
+      const S = isMobile ? 512 : 1024;
+      const cAlb = document.createElement('canvas'); cAlb.width = cAlb.height = S;
+      const ctxA = cAlb.getContext('2d');
+      const cBmp = document.createElement('canvas'); cBmp.width = cBmp.height = S;
+      const ctxB = cBmp.getContext('2d');
+
+      // Generate deterministic Voronoi cell centers (tileable 14x14 grid jittered)
+      const G = 14;
+      const pts = [];
+      for (let gy = 0; gy < G; gy++) {
+        for (let gx = 0; gx < G; gx++) {
+          const jx = 0.18 + hash2(gx * 13.7, gy * 29.3) * 0.64;
+          const jy = 0.18 + hash2(gx * 41.1, gy * 17.9) * 0.64;
+          const shade = hash2(gx * 7.3, gy * 53.1);
+          pts.push({ x: (gx + jx) / G, y: (gy + jy) / G, shade });
+        }
+      }
+
+      const imgA = ctxA.createImageData(S, S);
+      const imgB = ctxB.createImageData(S, S);
+      const dA = imgA.data, dB = imgB.data;
+
+      for (let py = 0; py < S; py++) {
+        const v = py / S;
+        const cy = Math.floor(v * G);
+        for (let px = 0; px < S; px++) {
+          const u = px / S;
+          const cx = Math.floor(u * G);
+
+          let d1 = 99, d2 = 99, bestShade = 0.5;
+          for (let oy = -1; oy <= 1; oy++) {
+            const ny = (cy + oy + G) % G;
+            for (let ox = -1; ox <= 1; ox++) {
+              const nx = (cx + ox + G) % G;
+              const p = pts[ny * G + nx];
+              let dx = p.x - u;
+              let dy = p.y - v;
+              if (dx > 0.5) dx -= 1; if (dx < -0.5) dx += 1;
+              if (dy > 0.5) dy -= 1; if (dy < -0.5) dy += 1;
+              const dist = Math.hypot(dx, dy);
+              if (dist < d1) { d2 = d1; d1 = dist; bestShade = p.shade; }
+              else if (dist < d2) { d2 = dist; }
+            }
+          }
+
+          const edge = Math.min(1.0, (d2 - d1) * G * 4.2);
+          const ridge = Math.pow(edge, 0.55);
+          const idx = (py * S + px) * 4;
+
+          // Warm sandstone-ochre, amber-brown, and weathered umber polygonal plates
+          const baseR = 112 + bestShade * 74;
+          const baseG = 82 + bestShade * 54;
+          const baseB = 46 + bestShade * 30;
+          dA[idx]     = Math.round(18 + baseR * ridge);
+          dA[idx + 1] = Math.round(14 + baseG * ridge);
+          dA[idx + 2] = Math.round(10 + baseB * ridge);
+          dA[idx + 3] = 255;
+
+          const bVal = Math.round(ridge * 255);
+          dB[idx] = dB[idx + 1] = dB[idx + 2] = bVal;
+          dB[idx + 3] = 255;
+        }
+      }
+      ctxA.putImageData(imgA, 0, 0);
+      ctxB.putImageData(imgB, 0, 0);
+
+      const map = new THREE.CanvasTexture(cAlb);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.anisotropy = MAX_ANISO;
+
+      const bumpMap = new THREE.CanvasTexture(cBmp);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.anisotropy = MAX_ANISO;
+
+      return { map, bumpMap };
+    }
+
+    const scaleMaps = createTurtleScaleMaps();
+    const turtleScaleMat = new THREE.MeshStandardMaterial({
+      map: scaleMaps.map,
+      bumpMap: scaleMaps.bumpMap,
+      bumpScale: 1.85,
+      roughness: 0.72,
+      metalness: 0.08
+    });
+
+    // --- 5B. DOMED SCULPTED CONTINENT SHELL MESH (180x180) ---
+    {
+      const SEG = isMobile ? 128 : 180;
+      const geo = new THREE.PlaneGeometry(SHELL_RX * 2.04, SHELL_RZ * 2.04, SEG, SEG);
+      geo.rotateX(-Math.PI / 2);
+
+      const pos = geo.attributes.position;
+      const col = new Float32Array(pos.count * 3);
+      const cTmp = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i), z = pos.getZ(i);
+        const nx = x / SHELL_RX, nz = z / SHELL_RZ;
+        const r = Math.hypot(nx, nz);
+        if (r > 1.0) {
+          x /= r; z /= r;
+          pos.setX(i, x); pos.setZ(i, z);
+        }
+        const ev = evaluateShellTerrain(x, z);
+        pos.setY(i, ev.h);
+
+        // Smooth multi-biome vertex coloring
+        let rC = 0.14, gC = 0.34, bC = 0.14; // Lush base
+        // Desert sandstone strata
+        if (ev.wDesert > 0.15) {
+          const strata = Math.sin(ev.h * 0.95) * 0.5 + 0.5;
+          const dr = THREE.MathUtils.lerp(0.68, 0.85, strata);
+          const dg = THREE.MathUtils.lerp(0.36, 0.58, strata);
+          const db = THREE.MathUtils.lerp(0.18, 0.34, strata);
+          const f = Math.min(1, ev.wDesert * 1.35);
+          rC = THREE.MathUtils.lerp(rC, dr, f);
+          gC = THREE.MathUtils.lerp(gC, dg, f);
+          bC = THREE.MathUtils.lerp(bC, db, f);
+        }
+        // Autumn earth
+        if (ev.wAutumn > 0.15) {
+          const f = Math.min(1, ev.wAutumn * 1.2);
+          rC = THREE.MathUtils.lerp(rC, 0.48, f);
+          gC = THREE.MathUtils.lerp(gC, 0.28, f);
+          bC = THREE.MathUtils.lerp(bC, 0.12, f);
+        }
+        // Frost snow & granite
+        if (ev.wSnow > 0.15) {
+          const isSnow = ev.h > 14.5 ? 1.0 : 0.35;
+          const sr = THREE.MathUtils.lerp(0.24, 0.88, isSnow);
+          const sg = THREE.MathUtils.lerp(0.27, 0.92, isSnow);
+          const sb = THREE.MathUtils.lerp(0.32, 0.96, isSnow);
+          const f = Math.min(1, ev.wSnow * 1.35);
+          rC = THREE.MathUtils.lerp(rC, sr, f);
+          gC = THREE.MathUtils.lerp(gC, sg, f);
+          bC = THREE.MathUtils.lerp(bC, sb, f);
+        }
+        // Obsidian volcano basalt
+        const vDist = Math.hypot(x + 56, z + 66);
+        if (vDist < 32) {
+          const f = Math.min(1, (32 - vDist) / 14);
+          const isCrater = vDist < 7.0 ? 1 : 0;
+          rC = THREE.MathUtils.lerp(rC, isCrater ? 0.95 : 0.08, f);
+          gC = THREE.MathUtils.lerp(gC, isCrater ? 0.32 : 0.07, f);
+          bC = THREE.MathUtils.lerp(bC, isCrater ? 0.05 : 0.08, f);
+        }
+        // Turquoise lagoon sand
+        if (ev.wLagoon > 0.15 && ev.h < 10.5) {
+          const f = Math.min(1, ev.wLagoon * 1.3);
+          rC = THREE.MathUtils.lerp(rC, 0.78, f);
+          gC = THREE.MathUtils.lerp(gC, 0.70, f);
+          bC = THREE.MathUtils.lerp(bC, 0.52, f);
+        }
+
+        cTmp.setRGB(rC, gC, bC);
+        col[i * 3] = cTmp.r; col[i * 3 + 1] = cTmp.g; col[i * 3 + 2] = cTmp.b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+
+      const shellTerrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.84, metalness: 0.05
+      }));
+      worldTurtleGroup.add(shellTerrain);
+
+      // Thick Scalloped Bronze-Slate Underbelly & Carapace Rim
+      const rimGeo = new THREE.TorusGeometry(114, 7.5, 14, 72);
+      rimGeo.rotateX(Math.PI / 2);
+      rimGeo.scale(1.0, 1.0, SHELL_RZ / SHELL_RX);
+      const rimMesh = new THREE.Mesh(rimGeo, new THREE.MeshStandardMaterial({
+        map: scaleMaps.map, bumpMap: scaleMaps.bumpMap, bumpScale: 1.4,
+        color: '#6e5842', roughness: 0.78, metalness: 0.15
+      }));
+      rimMesh.position.y = -4.5;
+      worldTurtleGroup.add(rimMesh);
+
+      const bellyGeo = new THREE.SphereGeometry(111, 40, 20, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
+      bellyGeo.scale(1.0, 0.24, SHELL_RZ / SHELL_RX);
+      const bellyMesh = new THREE.Mesh(bellyGeo, new THREE.MeshStandardMaterial({
+        color: '#2a241f', roughness: 0.88, metalness: 0.1
+      }));
+      bellyMesh.position.y = -4.5;
+      worldTurtleGroup.add(bellyMesh);
+    }
+
+    // --- 5C. ANIMATED WATER SURFACES (JUNGLE RIVER, AUTUMN LAKE, TURQUOISE LAGOON) ---
+    const waterUniforms = { uTime: { value: 0 } };
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: waterUniforms,
+      transparent: true,
+      vertexShader: `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `
+        uniform float uTime; varying vec2 vUv; varying vec3 vW;
+        void main() {
+          float wave = sin(vW.x * 0.35 + uTime * 2.2) * cos(vW.z * 0.35 - uTime * 1.8);
+          vec3 deep = vec3(0.05, 0.32, 0.48);
+          vec3 bright = vec3(0.14, 0.72, 0.80);
+          vec3 col = mix(deep, bright, 0.5 + 0.35 * wave);
+          float spec = pow(max(0.0, wave), 4.0) * 0.35;
+          gl_FragColor = vec4(col + vec3(0.7, 0.92, 1.0) * spec, 0.86);
+        }
+      `
+    });
+
+    // Jungle River, Autumn Mirror Lake & Turquoise Lagoon discs
+    const jungleRiver = new THREE.Mesh(new THREE.PlaneGeometry(52, 74), waterMat);
+    jungleRiver.rotation.x = -Math.PI / 2;
+    jungleRiver.position.set(16, 7.2, 62);
+    worldTurtleGroup.add(jungleRiver);
+
+    const autumnLake = new THREE.Mesh(new THREE.CircleGeometry(21, 36), waterMat);
+    autumnLake.rotation.x = -Math.PI / 2;
+    autumnLake.position.set(18, 7.8, -44);
+    worldTurtleGroup.add(autumnLake);
+
+    const lagoonWater = new THREE.Mesh(new THREE.CircleGeometry(30, 42), waterMat);
+    lagoonWater.rotation.x = -Math.PI / 2;
+    lagoonWater.position.set(0, 5.2, -92);
+    worldTurtleGroup.add(lagoonWater);
+
+    // --- 5D. THUNDERING JUNGLE WATERFALL + 8 COSMIC EDGE WATERFALLS ---
+    const wfUniforms = { uTime: { value: 0 } };
+    const waterfallMat = new THREE.ShaderMaterial({
+      uniforms: wfUniforms,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime; varying vec2 vUv;
+        void main() {
+          float s1 = sin(vUv.x * 26.0 + sin(vUv.y * 8.0 - uTime * 4.5)) * 0.5 + 0.5;
+          float s2 = sin(vUv.x * 48.0 - uTime * 2.0 + vUv.y * 18.0) * 0.5 + 0.5;
+          float foam = smoothstep(0.25, 0.85, s1 * 0.65 + s2 * 0.45);
+          vec3 col = mix(vec3(0.45, 0.78, 0.92), vec3(0.95, 0.98, 1.0), foam);
+          float edge = smoothstep(0.0, 0.14, vUv.x) * (1.0 - smoothstep(0.86, 1.0, vUv.x));
+          float fadeBot = smoothstep(0.0, 0.35, vUv.y);
+          gl_FragColor = vec4(col, edge * fadeBot * 0.78);
+        }
+      `
+    });
+
+    // Jungle cliff waterfall
+    const jungleFall = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 22), waterfallMat);
+    jungleFall.position.set(28, 18.5, 44);
+    jungleFall.rotation.y = -0.35;
+    worldTurtleGroup.add(jungleFall);
+
+    // 8 Monumental Cosmic Edge Waterfalls spilling off the turtle's shell into deep space
+    const edgeAngles = [-2.5, -1.9, -1.2, -0.5, 0.5, 1.2, 1.9, 2.5];
+    edgeAngles.forEach((a, idx) => {
+      const fx = Math.sin(a) * (SHELL_RX + 1.5);
+      const fz = Math.cos(a) * (SHELL_RZ + 1.5);
+      const fallLen = 78 + (idx % 3) * 18;
+      const fall = new THREE.Mesh(new THREE.PlaneGeometry(7.5 + (idx % 2) * 3.5, fallLen), waterfallMat);
+      fall.position.set(fx, -fallLen * 0.5 - 3, fz);
+      fall.lookAt(fx * 2, -fallLen * 0.5 - 3, fz * 2);
+      worldTurtleGroup.add(fall);
+    });
+
+    // --- 5E. MASSIVE 3D SCULPTED NATURAL SANDSTONE ARCH + 5 EXPLORERS ---
+    {
+      const archCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(46, 8, -4),
+        new THREE.Vector3(50, 26, -4),
+        new THREE.Vector3(62, 33, -4),
+        new THREE.Vector3(74, 26, -4),
+        new THREE.Vector3(78, 8, -4)
+      ]);
+      const archGeo = new THREE.TubeGeometry(archCurve, 42, 4.4, 12, false);
+      const archMat = new THREE.ShaderMaterial({
+        vertexShader: `varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vP; varying vec3 vN;
+          void main() {
+            float st = sin(vP.y * 1.35 + sin(vP.x * 0.25) * 1.4) * 0.5 + 0.5;
+            vec3 c1 = vec3(0.76, 0.34, 0.16);
+            vec3 c2 = vec3(0.88, 0.60, 0.32);
+            vec3 c3 = vec3(0.52, 0.22, 0.12);
+            vec3 col = mix(c1, c2, st);
+            col = mix(col, c3, smoothstep(0.65, 0.95, sin(vP.y * 2.8) * 0.5 + 0.5));
+            float lit = 0.35 + 0.65 * max(0.0, dot(normalize(vN), normalize(vec3(0.5, 0.8, 0.4))));
+            gl_FragColor = vec4(col * lit, 1.0);
+          }
+        `
+      });
+      worldTurtleGroup.add(new THREE.Mesh(archGeo, archMat));
+
+      // 5 Tiny Dark Explorer Silhouettes walking under the sandstone arch
+      const expMat = new THREE.MeshBasicMaterial({ color: '#140c08' });
+      const expGeo = new THREE.CylinderGeometry(0.18, 0.22, 1.45, 6);
+      for (let i = 0; i < 5; i++) {
+        const ex = 57 + i * 2.3;
+        const ez = -2 - i * 1.8;
+        const eh = evaluateShellTerrain(ex, ez).h;
+        const m = new THREE.Mesh(expGeo, expMat);
+        m.position.set(ex, eh + 0.72, ez);
+        worldTurtleGroup.add(m);
+      }
+    }
+
+    // --- 5F. INSTANCED BIOME VEGETATION (JUNGLE, FLOWERS, PALMS, AUTUMN TREES) ---
+    {
+      const dummy = new THREE.Object3D();
+      const cTmp = new THREE.Color();
+
+      // 1,000+ Tropical Jungle Canopy Trees
+      const jCount = isMobile ? 550 : 1050;
+      const jMesh = new THREE.InstancedMesh(
+        new THREE.IcosahedronGeometry(2.3, 1),
+        new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.02 }),
+        jCount
+      );
+      const jCols = ['#1b5e20', '#2e7d32', '#388e3c', '#558b2f'];
+      let ji = 0;
+      for (let tries = 0; tries < jCount * 5 && ji < jCount; tries++) {
+        const x = -25 + Math.random() * 88;
+        const z = 18 + Math.random() * 88;
+        const ev = evaluateShellTerrain(x, z);
+        if (ev.r > 0.90 || ev.wJungle < 0.22 || ev.h < 8.5) continue;
+        const sc = 0.75 + Math.random() * 1.25;
+        dummy.position.set(x, ev.h + sc * 1.4, z);
+        dummy.scale.set(sc * 1.15, sc * 0.85, sc * 1.15);
+        dummy.rotation.y = Math.random() * 6.28;
+        dummy.updateMatrix();
+        jMesh.setMatrixAt(ji, dummy.matrix);
+        cTmp.set(jCols[ji % jCols.length]);
+        jMesh.setColorAt(ji, cTmp);
+        ji++;
+      }
+      jMesh.count = ji;
+      worldTurtleGroup.add(jMesh);
+
+      // 260+ Magenta, Violet & Golden Jungle Flowers
+      const fCount = 260;
+      const fMesh = new THREE.InstancedMesh(
+        new THREE.DodecahedronGeometry(0.95, 0),
+        new THREE.MeshBasicMaterial(),
+        fCount
+      );
+      const fCols = ['#ec4899', '#a855f7', '#f59e0b', '#f43f5e'];
+      let fi = 0;
+      for (let tries = 0; tries < fCount * 5 && fi < fCount; tries++) {
+        const x = -20 + Math.random() * 80;
+        const z = 22 + Math.random() * 80;
+        const ev = evaluateShellTerrain(x, z);
+        if (ev.r > 0.88 || ev.wJungle < 0.25 || ev.h < 9.0) continue;
+        dummy.position.set(x, ev.h + 2.8, z);
+        dummy.scale.setScalar(0.7 + Math.random() * 0.7);
+        dummy.updateMatrix();
+        fMesh.setMatrixAt(fi, dummy.matrix);
+        cTmp.set(fCols[fi % fCols.length]);
+        fMesh.setColorAt(fi, cTmp);
+        fi++;
+      }
+      fMesh.count = fi;
+      worldTurtleGroup.add(fMesh);
+
+      // 145+ Desert Oasis Date Palm Trees
+      const pCount = 145;
+      const pTrunk = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.18, 0.34, 6.2, 6),
+        new THREE.MeshStandardMaterial({ color: '#785130', roughness: 0.9 }),
+        pCount
+      );
+      const pCrown = new THREE.InstancedMesh(
+        new THREE.ConeGeometry(2.6, 1.8, 7),
+        new THREE.MeshStandardMaterial({ color: '#3b7a38', roughness: 0.8 }),
+        pCount
+      );
+      let pi = 0;
+      for (let tries = 0; tries < pCount * 6 && pi < pCount; tries++) {
+        const x = 35 + Math.random() * 55;
+        const z = -28 + Math.random() * 62;
+        const ev = evaluateShellTerrain(x, z);
+        if (ev.r > 0.88 || ev.wDesert < 0.22) continue;
+        const sc = 0.75 + Math.random() * 0.65;
+        dummy.position.set(x, ev.h + 2.8 * sc, z);
+        dummy.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * 6.28, (Math.random() - 0.5) * 0.25);
+        dummy.scale.setScalar(sc);
+        dummy.updateMatrix();
+        pTrunk.setMatrixAt(pi, dummy.matrix);
+        dummy.position.set(x, ev.h + 6.0 * sc, z);
+        dummy.updateMatrix();
+        pCrown.setMatrixAt(pi, dummy.matrix);
+        pi++;
+      }
+      pTrunk.count = pCrown.count = pi;
+      worldTurtleGroup.add(pTrunk, pCrown);
+
+      // 900+ Blazing Autumn Trees (Crimson, Burnt Orange, Gold, Amber)
+      const aCount = isMobile ? 480 : 900;
+      const aMesh = new THREE.InstancedMesh(
+        new THREE.ConeGeometry(2.0, 5.2, 7),
+        new THREE.MeshStandardMaterial({ roughness: 0.82 }),
+        aCount
+      );
+      const aCols = ['#dc2626', '#ea580c', '#d97706', '#eab308', '#b91c1c'];
+      let ai = 0;
+      for (let tries = 0; tries < aCount * 5 && ai < aCount; tries++) {
+        const x = -18 + Math.random() * 68;
+        const z = -76 + Math.random() * 60;
+        const ev = evaluateShellTerrain(x, z);
+        if (ev.r > 0.88 || ev.wAutumn < 0.22 || ev.h < 9.2) continue;
+        const sc = 0.7 + Math.random() * 1.1;
+        dummy.position.set(x, ev.h + 2.2 * sc, z);
+        dummy.rotation.set(0, Math.random() * 6.28, 0);
+        dummy.scale.setScalar(sc);
+        dummy.updateMatrix();
+        aMesh.setMatrixAt(ai, dummy.matrix);
+        cTmp.set(aCols[ai % aCols.length]);
+        aMesh.setColorAt(ai, cTmp);
+        ai++;
+      }
+      aMesh.count = ai;
+      worldTurtleGroup.add(aMesh);
+    }
+
+    // --- 5G. CUSTOM GLSL AURORA BOREALIS CURTAINS ABOVE FROST PEAKS ---
+    const auroraUniforms = { uTime: { value: 0 } };
+    const auroraMat = new THREE.ShaderMaterial({
+      uniforms: auroraUniforms,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        uniform float uTime; varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          p.z += sin(p.x * 0.08 + uTime * 0.9) * 6.5;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime; varying vec2 vUv;
+        void main() {
+          float wave = sin(vUv.x * 16.0 + uTime * 1.1) * 0.5 + 0.5;
+          float wave2 = sin(vUv.x * 32.0 - uTime * 1.7) * 0.5 + 0.5;
+          float vert = smoothstep(0.0, 0.28, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
+          float horiz = smoothstep(0.0, 0.15, vUv.x) * (1.0 - smoothstep(0.85, 1.0, vUv.x));
+          vec3 c1 = vec3(0.12, 0.92, 0.58);
+          vec3 c2 = vec3(0.38, 0.25, 0.92);
+          vec3 col = mix(c1, c2, vUv.y * 0.85 + wave2 * 0.15);
+          float alpha = vert * horiz * (0.35 + 0.65 * wave) * 0.52;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    for (let i = 0; i < 3; i++) {
+      const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(88, 34, 36, 4), auroraMat);
+      ribbon.position.set(-48 + i * 10, 56 + i * 5, -24 - i * 14);
+      ribbon.rotation.y = 0.45 + i * 0.18;
+      worldTurtleGroup.add(ribbon);
+    }
+
+    // --- 5H. VOLCANO LAVA RIVERS (4 FLOWING EMISSIVE VEINS) ---
+    const lavaUniforms = { uTime: { value: 0 } };
+    const lavaMat = new THREE.ShaderMaterial({
+      uniforms: lavaUniforms,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime; varying vec2 vUv;
+        void main() {
+          float flow = sin(vUv.y * 24.0 - uTime * 3.2 + sin(vUv.x * 8.0)) * 0.5 + 0.5;
+          vec3 col = mix(vec3(0.75, 0.12, 0.02), vec3(1.0, 0.62, 0.12), flow);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    for (let lv = 0; lv < 4; lv++) {
+      const a = (lv / 4) * Math.PI * 2 + 0.4;
+      const pts = [];
+      for (let s = 0; s <= 10; s++) {
+        const rad = 5.5 + s * 2.3;
+        const px = -56 + Math.cos(a + Math.sin(s * 0.7) * 0.2) * rad;
+        const pz = -66 + Math.sin(a + Math.sin(s * 0.7) * 0.2) * rad;
+        const py = evaluateShellTerrain(px, pz).h + 0.55;
+        pts.push(new THREE.Vector3(px, py, pz));
+      }
+      worldTurtleGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.85, 6, false), lavaMat));
+    }
+
+    // --- 5I. ANIMATED BIOME PARTICLES (AUTUMN LEAVES, SNOW, VOLCANO EMBERS, STARDUST PULL) ---
+    function makeParticleField(count, colorHex, size, initFn) {
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const vel = new Float32Array(count * 3);
+      const cTmp = new THREE.Color(colorHex);
+      for (let i = 0; i < count; i++) {
+        initFn(i, pos, vel, col, cTmp);
+      }
+      const geo = new THREE.BufferGeometry();
+      const posAttr = new THREE.BufferAttribute(pos, 3);
+      geo.setAttribute('position', posAttr);
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+        size, vertexColors: true, transparent: true, opacity: 0.86, depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      return { pts, pos, vel, posAttr, count };
+    }
+
+    // 600 Autumn Leaves
+    const leavesP = makeParticleField(isMobile ? 300 : 600, '#f59e0b', 1.15, (i, pos, vel, col, c) => {
+      pos[i * 3] = -5 + Math.random() * 52;
+      pos[i * 3 + 1] = 12 + Math.random() * 24;
+      pos[i * 3 + 2] = -68 + Math.random() * 48;
+      vel[i * 3] = (Math.random() - 0.5) * 4;
+      vel[i * 3 + 1] = -(1.5 + Math.random() * 2.5);
+      vel[i * 3 + 2] = (Math.random() - 0.5) * 4;
+      c.set(i % 3 === 0 ? '#ef4444' : (i % 3 === 1 ? '#f59e0b' : '#facc15'));
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    });
+    worldTurtleGroup.add(leavesP.pts);
+
+    // 1,500 Blizzard Snow Streaks
+    const snowP = makeParticleField(isMobile ? 750 : 1500, '#e2f1ff', 0.85, (i, pos, vel, col, c) => {
+      pos[i * 3] = -82 + Math.random() * 64;
+      pos[i * 3 + 1] = 14 + Math.random() * 38;
+      pos[i * 3 + 2] = -46 + Math.random() * 68;
+      vel[i * 3] = 5 + Math.random() * 4;
+      vel[i * 3 + 1] = -(4 + Math.random() * 4);
+      vel[i * 3 + 2] = -2 + Math.random() * 4;
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    });
+    worldTurtleGroup.add(snowP.pts);
+
+    // 900 Rising Volcanic Embers
+    const emberP = makeParticleField(isMobile ? 450 : 900, '#ff6a1a', 1.25, (i, pos, vel, col, c) => {
+      const a = Math.random() * 6.28, r = Math.random() * 6.5;
+      pos[i * 3] = -56 + Math.cos(a) * r;
+      pos[i * 3 + 1] = 28 + Math.random() * 36;
+      pos[i * 3 + 2] = -66 + Math.sin(a) * r;
+      vel[i * 3] = (Math.random() - 0.5) * 5;
+      vel[i * 3 + 1] = 9 + Math.random() * 14;
+      vel[i * 3 + 2] = (Math.random() - 0.5) * 5;
+      c.set(i % 2 === 0 ? '#ff5722' : '#fbbf24');
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    });
+    worldTurtleGroup.add(emberP.pts);
+
+    // 1,500 Gravitational Stardust Pull Particles (Peel off shell toward Black Hole in Finale)
+    const pullP = makeParticleField(isMobile ? 700 : 1500, '#fbbf24', 1.65, (i, pos, vel, col, c) => {
+      const a = Math.random() * 6.28, r = Math.random() * 105;
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = 10 + Math.random() * 18;
+      pos[i * 3 + 2] = Math.sin(a) * r;
+      vel[i * 3] = Math.random(); // phase seed
+      c.set(i % 3 === 0 ? '#fde68a' : (i % 3 === 1 ? '#f59e0b' : '#fb923c'));
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    });
+    pullP.pts.visible = false;
+    scene.add(pullP.pts);
+
+    // --- 5J. FLOCK OF 28 ANIMATED MACAW PARROTS + 16 SEABIRDS ---
+    function createBird(bodyHex, wingHex, scale = 1.0) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.ConeGeometry(0.28 * scale, 1.4 * scale, 5), new THREE.MeshBasicMaterial({ color: bodyHex }));
+      body.rotation.x = Math.PI / 2;
+      const wGeo = new THREE.BoxGeometry(1.4 * scale, 0.06 * scale, 0.55 * scale);
+      const wMat = new THREE.MeshBasicMaterial({ color: wingHex });
+      const wL = new THREE.Mesh(wGeo, wMat); wL.position.x = -0.7 * scale;
+      const wR = new THREE.Mesh(wGeo, wMat); wR.position.x = 0.7 * scale;
+      g.add(body, wL, wR);
+      return { g, wL, wR, phase: Math.random() * 6.28 };
+    }
+
+    const macaws = [];
+    for (let i = 0; i < 28; i++) {
+      const b = createBird(i % 2 === 0 ? '#ef4444' : '#f59e0b', i % 2 === 0 ? '#2563eb' : '#0ea5e9', 1.05);
+      worldTurtleGroup.add(b.g);
+      macaws.push({ ...b, offset: (i / 28) * 6.28, rad: 6 + (i % 5) * 2.8, yOff: 16 + (i % 4) * 2.5 });
+    }
+
+    const gulls = [];
+    for (let i = 0; i < 16; i++) {
+      const b = createBird('#f8fafc', '#e2e8f0', 0.9);
+      worldTurtleGroup.add(b.g);
+      gulls.push({ ...b, offset: (i / 16) * 6.28, rad: 12 + (i % 4) * 4.5, yOff: 14 + (i % 3) * 3.0 });
+    }
+
+    // Soft Floating Cumulus Cloud Puffs
+    {
+      const cloudMat = new THREE.MeshStandardMaterial({ color: '#dbeafe', transparent: true, opacity: 0.42, roughness: 1.0, depthWrite: false });
+      const cloudGeo = new THREE.IcosahedronGeometry(7.5, 1);
+      for (let c = 0; c < 18; c++) {
+        const a = (c / 18) * 6.28;
+        const r = 35 + (c % 3) * 26;
+        const puff = new THREE.Mesh(cloudGeo, cloudMat);
+        puff.position.set(Math.cos(a) * r, 38 + (c % 4) * 5, Math.sin(a) * r);
+        puff.scale.set(1.8, 0.55, 1.3);
+        worldTurtleGroup.add(puff);
+      }
+    }
+
+    // --- 5K. COLOSSAL LIVING WORLD TURTLE BODY (NECK, HEAD, BLINKING EYE, 4 FLIPPERS) ---
+    // 1. Monumental Curved Neck rising from Lagoon Rim
+    const neckCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -1, -106),
+      new THREE.Vector3(0, 12, -126),
+      new THREE.Vector3(0, 34, -142),
+      new THREE.Vector3(0, 56, -152)
+    ]);
+    const neckGeo = new THREE.TubeGeometry(neckCurve, 36, 17.5, 18, false);
+    // Taper neck radius organically toward head
+    const nPos = neckGeo.attributes.position;
+    for (let i = 0; i < nPos.count; i++) {
+      const y = nPos.getY(i);
+      const t = THREE.MathUtils.clamp((y + 1) / 57, 0, 1);
+      const center = neckCurve.getPoint(t);
+      const taper = THREE.MathUtils.lerp(1.12, 0.72, t);
+      nPos.setX(i, center.x + (nPos.getX(i) - center.x) * taper);
+      nPos.setZ(i, center.z + (nPos.getZ(i) - center.z) * taper);
+    }
+    neckGeo.computeVertexNormals();
+    worldTurtleGroup.add(new THREE.Mesh(neckGeo, turtleScaleMat));
+
+    // 2. Sculpted Ancient Turtle Head
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 58, -155);
+    worldTurtleGroup.add(headGroup);
+
+    const cranium = new THREE.Mesh(new THREE.SphereGeometry(15.5, 28, 22), turtleScaleMat);
+    cranium.scale.set(0.95, 0.88, 1.38);
+    headGroup.add(cranium);
+
+    const snout = new THREE.Mesh(new THREE.ConeGeometry(10.5, 16, 14), turtleScaleMat);
+    snout.rotation.x = -Math.PI / 2;
+    snout.position.set(0, -1.5, -18.5);
+    headGroup.add(snout);
+
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(14, 5.5, 22), turtleScaleMat);
+    jaw.position.set(0, -8.5, -10.5);
+    headGroup.add(jaw);
+
+    // 3. Living Golden-Amber Reptilian Eyes + Articulated Blinking Eyelids
+    function createIrisTexture() {
+      const S = 512;
+      const c = document.createElement('canvas'); c.width = c.height = S;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(256, 256, 36, 256, 256, 250);
+      g.addColorStop(0.0, '#020204');
+      g.addColorStop(0.28, '#020204');
+      g.addColorStop(0.32, '#eab308');
+      g.addColorStop(0.62, '#b45309');
+      g.addColorStop(0.92, '#451a03');
+      g.addColorStop(1.0, '#1c0a00');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, S, S);
+      // Radial golden iris fibers
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.42)';
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 120; i++) {
+        const a = (i / 120) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(256 + Math.cos(a) * 82, 256 + Math.sin(a) * 82);
+        ctx.lineTo(256 + Math.cos(a) * (180 + (i % 3) * 20), 256 + Math.sin(a) * (180 + (i % 3) * 20));
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const irisTex = createIrisTexture();
+    const eyeMat = new THREE.MeshPhysicalMaterial({
+      map: irisTex, roughness: 0.08, metalness: 0.1, clearcoat: 1.0, clearcoatRoughness: 0.04
+    });
+
+    const eyelids = [];
+    [-1, 1].forEach(side => {
+      const eyeHolder = new THREE.Group();
+      eyeHolder.position.set(side * 12.8, 3.2, -9.2);
+      eyeHolder.rotation.y = side * (Math.PI * 0.42);
+      headGroup.add(eyeHolder);
+
+      const eyeball = new THREE.Mesh(new THREE.SphereGeometry(3.8, 24, 18), eyeMat);
+      eyeball.rotation.y = -Math.PI / 2; // Orient iris outward
+      eyeHolder.add(eyeball);
+
+      // Scaly Upper & Lower Articulated Eyelids
+      const upperLid = new THREE.Mesh(
+        new THREE.SphereGeometry(4.15, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
+        turtleScaleMat
+      );
+      upperLid.rotation.x = -0.88; // Open by default
+      eyeHolder.add(upperLid);
+
+      const lowerLid = new THREE.Mesh(
+        new THREE.SphereGeometry(4.12, 20, 12, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52),
+        turtleScaleMat
+      );
+      lowerLid.rotation.x = 0.72;
+      eyeHolder.add(lowerLid);
+
+      eyelids.push({ upperLid, lowerLid });
+    });
+
+    // 4. Four Massive Articulated Swimming Flippers + Tail
+    const flippers = [];
+    const flipperSpecs = [
+      { x: -102, z: -58, sx: 68, sz: 28, side: -1, front: true },
+      { x:  102, z: -58, sx: 68, sz: 28, side:  1, front: true },
+      { x: -86,  z:  74, sx: 46, sz: 22, side: -1, front: false },
+      { x:  86,  z:  74, sx: 46, sz: 22, side:  1, front: false }
+    ];
+    flipperSpecs.forEach(sp => {
+      const pivot = new THREE.Group();
+      pivot.position.set(sp.x, -8, sp.z);
+      const blade = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), turtleScaleMat);
+      blade.scale.set(sp.sx, 3.8, sp.sz);
+      blade.position.x = sp.side * sp.sx * 0.65;
+      blade.rotation.y = sp.side * (sp.front ? 0.28 : -0.35);
+      pivot.add(blade);
+      worldTurtleGroup.add(pivot);
+      flippers.push({ pivot, ...sp });
+    });
+
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(12, 42, 12), turtleScaleMat);
+    tail.rotation.x = Math.PI / 2;
+    tail.position.set(0, -10, 134);
+    worldTurtleGroup.add(tail);
+
+    // =========================================================================
+    // 6. 50-SECOND SEAMLESS ONE-TAKE CINEMATOGRAPHY SPLINES
+    // =========================================================================
+    const camPosCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(16, 46, 124),    // 0.0s: High over emerald jungle canopy (Head + Black Hole on horizon)
+      new THREE.Vector3(24, 17, 68),     // 3.5s: Low swoop through Macaw Jungle Canyon
+      new THREE.Vector3(38, 22, 34),     // 6.0s: Past thundering jungle waterfall
+      new THREE.Vector3(62, 16, 14),     // 7.5s: Desert Oasis approach to Arch
+      new THREE.Vector3(62, 18, -22),    // 9.5s: Cleanly straight through Red-Rock Natural Arch!
+      new THREE.Vector3(34, 24, -44),    // 12.5s: Sweeping over Autumn Valley & Mirror Lake
+      new THREE.Vector3(-12, 30, -30),   // 15.5s: Banking upward toward Frost Peaks
+      new THREE.Vector3(-46, 36, -18),   // 17.8s: Beneath shimmering Aurora Borealis
+      new THREE.Vector3(-56, 48, -58),   // 20.5s: Diving right over erupting Obsidian Volcano
+      new THREE.Vector3(0, 18, -94),     // 23.0s: Emerging over Turquoise Tropical Lagoon
+      new THREE.Vector3(12, 32, -124),   // 25.5s: Climbing up the massive scaly Titan Neck
+      new THREE.Vector3(24, 62, -162),   // 28.5s: Intimate Close-Up of the Blinking Golden Eye
+      new THREE.Vector3(34, 66, -172),   // 30.8s: Orbiting across the ancient scaled head
+      new THREE.Vector3(160, 125, -24),  // 34.5s: Grand Cosmic Reveal of the ENTIRE World Turtle
+      new THREE.Vector3(42, 115, 225),   // 38.5s: Behind & above World Turtle facing Gargantua
+      new THREE.Vector3(12, 74, 105),    // 42.5s: Accelerating past the turtle toward Black Hole
+      new THREE.Vector3(0, 44, -420),    // 46.5s: Plunging into the blazing Singularity
+      new THREE.Vector3(16, 46, 124)     // 50.0s: Seamless loop back to Emerald Jungle
+    ]);
+
+    const camLookCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 38, -220),    // 0.0s: Turtle Head + Black Hole on horizon
+      new THREE.Vector3(26, 16, 20),     // 3.5s: Down Macaw Canyon
+      new THREE.Vector3(56, 18, -4),     // 6.0s: Toward Red-Rock Arch
+      new THREE.Vector3(62, 18, -32),    // 7.5s: Through Arch toward Neck
+      new THREE.Vector3(28, 16, -48),    // 9.5s: Into Autumn Valley
+      new THREE.Vector3(-24, 24, -26),   // 12.5s: Toward Frost Peaks
+      new THREE.Vector3(-52, 46, -24),   // 15.5s: Up at Aurora Borealis
+      new THREE.Vector3(-56, 36, -66),   // 17.8s: Down into Volcano Crater
+      new THREE.Vector3(-12, 14, -96),   // 20.5s: Across Turquoise Lagoon
+      new THREE.Vector3(0, 48, -148),    // 23.0s: Up the Titan Neck
+      new THREE.Vector3(10, 61, -164),   // 25.5s: Locking onto the Golden Eye
+      new THREE.Vector3(12, 61, -164),   // 28.5s: Holding intimate Eye Close-Up
+      new THREE.Vector3(0, 14, -20),     // 30.8s: Pulling back to Turtle Center
+      new THREE.Vector3(0, 10, -25),     // 34.5s: Full World Turtle Glory
+      new THREE.Vector3(0, 42, -720),    // 38.5s: Turtle silhouetted against Gargantua
+      new THREE.Vector3(0, 42, -720),    // 42.5s: Straight into Event Horizon
+      new THREE.Vector3(0, 42, -720),    // 46.5s: Pure Event Horizon
+      new THREE.Vector3(0, 38, -220)     // 50.0s: Loop back
+    ]);
+
+    const CHAPTERS = [
+      { t: 0.0,  label: '1. JUNGLE' },
+      { t: 5.2,  label: '2. ARCH' },
+      { t: 10.2, label: '3. AUTUMN' },
+      { t: 16.0, label: '4. AURORA' },
+      { t: 19.2, label: '5. VOLCANO' },
+      { t: 22.5, label: '6. NECK & EYE' },
+      { t: 32.2, label: '7. TURTLE' },
+      { t: 39.0, label: '8. SINGULARITY' }
+    ];
+
+    // =========================================================================
+    // 7. PROCEDURAL WEB AUDIO CINEMATIC SCORE & BIOME AMBIENCE
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null, master = null, droneGain = null, o1 = null, o2 = null, o3 = null, filter = null;
+      let enabled = false;
+
+      function ensure() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0.28; master.connect(ctx.destination);
+          filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 440;
+          droneGain = ctx.createGain(); droneGain.gain.value = 0;
+          o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = 110;
+          o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 164.8;
+          o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = 220;
+          o1.connect(filter); o2.connect(filter); o3.connect(filter);
+          filter.connect(droneGain); droneGain.connect(master);
+          o1.start(); o2.start(); o3.start();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      }
+
+      return {
+        toggle() {
+          if (!enabled) {
+            if (!ensure()) return;
+            enabled = true;
+            droneGain.gain.setTargetAtTime(0.22, ctx.currentTime, 0.5);
+          } else {
+            enabled = false;
+            if (droneGain) droneGain.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+          }
+          document.getElementById('btn-audio').innerHTML = enabled ? '🔊 <span class="hide-sm">SOUND</span>' : '🔇 <span class="hide-sm">SOUND</span>';
+        },
+        update(t) {
+          if (!enabled || !ctx) return;
+          const now = ctx.currentTime;
+          // Dynamic harmonic progression across biomes -> sweeping cosmic swell
+          if (t < 15) {
+            o1.frequency.setTargetAtTime(110, now, 0.4);
+            o2.frequency.setTargetAtTime(164.8, now, 0.4);
+            filter.frequency.setTargetAtTime(520, now, 0.4);
+          } else if (t < 24) {
+            o1.frequency.setTargetAtTime(98, now, 0.4);
+            o2.frequency.setTargetAtTime(146.8, now, 0.4);
+            filter.frequency.setTargetAtTime(380, now, 0.4);
+          } else if (t < 36) {
+            o1.frequency.setTargetAtTime(130.8, now, 0.5);
+            o2.frequency.setTargetAtTime(196.0, now, 0.5);
+            filter.frequency.setTargetAtTime(680, now, 0.5);
+          } else {
+            o1.frequency.setTargetAtTime(82.4, now, 0.5);
+            o2.frequency.setTargetAtTime(123.5, now, 0.5);
+            filter.frequency.setTargetAtTime(860, now, 0.5);
+          }
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 8. DETERMINISTIC SCENE UPDATE (USED BY LIVE LOOP & 4K EXPORT STUDIO)
+    // =========================================================================
+    let timelineTime = 0;
+    let isPlaying = true;
+    let playSpeed = 1.0;
+    let mode = 'cinema'; // 'cinema' | 'orbit'
+    let isExporting = false;
+    const fadeVeil = document.getElementById('fade-veil');
+
+    function updateWorldAtTime(t, dt) {
+      const ct = ((t % TOTAL_DUR) + TOTAL_DUR) % TOTAL_DUR;
+
+      // Shader uniforms
+      bhUniforms.uTime.value = ct;
+      waterUniforms.uTime.value = ct;
+      wfUniforms.uTime.value = ct;
+      auroraUniforms.uTime.value = ct;
+      lavaUniforms.uTime.value = ct;
+      bhLensRing.lookAt(camera.position);
+
+      // Majestic World Turtle Swimming Kinematics (Flippers + gentle bob)
+      worldTurtleGroup.position.y = Math.sin(ct * 0.55) * 1.6;
+      flippers.forEach(f => {
+        const phase = f.front ? 0 : 1.4;
+        f.pivot.rotation.z = f.side * Math.sin(ct * 0.85 + phase) * 0.26;
+        f.pivot.rotation.y = f.side * Math.cos(ct * 0.85 + phase) * 0.12;
+      });
+
+      // Hauntingly Realistic Slow Blink during Eye Close-Up (t = 28.4s -> 30.2s)
+      const blinkWave = Math.exp(-Math.pow((ct - 29.2) / 0.42, 2));
+      eyelids.forEach(el => {
+        el.upperLid.rotation.x = THREE.MathUtils.lerp(-0.88, 0.08, blinkWave);
+        el.lowerLid.rotation.x = THREE.MathUtils.lerp(0.72, -0.05, blinkWave);
+      });
+
+      // Animate Macaw Parrots through Jungle Canyon
+      macaws.forEach(m => {
+        const a = ct * 0.55 + m.offset;
+        const z = 44 + Math.sin(a) * 32;
+        const x = 16 + Math.sin(z * 0.045) * 14 + Math.cos(a * 1.4) * m.rad;
+        m.g.position.set(x, m.yOff + Math.sin(a * 2.2) * 2.0, z);
+        m.g.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI;
+        const flap = Math.sin(ct * 14 + m.phase) * 0.65;
+        m.wL.rotation.z = flap; m.wR.rotation.z = -flap;
+      });
+
+      // Animate Seabirds over Turquoise Lagoon
+      gulls.forEach(g => {
+        const a = ct * 0.45 + g.offset;
+        g.g.position.set(Math.cos(a) * g.rad, g.yOff, -92 + Math.sin(a) * g.rad);
+        g.g.rotation.y = -a;
+        const flap = Math.sin(ct * 9 + g.phase) * 0.48;
+        g.wL.rotation.z = flap; g.wR.rotation.z = -flap;
+      });
+
+      // Animate Biome Particles
+      const stepDt = Math.max(dt, 0.016);
+      for (let i = 0; i < leavesP.count; i++) {
+        leavesP.pos[i * 3]     += leavesP.vel[i * 3] * stepDt;
+        leavesP.pos[i * 3 + 1] += leavesP.vel[i * 3 + 1] * stepDt;
+        leavesP.pos[i * 3 + 2] += leavesP.vel[i * 3 + 2] * stepDt;
+        if (leavesP.pos[i * 3 + 1] < 9) leavesP.pos[i * 3 + 1] = 32;
+      }
+      leavesP.posAttr.needsUpdate = true;
+
+      for (let i = 0; i < snowP.count; i++) {
+        snowP.pos[i * 3]     += snowP.vel[i * 3] * stepDt;
+        snowP.pos[i * 3 + 1] += snowP.vel[i * 3 + 1] * stepDt;
+        if (snowP.pos[i * 3 + 1] < 12) { snowP.pos[i * 3 + 1] = 48; snowP.pos[i * 3] = -80 + Math.random() * 60; }
+      }
+      snowP.posAttr.needsUpdate = true;
+
+      for (let i = 0; i < emberP.count; i++) {
+        emberP.pos[i * 3]     += emberP.vel[i * 3] * stepDt;
+        emberP.pos[i * 3 + 1] += emberP.vel[i * 3 + 1] * stepDt;
+        emberP.pos[i * 3 + 2] += emberP.vel[i * 3 + 2] * stepDt;
+        if (emberP.pos[i * 3 + 1] > 66) {
+          emberP.pos[i * 3] = -56 + (Math.random() - 0.5) * 10;
+          emberP.pos[i * 3 + 1] = 28;
+          emberP.pos[i * 3 + 2] = -66 + (Math.random() - 0.5) * 10;
+        }
+      }
+      emberP.posAttr.needsUpdate = true;
+
+      // Gravitational Stardust Pull in Finale (t = 37s -> 47s)
+      const pullActive = ct >= 36.5 && ct <= 47.8;
+      pullP.pts.visible = pullActive;
+      if (pullActive) {
+        const pullProg = THREE.MathUtils.clamp((ct - 36.5) / 10.5, 0, 1);
+        for (let i = 0; i < pullP.count; i++) {
+          const seed = pullP.vel[i * 3];
+          const p = (pullProg * 1.3 + seed) % 1.0;
+          const ang = seed * 6.28 + p * 7.5;
+          const rad = THREE.MathUtils.lerp(110, 18, p);
+          pullP.pos[i * 3] = Math.cos(ang) * rad;
+          pullP.pos[i * 3 + 1] = THREE.MathUtils.lerp(16, 42, p) + Math.sin(ang * 2) * 12;
+          pullP.pos[i * 3 + 2] = THREE.MathUtils.lerp(-20, -690, p * p);
+        }
+        pullP.posAttr.needsUpdate = true;
+      }
+
+      // Cinema Camera Choreography vs Free Orbit
+      if (mode === 'cinema' || isExporting) {
+        const u = ct / TOTAL_DUR;
+        const pos = camPosCurve.getPointAt(u);
+        const look = camLookCurve.getPointAt(u);
+        camera.position.copy(pos);
+        camera.lookAt(look);
+        // Subtle dynamic FOV (wider during speed dives, tighter on Eye Close-up)
+        const targetFov = (ct > 26.5 && ct < 31.8) ? 40 : (ct > 38 ? 58 : 52);
+        if (Math.abs(camera.fov - targetFov) > 0.05) {
+          camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.08);
+          camera.updateProjectionMatrix();
+        }
+        // Singularity Fade Veil (46.5s -> 48.0s pure black -> 50.0s clear)
+        let veil = 0;
+        if (ct >= 46.2 && ct < 48.0) veil = THREE.MathUtils.smoothstep(ct, 46.2, 47.6);
+        else if (ct >= 48.0) veil = 1.0 - THREE.MathUtils.smoothstep(ct, 48.0, 49.6);
+        fadeVeil.style.opacity = veil.toFixed(3);
+      } else {
+        fadeVeil.style.opacity = '0';
+        controls.update();
+      }
+
+      // Update Timeline UI
+      if (!isExporting) {
+        const secs = Math.floor(ct);
+        document.getElementById('time-txt').textContent = `00:${String(secs).padStart(2, '0')} / 00:50`;
+        document.getElementById('rng-scrub').value = ct.toFixed(2);
+        let chIdx = 0;
+        for (let i = 0; i < CHAPTERS.length; i++) if (ct >= CHAPTERS[i].t) chIdx = i;
+        document.querySelectorAll('.st-pill').forEach((b, idx) => b.classList.toggle('active', idx === chIdx));
+        AudioEngine.update(ct);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 9. UI CONTROLS & DOUBLE-TAP HUD RESTORE
+    // =========================================================================
+    let toastT = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.opacity = '1';
+      clearTimeout(toastT); toastT = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    let hudVisible = true, lastTapT = 0, lastTapX = 0, lastTapY = 0;
+    function setHudVisible(v) {
+      hudVisible = v;
+      document.getElementById('top-bar').classList.toggle('hud-hidden', !v);
+      document.getElementById('bottom-dock').classList.toggle('hud-hidden-b', !v || mode === 'orbit');
+      if (!v) showToast('HUD Hidden — double-tap canvas (or press H) to restore');
+    }
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!hudVisible) {
+        const now = performance.now();
+        if (now - lastTapT < 340 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 38) {
+          setHudVisible(true); lastTapT = 0; return;
+        }
+        lastTapT = now; lastTapX = e.clientX; lastTapY = e.clientY;
+      }
+    });
+
+    document.getElementById('rng-exp').oninput = (e) => {
+      const v = parseFloat(e.target.value);
+      renderer.toneMappingExposure = v;
+      document.getElementById('val-exp').textContent = v.toFixed(2);
+    };
+
+    document.getElementById('btn-mode').onclick = (e) => {
+      mode = mode === 'cinema' ? 'orbit' : 'cinema';
+      controls.enabled = (mode === 'orbit');
+      if (mode === 'orbit') {
+        controls.target.set(0, 12, -25);
+        camera.position.set(165, 118, 165);
+        controls.update();
+        e.target.textContent = 'FREE ORBIT';
+        document.getElementById('bottom-dock').classList.add('hud-hidden-b');
+        showToast('Free Orbit Mode — Drag to spin, scroll to zoom around the World Turtle');
+      } else {
+        e.target.textContent = 'CINEMA TOUR';
+        if (hudVisible) document.getElementById('bottom-dock').classList.remove('hud-hidden-b');
+        showToast('Cinema Tour Resumed');
+      }
+    };
+
+    document.getElementById('btn-play').onclick = () => {
+      isPlaying = !isPlaying;
+      document.getElementById('btn-play').textContent = isPlaying ? '⏸' : '▶';
+    };
+    const SPEEDS = [0.5, 1.0, 1.5]; let spdIdx = 1;
+    document.getElementById('btn-spd').onclick = (e) => {
+      spdIdx = (spdIdx + 1) % SPEEDS.length;
+      playSpeed = SPEEDS[spdIdx];
+      e.target.textContent = `${playSpeed}×`;
+    };
+    document.getElementById('rng-scrub').oninput = (e) => {
+      timelineTime = parseFloat(e.target.value);
+      updateWorldAtTime(timelineTime, 0);
+    };
+    document.querySelectorAll('.st-pill').forEach(b => b.onclick = () => {
+      if (mode === 'orbit') document.getElementById('btn-mode').click();
+      timelineTime = parseFloat(b.dataset.st);
+      updateWorldAtTime(timelineTime, 0);
+    });
+    document.getElementById('btn-audio').onclick = () => AudioEngine.toggle();
+    document.getElementById('btn-hide').onclick = () => setHudVisible(false);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'h') setHudVisible(!hudVisible);
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-play').click(); }
+    });
+
+    // =========================================================================
+    // 10. DETERMINISTIC 1:1 WYSIWYG 4K MP4 EXPORT STUDIO
+    // =========================================================================
+    const EXP_PRESETS = {
+      x_4k:        { w: 3840, h: 2160, tag: '16x9-4K',    bps: 36000000 },
+      x_1080:      { w: 1920, h: 1080, tag: '16x9-1080p', bps: 18000000 },
+      reels_1080:  { w: 1080, h: 1920, tag: '9x16-1080p', bps: 18000000 },
+      square_1080: { w: 1080, h: 1080, tag: '1x1-1080p',  bps: 15000000 }
+    };
+
+    const exp = { preset: isMobile ? 'reels_1080' : 'x_1080', fps: 60, dur: 50, cancelled: false, blobUrl: null, blob: null, filename: '' };
+    const expBg = document.getElementById('export-backdrop');
+    const vCfg = document.getElementById('exp-cfg');
+    const vProg = document.getElementById('exp-prog');
+    const vRes = document.getElementById('exp-res');
+    const expWarn = document.getElementById('exp-warn');
+    const btnStartExp = document.getElementById('btn-start-export');
+
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    document.getElementById('cap-eng').textContent = hasWebCodecs ? 'WebCodecs H.264 MP4 Ready' : 'MediaRecorder Fallback';
+    document.getElementById('cap-gpu').textContent = `Max GL: ${MAX_SAFE_W}×${MAX_SAFE_H}`;
+
+    function setExpView(v) {
+      vCfg.style.display = v === 'cfg' ? 'flex' : 'none';
+      vProg.style.display = v === 'prog' ? 'flex' : 'none';
+      vRes.style.display = v === 'res' ? 'flex' : 'none';
+    }
+    function syncExpUI() {
+      const p = EXP_PRESETS[exp.preset];
+      document.querySelectorAll('[data-ep]').forEach(b => b.classList.toggle('active', b.dataset.ep === exp.preset));
+      document.querySelectorAll('[data-efps]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.efps, 10) === exp.fps));
+      document.querySelectorAll('[data-edur]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.edur, 10) === exp.dur));
+      const mb = ((p.bps / 8) * exp.dur) / (1024 * 1024);
+      document.getElementById('exp-sum-f').textContent = `${exp.fps * exp.dur} frames · Exposure ${renderer.toneMappingExposure.toFixed(2)}`;
+      document.getElementById('exp-sum-mb').textContent = `Est. ~${Math.max(1, Math.round(mb * 0.65))}–${Math.round(mb)} MB`;
+
+      const exceeds = p.w > MAX_SAFE_W || p.h > MAX_SAFE_H;
+      expWarn.classList.toggle('show', exceeds);
+      if (exceeds) expWarn.innerHTML = `<strong>Hardware Limit Exceeded:</strong> Max WebGL buffer is <strong>${MAX_SAFE_W}×${MAX_SAFE_H}</strong>. Pick 1080p.`;
+      btnStartExp.disabled = exceeds;
+    }
+
+    document.getElementById('btn-export').onclick = () => { expBg.classList.add('open'); setExpView('cfg'); syncExpUI(); };
+    document.getElementById('btn-close-export').onclick = () => { if (isExporting) exp.cancelled = true; expBg.classList.remove('open'); document.getElementById('exp-video').pause(); };
+    document.getElementById('btn-exp-again').onclick = () => { document.getElementById('exp-video').pause(); setExpView('cfg'); syncExpUI(); };
+    document.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { exp.preset = b.dataset.ep; syncExpUI(); });
+    document.querySelectorAll('[data-efps]').forEach(b => b.onclick = () => { exp.fps = parseInt(b.dataset.efps, 10); syncExpUI(); });
+    document.querySelectorAll('[data-edur]').forEach(b => b.onclick = () => { exp.dur = parseInt(b.dataset.edur, 10); syncExpUI(); });
+
+    async function probeH264(w, h, fps, bps) {
+      if (!hasWebCodecs) return null;
+      const codecs = ['avc1.640034', 'avc1.640033', 'avc1.64002a', 'avc1.4d002a', 'avc1.42001f'];
+      const accels = ['prefer-hardware', 'no-preference', 'prefer-software'];
+      for (const hardwareAcceleration of accels) {
+        for (const codec of codecs) {
+          const cfg = { codec, width: w, height: h, bitrate: bps, framerate: fps, hardwareAcceleration, avc: { format: 'avc' } };
+          try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return s.config || cfg; } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function setExpProg(i, total, startMs, sub) {
+      const pct = Math.min(100, Math.round((i / total) * 100));
+      document.getElementById('exp-bar').style.width = `${pct}%`;
+      document.getElementById('exp-f-txt').textContent = `Frame ${i} / ${total}`;
+      document.getElementById('exp-pct-txt').textContent = `${pct}%`;
+      if (i > 2) {
+        const el = (performance.now() - startMs) / 1000;
+        const rem = Math.max(0, Math.ceil((total - i) / (i / Math.max(el, 0.01))));
+        document.getElementById('exp-eta-txt').textContent = rem >= 60 ? `ETA ${Math.floor(rem / 60)}m ${rem % 60}s` : `ETA ${rem}s`;
+      } else document.getElementById('exp-eta-txt').textContent = 'ETA --';
+      if (sub) document.getElementById('exp-sub-txt').textContent = sub;
+    }
+
+    async function runWebCodecs(w, h, fps, dur, bps) {
+      const cfg = await probeH264(w, h, fps, bps);
+      if (!cfg) throw new Error('No supported H.264 config');
+      const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs');
+      document.getElementById('exp-eng-tag').textContent = 'WebCodecs H.264 MP4';
+
+      const target = new ArrayBufferTarget();
+      const muxer = new Muxer({ target, video: { codec: 'avc', width: w, height: h }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      let encErr = null;
+      const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
+      encoder.configure(cfg);
+
+      const totalF = fps * dur, dt = 1 / fps, durUs = Math.round(1_000_000 / fps), startMs = performance.now();
+      const tScale = TOTAL_DUR / dur;
+      try {
+        for (let i = 0; i < totalF; i++) {
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+          while (encoder.encodeQueueSize > 4 && !exp.cancelled && !encErr) await new Promise(r => setTimeout(r, 12));
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+
+          updateWorldAtTime(i * dt * tScale, dt * tScale);
+          const frame = new VideoFrame(renderer.domElement, { timestamp: Math.round((i * 1_000_000) / fps), duration: durUs });
+          try { encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 }); } finally { frame.close(); }
+
+          setExpProg(i + 1, totalF, startMs, `Encoding ${cfg.codec} (${w}×${h} @ ${fps}fps)...`);
+          if (i % 2 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+        document.getElementById('exp-sub-txt').textContent = 'Flushing H.264 stream & muxing MP4...';
+        await encoder.flush(); encoder.close(); muxer.finalize();
+        return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', engine: 'WebCodecs MP4' };
+      } catch (err) {
+        try { if (encoder.state !== 'closed') encoder.close(); } catch (_) {}
+        throw err;
+      }
+    }
+
+    async function runMediaRec(w, h, fps, dur, bps) {
+      if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder unsupported');
+      document.getElementById('exp-eng-tag').textContent = 'MediaRecorder Fallback';
+      const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      const mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const stream = renderer.domElement.captureStream(fps);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      const stopped = new Promise((res, rej) => { rec.onstop = res; rec.onerror = e => rej(e.error); });
+      rec.start(250);
+
+      const totalF = fps * dur, dt = 1 / fps, startMs = performance.now(), targetMs = dur * 1000, tScale = TOTAL_DUR / dur;
+      while (!exp.cancelled && (performance.now() - startMs) < targetMs) {
+        const elSec = (performance.now() - startMs) / 1000;
+        updateWorldAtTime(elSec * tScale, dt * tScale);
+        setExpProg(Math.min(totalF, Math.floor((elSec / dur) * totalF)), totalF, startMs, `Recording fallback (${mime || 'default'})...`);
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      if (rec.state !== 'inactive') rec.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await stopped;
+      if (exp.cancelled) throw new Error('CANCELLED');
+      const finalMime = mime || rec.mimeType || 'video/webm';
+      return { blob: new Blob(chunks, { type: finalMime }), ext: finalMime.includes('mp4') ? 'mp4' : 'webm', engine: 'MediaRecorder' };
+    }
+
+    btnStartExp.onclick = async () => {
+      if (isExporting) return;
+      const p = EXP_PRESETS[exp.preset];
+      const tw = p.w - (p.w % 2), th = p.h - (p.h % 2);
+      if (tw > MAX_SAFE_W || th > MAX_SAFE_H) return;
+
+      isExporting = true; exp.cancelled = false;
+      setExpView('prog');
+      setExpProg(0, exp.fps * exp.dur, performance.now(), 'Preparing 1:1 WYSIWYG WebGL buffer...');
+
+      const oW = window.innerWidth, oH = window.innerHeight, oPR = renderer.getPixelRatio(), oFov = camera.fov;
+      try {
+        renderer.setPixelRatio(1); renderer.setSize(tw, th, false);
+        camera.aspect = tw / th; camera.updateProjectionMatrix();
+
+        let res = null;
+        try { res = await runWebCodecs(tw, th, exp.fps, exp.dur, p.bps); }
+        catch (err) {
+          if (err && err.message === 'CANCELLED') throw err;
+          showToast('Switching to MediaRecorder fallback...');
+          res = await runMediaRec(tw, th, exp.fps, exp.dur, p.bps);
+        }
+
+        if (exp.blobUrl) URL.revokeObjectURL(exp.blobUrl);
+        exp.blobUrl = URL.createObjectURL(res.blob); exp.blob = res.blob;
+        exp.filename = `kurma-world-turtle-${p.tag}-${exp.fps}fps-${Date.now()}.${res.ext}`;
+
+        const mb = (res.blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('exp-res-meta').textContent = `${mb} MB · ${tw}×${th} · ${exp.fps}fps · ${res.ext.toUpperCase()}`;
+        const vid = document.getElementById('exp-video'); vid.src = exp.blobUrl; vid.load(); vid.play().catch(() => {});
+
+        const shBtn = document.getElementById('btn-sh-mp4');
+        let canSh = false;
+        try {
+          const f = new File([res.blob], exp.filename, { type: res.blob.type });
+          canSh = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] });
+        } catch (_) {}
+        shBtn.style.display = canSh ? 'block' : 'none';
+
+        setExpView('res');
+        showToast(`Export ready (${mb} MB via ${res.engine})`);
+      } catch (err) {
+        showToast(err && err.message === 'CANCELLED' ? 'Export cancelled' : `Export error: ${err?.message || 'Failed'}`);
+        setExpView('cfg');
+      } finally {
+        renderer.setPixelRatio(oPR); renderer.setSize(oW, oH, false);
+        camera.aspect = oW / oH; camera.fov = oFov; camera.updateProjectionMatrix();
+        isExporting = false; lastTime = performance.now();
+      }
+    };
+
+    document.getElementById('btn-cancel-exp').onclick = () => { exp.cancelled = true; };
+    document.getElementById('btn-dl-mp4').onclick = () => {
+      if (!exp.blobUrl) return;
+      const a = document.createElement('a'); a.href = exp.blobUrl; a.download = exp.filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    };
+    document.getElementById('btn-sh-mp4').onclick = async () => {
+      if (!exp.blob) return;
+      try { const f = new File([exp.blob], exp.filename, { type: exp.blob.type }); await navigator.share({ files: [f], title: 'KURMA // THE WORLD TURTLE' }); } catch (_) {}
+    };
+
+    // =========================================================================
+    // 11. RESIZE & MAIN 60FPS ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (isExporting) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0));
+      renderer.setSize(w, h);
+    });
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (isExporting) return;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (mode === 'cinema' && isPlaying) {
+        timelineTime = (timelineTime + dt * playSpeed) % TOTAL_DUR;
+      }
+      updateWorldAtTime(timelineTime, isPlaying ? dt : 0);
+    }
+
+    window.onload = () => {
+      lastTime = performance.now();
+      updateWorldAtTime(0, 0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

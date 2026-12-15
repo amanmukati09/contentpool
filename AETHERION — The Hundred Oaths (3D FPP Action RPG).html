@@ -1,0 +1,3151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="celestial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AETHERION: THE HUNDRED OATHS — 3D FPP Action RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="celestial"] {
+      --accent: #e5b964;
+      --accent-bright: #fff1c9;
+      --accent-2: #5eead4;
+      --danger: #f43f5e;
+      --bg-glass: rgba(10, 12, 20, 0.78);
+      --bg-card: rgba(16, 19, 31, 0.86);
+      --border: rgba(229, 185, 100, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --text-dim: rgba(248, 250, 252, 0.65);
+      --glow: rgba(229, 185, 100, 0.35);
+    }
+    [data-theme="vermilion"] {
+      --accent: #ef4444;
+      --accent-bright: #ffe4e6;
+      --accent-2: #fbbf24;
+      --danger: #ff2a55;
+      --bg-glass: rgba(18, 10, 14, 0.80);
+      --bg-card: rgba(28, 15, 20, 0.88);
+      --border: rgba(239, 68, 68, 0.36);
+      --border-soft: rgba(255, 235, 225, 0.14);
+      --text: #fff7f5;
+      --text-dim: rgba(255, 235, 225, 0.68);
+      --glow: rgba(239, 68, 68, 0.38);
+    }
+    [data-theme="aurora"] {
+      --accent: #38f2ff;
+      --accent-bright: #e0fcff;
+      --accent-2: #a78bfa;
+      --danger: #fb7185;
+      --bg-glass: rgba(7, 13, 28, 0.78);
+      --bg-card: rgba(11, 20, 42, 0.88);
+      --border: rgba(56, 242, 255, 0.34);
+      --border-soft: rgba(210, 245, 255, 0.13);
+      --text: #f0fdff;
+      --text-dim: rgba(210, 245, 255, 0.68);
+      --glow: rgba(56, 242, 255, 0.36);
+    }
+    [data-theme="eclipse"] {
+      --accent: #ff4d4d;
+      --accent-bright: #ffd6a5;
+      --accent-2: #f59e0b;
+      --danger: #ff1e42;
+      --bg-glass: rgba(12, 7, 10, 0.84);
+      --bg-card: rgba(22, 11, 16, 0.90);
+      --border: rgba(255, 77, 77, 0.36);
+      --border-soft: rgba(255, 220, 200, 0.12);
+      --text: #fff5f5;
+      --text-dim: rgba(255, 220, 210, 0.65);
+      --glow: rgba(255, 77, 77, 0.40);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #04050a;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: none;
+    }
+    #webgl-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    .font-serif { font-family: 'Cinzel', Georgia, serif; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    .glass {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .glass-soft {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Damage & Flash Vignette */
+    #vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 48%, rgba(244, 63, 94, 0.65) 100%);
+      transition: opacity 0.14s ease;
+    }
+
+    /* =========================================================================
+       SANCTUARY HUB UI (TITLE SCREEN)
+       ========================================================================= */
+    #hub-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+    }
+    #hub-screen.hidden { display: none; }
+
+    .hub-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      pointer-events: auto;
+      padding: 10px 16px;
+      border-radius: 16px;
+    }
+    .brand-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.28em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(18px, 4.2vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .hub-stats-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+    .stat-pill span.accent { color: var(--accent); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    .hub-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .hub-mission-preview {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 560px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hub-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .dock-btn {
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .dock-btn:active { transform: scale(0.94); }
+    .dock-btn:hover { border-color: var(--accent); }
+
+    .dock-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #05070e;
+      border-color: transparent;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      padding: 12px 22px;
+      box-shadow: 0 10px 28px var(--glow);
+    }
+
+    /* =========================================================================
+       MODALS (ATLAS, WARDROBE, COMPANIONS, SETTINGS, BRIEFING, VICTORY)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: rgba(3, 5, 12, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.active { display: flex; }
+
+    /* Transparent left-side modal for 3D Showcase (Wardrobe / Companions) */
+    .modal-backdrop.showcase-mode {
+      background: linear-gradient(90deg, rgba(3, 5, 12, 0.15) 0%, rgba(3, 5, 12, 0.78) 58%, rgba(3, 5, 12, 0.92) 100%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      justify-content: flex-end;
+      pointer-events: none;
+    }
+    .modal-backdrop.showcase-mode .modal-panel {
+      pointer-events: auto;
+      max-width: 440px;
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .modal-backdrop.showcase-mode {
+        background: linear-gradient(180deg, rgba(3, 5, 12, 0.08) 0%, rgba(3, 5, 12, 0.85) 48%, rgba(3, 5, 12, 0.95) 100%);
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .modal-backdrop.showcase-mode .modal-panel {
+        max-height: 58dvh;
+      }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 820px;
+      max-height: 90dvh;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent-bright);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      touch-action: pan-y;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-body::-webkit-scrollbar { width: 5px; }
+    .modal-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 99px; }
+
+    /* Atlas Act Tabs & Grid */
+    .act-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+    .act-tab {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .act-tab.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .mission-card {
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .mission-card:hover { border-color: var(--accent); }
+    .mission-card.selected {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: 0 0 18px var(--glow);
+    }
+    .mission-card.locked { opacity: 0.45; }
+
+    .mission-detail-bar {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    /* Pill Selectors & Cards */
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-dim);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.13);
+      color: var(--accent-bright);
+    }
+
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.14); box-shadow: 0 0 12px #fff; }
+
+    .cosmetic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .cosmetic-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cosmetic-card.active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .cosmetic-card.locked { opacity: 0.55; }
+
+    /* =========================================================================
+       IN-GAME FPP / 3PP HUD
+       ========================================================================= */
+    #game-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+    }
+    #game-hud.active { display: flex; }
+
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    #minimap-wrap {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      padding: 3px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    #minimap {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .hud-objective-box {
+      flex: 1;
+      max-width: 420px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      text-align: center;
+      margin: 0 auto;
+    }
+    .hud-mission-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .hud-obj-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .hud-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-2);
+      margin-top: 2px;
+    }
+
+    /* Boss Health Bar */
+    #boss-bar-wrap {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      margin: 6px auto 0;
+      padding: 7px 12px;
+      border-radius: 14px;
+    }
+    #boss-bar-wrap.active { display: block; }
+    .boss-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    #boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff3366, #ffbe44);
+      transition: width 0.12s ease;
+    }
+
+    /* Oracle Radio Transmission Banner */
+    #oracle-banner {
+      position: fixed;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      max-width: 90vw;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--accent-bright);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #oracle-banner.show { opacity: 1; }
+
+    /* Center Crosshair & Hit Marker */
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 14;
+      pointer-events: none;
+      width: 26px;
+      height: 26px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #crosshair.active { display: flex; }
+    .ch-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 6px var(--accent);
+    }
+    .ch-ring {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+    #crosshair.hit .ch-ring {
+      transform: scale(1.45);
+      border-color: var(--accent);
+    }
+
+    /* Bottom HUD: Bars & Mobile Thumb Arc */
+    .hud-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .vitals-block {
+      width: 170px;
+      padding: 9px 12px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bar-row { display: flex; flex-direction: column; gap: 2px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-dim);
+    }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    #hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b); transition: width 0.12s ease; }
+    #en-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #5eead4); transition: width 0.12s ease; }
+
+    /* Ergonomic Right-Thumb Action Arc */
+    .action-arc {
+      pointer-events: auto;
+      position: relative;
+      width: 176px;
+      height: 176px;
+      flex-shrink: 0;
+    }
+    .act-btn {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.09s ease, border-color 0.15s ease;
+    }
+    .act-btn:active { transform: scale(0.90); }
+    .act-fire {
+      width: 72px; height: 72px; right: 4px; bottom: 4px; font-size: 11px;
+      background: linear-gradient(135deg, rgba(229, 185, 100, 0.35), rgba(94, 234, 212, 0.25));
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 22px var(--glow);
+    }
+    .act-nova { width: 52px; height: 52px; right: 86px; bottom: 8px; font-size: 9.5px; }
+    .act-dash { width: 52px; height: 52px; right: 76px; bottom: 72px; font-size: 9.5px; }
+    .act-jump { width: 52px; height: 52px; right: 10px; bottom: 88px; font-size: 9.5px; }
+    .act-comp { width: 50px; height: 50px; right: 124px; bottom: 108px; font-size: 9px; border-color: var(--accent-2); }
+    .act-interact {
+      position: fixed;
+      left: 50%;
+      bottom: 24%;
+      transform: translateX(-50%);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #05070e;
+      box-shadow: 0 0 26px var(--glow);
+      display: none;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 18;
+    }
+    .act-interact.visible { display: block; }
+
+    /* Floating Virtual Thumbstick Visual */
+    #joystick-base {
+      position: fixed;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 14;
+      pointer-events: none;
+      display: none;
+      transform: translate(-50%, -50%);
+    }
+    #joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-bright), var(--accent));
+      box-shadow: 0 0 16px var(--glow);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Settings Sliders */
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+    }
+    .setting-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-bright);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="webgl-container"></div>
+  <div id="vignette"></div>
+
+  <!-- =========================================================================
+       SANCTUARY HUB (TITLE SCREEN)
+       ========================================================================= -->
+  <div id="hub-screen">
+    <div class="hub-top">
+      <div class="glass brand-block">
+        <div class="brand-eyebrow" id="hub-realm-label">ACT I · KYOTO SKY-SANCTUARY</div>
+        <div class="brand-title">AETHERION</div>
+        <div class="brand-sub">The Hundred Oaths · 3D FPP Action RPG</div>
+      </div>
+
+      <div class="hub-stats-bar">
+        <div class="glass stat-pill">OATHS <span class="accent" id="hub-oaths">0 / 100</span></div>
+        <div class="glass stat-pill">SHARDS <span class="accent" id="hub-shards">0</span></div>
+        <button class="glass icon-btn" id="btn-hub-theme" title="Cycle Luxury Theme">✦</button>
+        <button class="glass icon-btn" id="btn-hub-settings" title="Settings">⚙</button>
+      </div>
+    </div>
+
+    <div class="hub-bottom">
+      <div class="glass hub-mission-preview">
+        <div>
+          <div class="font-mono" style="font-size:10px;color:var(--accent);letter-spacing:0.16em;" id="hub-next-code">MISSION I-01</div>
+          <div class="font-serif" style="font-size:15px;font-weight:700;margin-top:2px;" id="hub-next-title">Dawn Over Vermilion Water</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:2px;" id="hub-next-meta">Relic Attunement · ★☆☆☆☆</div>
+        </div>
+        <button class="dock-btn primary" id="btn-hub-play">PLAY</button>
+      </div>
+
+      <div class="hub-dock">
+        <button class="glass dock-btn" id="btn-open-atlas">🗺 100-Mission Atlas</button>
+        <button class="glass dock-btn" id="btn-open-wardrobe">⚔ Hero &amp; Wardrobe</button>
+        <button class="glass dock-btn" id="btn-open-companions">🦊 Companions</button>
+        <button class="glass dock-btn" id="btn-open-settings-dock">⚙ Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       IN-GAME FPP / 3PP HUD
+       ========================================================================= -->
+  <div id="game-hud">
+    <div>
+      <div class="hud-top-row">
+        <div class="glass" id="minimap-wrap">
+          <canvas id="minimap" width="120" height="120"></canvas>
+        </div>
+
+        <div class="glass hud-objective-box">
+          <div class="hud-mission-code" id="hud-mcode">I-01 · RELIC ATTUNEMENT</div>
+          <div class="hud-obj-text" id="hud-obj">Attune Ancient Shrines: 0 / 3</div>
+          <div class="hud-timer" id="hud-timer" style="display:none;">02:00</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto;">
+          <div style="display:flex;gap:6px;">
+            <button class="glass icon-btn font-mono" style="font-size:10px;width:44px;" id="btn-cam-toggle" title="Toggle 1st/3rd Person (V)">1ST</button>
+            <button class="glass icon-btn" id="btn-mute-game" title="Mute Audio">🔊</button>
+            <button class="glass icon-btn" id="btn-pause-game" title="Pause (Esc)">⏸</button>
+          </div>
+          <div class="glass font-mono" style="padding:3px 8px;border-radius:99px;font-size:10px;color:var(--accent-2);" id="hud-fps">60 FPS</div>
+        </div>
+      </div>
+
+      <div class="glass" id="boss-bar-wrap">
+        <div style="display:flex;justify-content:space-between;font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:0.12em;">
+          <span id="boss-name">ECLIPSE SOVEREIGN</span>
+          <span class="font-mono" id="boss-shield-tag" style="color:var(--accent-2);font-size:10px;">SHIELDS: 3</span>
+        </div>
+        <div class="boss-track"><div id="boss-hp-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-row">
+      <div class="glass vitals-block">
+        <div class="bar-row">
+          <div class="bar-label"><span>AEGIS HP</span><span id="hp-text">100/100</span></div>
+          <div class="bar-track"><div id="hp-fill"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>AETHER</span><span id="en-text">100/100</span></div>
+          <div class="bar-track"><div id="en-fill"></div></div>
+        </div>
+        <div class="font-mono" style="font-size:9.5px;color:var(--accent);display:flex;justify-content:space-between;">
+          <span id="hud-comp-name">KITSUNE</span>
+          <span id="hud-comp-cd">READY</span>
+        </div>
+      </div>
+
+      <div class="action-arc">
+        <button class="glass act-btn act-fire" id="btn-fire">CAST</button>
+        <button class="glass act-btn act-nova" id="btn-nova">NOVA</button>
+        <button class="glass act-btn act-dash" id="btn-dash">DASH</button>
+        <button class="glass act-btn act-jump" id="btn-jump">JUMP</button>
+        <button class="glass act-btn act-comp" id="btn-comp">SKILL</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="act-interact" id="btn-interact">ATTUNE [E]</button>
+  <div id="oracle-banner" class="glass"></div>
+  <div id="crosshair"><div class="ch-dot"></div><div class="ch-ring"></div></div>
+  <div id="joystick-base"><div id="joystick-knob"></div></div>
+
+  <!-- =========================================================================
+       MODAL: 100-MISSION ATLAS
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-atlas">
+    <div class="glass modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">THE HUNDRED OATHS — ATLAS</div>
+          <div class="font-mono" style="font-size:10px;color:var(--text-dim);">5 REALMS · 100 STORY MISSIONS · 8 ARCHETYPES</div>
+        </div>
+        <button class="glass icon-btn" data-close="modal-atlas">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="act-tabs" id="atlas-act-tabs"></div>
+        <div class="mission-grid" id="atlas-mission-grid"></div>
+      </div>
+      <div class="mission-detail-bar">
+        <div style="flex:1;min-width:200px;">
+          <div class="font-mono" style="font-size:10px;color:var(--accent);" id="atlas-sel-meta">I-01 · RELIC ATTUNEMENT · ★☆☆☆☆</div>
+          <div class="font-serif" style="font-size:16px;font-weight:700;margin-top:2px;" id="atlas-sel-title">Dawn Over Vermilion Water</div>
+          <div style="font-size:11.5px;color:var(--text-dim);margin-top:3px;line-height:1.4;" id="atlas-sel-lore">The Astrolabe's first seal fell into the mirror waters of Kyoto.</div>
+        </div>
+        <button class="dock-btn primary" id="btn-atlas-embark">EMBARK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: HERO & WARDROBE (3D SHOWCASE)
+       ========================================================================= -->
+  <div class="modal-backdrop showcase-mode" id="modal-wardrobe">
+    <div class="glass modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">HERO &amp; WARDROBE</div>
+          <div class="font-mono" style="font-size:10px;color:var(--text-dim);">DRAG LEFT VIEWPORT TO ROTATE 360°</div>
+        </div>
+        <button class="glass icon-btn" data-close="modal-wardrobe">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="font-mono" style="font-size:10px;color:var(--accent);margin-bottom:6px;">GENDER &amp; HERO PRESET</div>
+          <div class="pill-row" style="margin-bottom:8px;">
+            <button class="pill-btn" id="btn-gender-male">♂ MALE HEROES</button>
+            <button class="pill-btn" id="btn-gender-female">♀ FEMALE HEROES</button>
+          </div>
+          <div class="pill-row" id="hero-preset-row"></div>
+        </div>
+
+        <div>
+          <div class="font-mono" style="font-size:10px;color:var(--accent);margin-bottom:6px;">HAIR &amp; AETHER GLOW</div>
+          <div class="swatch-row" id="hair-swatch-row" style="margin-bottom:8px;"></div>
+          <div class="swatch-row" id="glow-swatch-row"></div>
+        </div>
+
+        <div>
+          <div class="font-mono" style="font-size:10px;color:var(--accent);margin-bottom:6px;">8 OUTFITS (3D BODY + FPP ARMS &amp; BLADE)</div>
+          <div class="cosmetic-grid" id="outfit-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ANIMAL COMPANIONS (3D SHOWCASE)
+       ========================================================================= -->
+  <div class="modal-backdrop showcase-mode" id="modal-companions">
+    <div class="glass modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">SPIRIT COMPANIONS</div>
+          <div class="font-mono" style="font-size:10px;color:var(--text-dim);">6 ANIMATED 3D ANIMALS WITH ACTIVE SKILLS</div>
+        </div>
+        <button class="glass icon-btn" data-close="modal-companions">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cosmetic-grid" id="companion-grid"></div>
+        <div class="glass-soft" style="padding:12px 14px;border-radius:14px;">
+          <div class="font-serif" style="font-size:14px;font-weight:700;color:var(--accent-bright);" id="comp-detail-name">KITSUNE</div>
+          <div class="font-mono" style="font-size:10px;color:var(--accent-2);margin-top:2px;" id="comp-detail-skill">ACTIVE: SPIRIT PING (16s CD)</div>
+          <div style="font-size:11.5px;color:var(--text-dim);margin-top:5px;line-height:1.45;" id="comp-detail-desc"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: SETTINGS & PAUSE
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="glass modal-panel" style="max-width:480px;">
+      <div class="modal-header">
+        <div class="modal-title" id="settings-title">SETTINGS</div>
+        <button class="glass icon-btn" data-close="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="pause-actions-row" style="display:none;flex-direction:column;gap:8px;margin-bottom:4px;">
+          <button class="dock-btn primary" style="justify-content:center;" id="btn-resume-play">RESUME MISSION</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="pill-btn" id="btn-restart-mission">RESTART</button>
+            <button class="pill-btn" id="btn-return-hub">SANCTUARY HUB</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head"><span>Aesthetic Theme</span></div>
+          <div class="pill-row" id="theme-pill-row">
+            <button class="pill-btn" data-set-theme="celestial">Celestial Gold</button>
+            <button class="pill-btn" data-set-theme="vermilion">Kyoto Vermilion</button>
+            <button class="pill-btn" data-set-theme="aurora">Aurora Cyan</button>
+            <button class="pill-btn" data-set-theme="eclipse">Crimson Eclipse</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head"><span>Target FPS</span></div>
+          <div class="pill-row" id="fps-pill-row">
+            <button class="pill-btn" data-set-fps="30">30</button>
+            <button class="pill-btn" data-set-fps="60">60</button>
+            <button class="pill-btn" data-set-fps="90">90</button>
+            <button class="pill-btn" data-set-fps="120">120</button>
+            <button class="pill-btn" data-set-fps="0">MAX</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head"><span>Graphics Quality</span></div>
+          <div class="pill-row" id="qual-pill-row">
+            <button class="pill-btn" data-set-qual="smooth">Mobile Smooth</button>
+            <button class="pill-btn" data-set-qual="high">High</button>
+            <button class="pill-btn" data-set-qual="ultra">Ultra</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head"><span>Field of View (FOV)</span><span class="font-mono" id="val-fov">78°</span></div>
+          <input type="range" id="rng-fov" min="65" max="100" value="78" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head"><span>Look Sensitivity</span><span class="font-mono" id="val-sens">1.0x</span></div>
+          <input type="range" id="rng-sens" min="0.4" max="2.4" step="0.1" value="1.0" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head"><span>Master Volume</span><span class="font-mono" id="val-vol">70%</span></div>
+          <input type="range" id="rng-vol" min="0" max="100" value="70" />
+        </div>
+
+        <label class="setting-row" style="flex-direction:row;align-items:center;justify-content:space-between;cursor:pointer;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--accent);">Architect Mode (Unlock All 100)</div>
+            <div style="font-size:10.5px;color:var(--text-dim);">Instantly unlock all 100 missions, 8 outfits &amp; 6 animals.</div>
+          </div>
+          <input type="checkbox" id="chk-architect" style="width:20px;height:20px;accent-color:var(--accent);" />
+        </label>
+
+        <button class="pill-btn" id="btn-reset-save" style="border-color:rgba(244,63,94,0.4);color:#fda4af;">Reset All Save Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: MISSION BRIEFING & VICTORY / DEFEAT
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-briefing">
+    <div class="glass modal-panel" style="max-width:460px;text-align:center;">
+      <div class="modal-body" style="padding:26px 22px;align-items:center;">
+        <div class="font-mono" style="font-size:10.5px;letter-spacing:0.26em;color:var(--accent);" id="brief-code">MISSION I-01</div>
+        <div class="font-serif" style="font-size:24px;font-weight:800;letter-spacing:0.1em;margin-top:4px;" id="brief-title">Dawn Over Vermilion Water</div>
+        <div class="font-mono" style="font-size:11px;color:var(--accent-2);" id="brief-type">RELIC ATTUNEMENT · ★☆☆☆☆</div>
+        <p style="font-size:12.5px;color:var(--text-dim);line-height:1.6;margin:8px 0;" id="brief-lore"></p>
+        <div class="glass-soft" style="width:100%;padding:10px 12px;border-radius:12px;font-size:11px;color:var(--text-dim);">
+          <b style="color:var(--accent);">Mobile:</b> Left-drag Move · Right-drag Look · Buttons Cast/Dash/Jump<br/>
+          <b style="color:var(--accent-2);">Desktop:</b> Click to Lock Mouse · WASD · Space · Shift · Q Nova · E Interact · F Skill · V Cam
+        </div>
+        <button class="dock-btn primary" style="width:100%;justify-content:center;margin-top:6px;" id="btn-brief-start">BEGIN OATH</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-result">
+    <div class="glass modal-panel" style="max-width:460px;text-align:center;">
+      <div class="modal-body" style="padding:26px 22px;align-items:center;">
+        <div class="font-mono" style="font-size:10.5px;letter-spacing:0.26em;color:var(--accent);" id="res-eyebrow">OATH RESTORED</div>
+        <div class="font-serif" style="font-size:28px;font-weight:800;letter-spacing:0.14em;" id="res-title">VICTORY</div>
+        <div class="font-serif" style="font-size:44px;font-weight:800;color:var(--accent);text-shadow:0 0 24px var(--glow);" id="res-rank">S</div>
+        <div class="font-mono" style="font-size:11.5px;color:var(--text-dim);" id="res-stats">Time: 42s · Shards: +150</div>
+        <div id="res-unlock-banner" class="glass-soft" style="display:none;width:100%;padding:10px;border-radius:12px;border-color:var(--accent);color:var(--accent-bright);font-size:12px;font-weight:700;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px;">
+          <button class="dock-btn primary" style="width:100%;justify-content:center;" id="btn-res-next">NEXT MISSION</button>
+          <button class="pill-btn" id="btn-res-hub">RETURN TO SANCTUARY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass toast" id="toast">Ready</div>
+
+  <!-- =========================================================================
+       THREE.JS 3D ENGINE, 100-MISSION CAMPAIGN & PROCEDURAL WEB AUDIO
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. REALMS, HEROES, 8 OUTFITS, 6 COMPANIONS & 100-MISSION CATALOG
+    // =========================================================================
+    const REALMS = [
+      {
+        id: 0, act: 'ACT I', name: 'KYOTO SKY-SANCTUARY',
+        skyTop: '#162142', skyMid: '#683b66', skyBot: '#f59e56',
+        fog: '#49334d', fogDensity: 0.0062, sun: '#ffe3a3', amb: '#7a6378',
+        groundA: '#2d3b32', groundB: '#4a5446', accent: '#ef4444', particle: '#ffb7c5'
+      },
+      {
+        id: 1, act: 'ACT II', name: 'SOLARIA SUNKEN OASIS',
+        skyTop: '#1a2340', skyMid: '#9c4f24', skyBot: '#f6c367',
+        fog: '#704426', fogDensity: 0.0058, sun: '#fff0b3', amb: '#8c6945',
+        groundA: '#b88644', groundB: '#8f612a', accent: '#f59e0b', particle: '#fde68a'
+      },
+      {
+        id: 2, act: 'ACT III', name: 'VERIDIA BIOLUMINESCENT WILDS',
+        skyTop: '#04121c', skyMid: '#0d3b42', skyBot: '#1b6b63',
+        fog: '#0b2c33', fogDensity: 0.0072, sun: '#5eead4', amb: '#1e5a5c',
+        groundA: '#0e2924', groundB: '#163d34', accent: '#2dd4bf', particle: '#5eead4'
+      },
+      {
+        id: 3, act: 'ACT IV', name: 'CRYOS CITADEL OF GLASS',
+        skyTop: '#05091a', skyMid: '#152952', skyBot: '#5390b8',
+        fog: '#182f54', fogDensity: 0.0062, sun: '#d6f2ff', amb: '#4c6d94',
+        groundA: '#8bb4d1', groundB: '#5d84a6', accent: '#38bdf8', particle: '#e0f7ff'
+      },
+      {
+        id: 4, act: 'ACT V', name: 'OBSIDIAN ECLIPSE SPIRE',
+        skyTop: '#06030a', skyMid: '#290916', skyBot: '#7a1924',
+        fog: '#1c0810', fogDensity: 0.0066, sun: '#ff6b4a', amb: '#4f1e24',
+        groundA: '#141218', groundB: '#26181c', accent: '#ff4d4d', particle: '#ff8844'
+      }
+    ];
+
+    const HERO_PRESETS = {
+      male: [
+        { id: 'kaelen', name: 'Kaelen', pitch: 0.92, hairStyle: 'spiked' },
+        { id: 'renji',  name: 'Renji',  pitch: 1.00, hairStyle: 'ponytail' },
+        { id: 'soren',  name: 'Soren',  pitch: 0.85, hairStyle: 'swept' }
+      ],
+      female: [
+        { id: 'lyra',      name: 'Lyra',      pitch: 1.24, hairStyle: 'long' },
+        { id: 'akira',     name: 'Akira',     pitch: 1.18, hairStyle: 'bob' },
+        { id: 'seraphina', name: 'Seraphina', pitch: 1.32, hairStyle: 'crown' }
+      ]
+    };
+
+    const HAIR_SWATCHES = ['#1a1b24', '#e5e7eb', '#d97706', '#991b1b', '#2563eb', '#a855f7'];
+    const GLOW_SWATCHES = ['#ffbe44', '#38f2ff', '#f43f5e', '#34d399', '#c084fc', '#ffffff'];
+
+    const OUTFITS = [
+      { id: 0, name: 'Ronin of the Mist',    unlockMission: 0,  primary: '#f5f0e6', secondary: '#c82820', trim: '#e5b964', bonus: '+10% Move Speed',     stat: { speed: 1.10 } },
+      { id: 1, name: 'Solaris Nomad',        unlockMission: 5,  primary: '#1b1d26', secondary: '#d97706', trim: '#fde68a', bonus: '+15% Energy Regen',   stat: { regen: 1.15 } },
+      { id: 2, name: 'Emerald Warden',       unlockMission: 15, primary: '#113026', secondary: '#10b981', trim: '#5eead4', bonus: '+20% Max Shield',     stat: { hp: 1.20 } },
+      { id: 3, name: 'Frostbound Sovereign', unlockMission: 30, primary: '#e2f1ff', secondary: '#0284c7', trim: '#7dd3fc', bonus: '+15% Nova Radius',    stat: { nova: 1.15 } },
+      { id: 4, name: 'Cyber-Shrine Striker', unlockMission: 45, primary: '#14161f', secondary: '#06b6d4', trim: '#38f2ff', bonus: '-20% Dash Cooldown',  stat: { dash: 0.80 } },
+      { id: 5, name: 'Astral Oracle',        unlockMission: 60, primary: '#1e1b4b', secondary: '#818cf8', trim: '#e0e7ff', bonus: '+15% Fire Rate',      stat: { fire: 0.85 } },
+      { id: 6, name: 'Crimson Eclipse Plate',unlockMission: 75, primary: '#140c10', secondary: '#dc2626', trim: '#ff7b47', bonus: '+20% Attack Damage',  stat: { dmg: 1.20 } },
+      { id: 7, name: 'Celestial Archon',     unlockMission: 90, primary: '#ffffff', secondary: '#f59e0b', trim: '#fef08a', bonus: '+10% All Stats',      stat: { all: 1.10 } }
+    ];
+
+    const COMPANIONS = [
+      { id: 'kitsune',  name: 'Kitsune',          unlockMission: 0,  color: '#fff4e0', accent: '#ffbe44', cd: 16, skill: 'Spirit Ping',    desc: 'Reveals all mission objectives with tall golden beacons & grants +30% speed for 8s.' },
+      { id: 'wolf',     name: 'Aether Wolf',      unlockMission: 10, color: '#cbd5e1', accent: '#38bdf8', cd: 18, skill: 'Lunar Howl',     desc: 'Releases an expanding silver shockwave that damages & stuns nearby foes + boosts damage.' },
+      { id: 'falcon',   name: 'Celestial Falcon', unlockMission: 25, color: '#f59e0b', accent: '#fef08a', cd: 14, skill: 'Solar Dive',     desc: 'Rockets into the nearest enemy or boss for heavy burst damage with golden feathers.' },
+      { id: 'panther',  name: 'Kuro Panther',     unlockMission: 40, color: '#18181b', accent: '#c084fc', cd: 18, skill: 'Phantom Veil',   desc: 'Cloaks you from enemy targeting for 6s and immediately resets Dash cooldown.' },
+      { id: 'dragon',   name: 'Jade Dragonling',  unlockMission: 55, color: '#10b981', accent: '#5eead4', cd: 20, skill: 'Harmony Breath', desc: 'Sweeps a restorative jade wave that heals 40% Aegis HP and blasts nearby sentinels.' },
+      { id: 'owl',      name: 'Frost Owl',        unlockMission: 70, color: '#e0f2fe', accent: '#7dd3fc', cd: 20, skill: 'Chrono Frost',   desc: 'Slows all enemy movement, projectiles, and mission timers by 50% for 7s.' }
+    ];
+
+    const ARCHETYPES = [
+      { id: 'shrines',    name: 'Relic Attunement',   icon: '⛩' },
+      { id: 'purge',      name: 'Sentinel Purge',     icon: '⚔' },
+      { id: 'harvest',    name: 'Crystal Harvest',    icon: '💎' },
+      { id: 'rift',       name: 'Rift Sealing',       icon: '🌀' },
+      { id: 'rings',      name: 'Chrono Ring Run',    icon: '⭕' },
+      { id: 'cipher',     name: 'Harmonic Cipher',    icon: '🎵' },
+      { id: 'extraction', name: 'Lantern Extraction', icon: '🏮' },
+      { id: 'boss',       name: 'Sovereign Boss',     icon: '👑' }
+    ];
+
+    const MODIFIERS = ['None', 'Gale Winds', 'Eclipse Surge', 'Double Sentinels', 'Timed Trial', 'Low Gravity'];
+    const POETIC_PREFIX = [
+      'Dawn Over', 'Echoes of', 'Whispers in', 'Shattered', 'Gilded', 'Silent', 'Crimson', 'Astral',
+      'Sunken', 'Veiled', 'Crystalline', 'Tempest of', 'Embers of', 'Mirror of', 'Sanctum of', 'Oath of',
+      'Twilight at', 'Labyrinth of', 'Ascent to', 'Crown of'
+    ];
+    const POETIC_NOUNS = [
+      ['Vermilion Water', 'Sakura Ridge', 'Torii Steps', 'Mist Lanterns', 'Kitsune Shrine'],
+      ['Sunken Oasis', 'Amber Obelisk', 'Solar Astrolabe', 'Dune Horizon', 'Mirage Vault'],
+      ['Emerald Roots', 'Spirit Grove', 'Luminous Canopy', 'Mossy Arch', 'Firefly Glade'],
+      ['Glacier Spire', 'Aurora Bridge', 'Glass Citadel', 'Frozen Choir', 'Diamond Vault'],
+      ['Obsidian Spire', 'Kintsugi Rift', 'Eclipse Throne', 'Ashen Altar', 'The Hundredth Oath']
+    ];
+    const ORACLE_LINES = [
+      'Oracle: "The Astrolabe remembers your footsteps, Oathbearer."',
+      'Oracle: "Channel the Aether—your companion senses the fracture ahead."',
+      'Oracle: "Stay agile. Dash through incoming volleys to keep your rhythm."',
+      'Oracle: "The realm shifts around the broken seal. Restore its harmony."',
+      'Oracle: "Sovereign energy spiking—shatter the orbiting shield crystals first!"'
+    ];
+
+    // Deterministically generate ALL 100 MISSIONS
+    const MISSIONS = [];
+    for (let i = 1; i <= 100; i++) {
+      const realmId = Math.floor((i - 1) / 20);
+      const localNum = ((i - 1) % 20) + 1;
+      const actRoman = ['I', 'II', 'III', 'IV', 'V'][realmId];
+      const code = `${actRoman}-${String(localNum).padStart(2, '0')}`;
+
+      let archIdx;
+      if (i % 5 === 0) archIdx = 7; // Every 5th is Mini-Boss / Act Boss / Final Sovereign
+      else archIdx = (i - 1) % 7;
+
+      const arch = ARCHETYPES[archIdx];
+      const stars = Math.min(5, Math.max(1, Math.ceil((i / 20) + (i % 5 === 0 ? 1 : 0))));
+      const isActBoss = i % 20 === 0;
+      const isFinalBoss = i === 100;
+
+      const title = isFinalBoss
+        ? 'The Hundredth Oath — Eclipse Sovereign'
+        : (isActBoss
+            ? `Act ${actRoman} Titan — ${POETIC_NOUNS[realmId][4]}`
+            : `${POETIC_PREFIX[localNum - 1]} ${POETIC_NOUNS[realmId][(localNum - 1) % 5]}`);
+
+      const mod = (i > 6 && i % 4 === 0) ? MODIFIERS[(i / 4) % (MODIFIERS.length - 1) + 1] : 'None';
+      const rewardShards = 80 + i * 12 + (isActBoss ? 300 : 0);
+
+      MISSIONS.push({
+        id: i,
+        code,
+        realmId,
+        title,
+        archetype: arch.id,
+        archName: arch.name,
+        archIcon: arch.icon,
+        stars,
+        modifier: mod,
+        isActBoss,
+        isFinalBoss,
+        rewardShards,
+        lore: `Seal #${i} of the Great Astrolabe resonates within ${REALMS[realmId].name}. Complete the ${arch.name} trial${mod !== 'None' ? ` under ${mod}` : ''} to mend the realm.`,
+        oracle: arch.id === 'boss' ? ORACLE_LINES[4] : ORACLE_LINES[i % 4]
+      });
+    }
+
+    // =========================================================================
+    // 2. SAVE STATE (LOCALSTORAGE)
+    // =========================================================================
+    const SAVE_KEY = 'aetherion_hundred_oaths_v1';
+    const defaultSave = {
+      completed: {}, // { missionId: 'S' | 'A' | 'B' }
+      highestUnlocked: 1,
+      shards: 0,
+      gender: 'female',
+      heroPreset: 'lyra',
+      hairColor: '#1a1b24',
+      glowColor: '#ffbe44',
+      outfitId: 0,
+      companionId: 'kitsune',
+      theme: 'celestial',
+      fps: 60,
+      quality: 'smooth',
+      fov: 78,
+      sens: 1.0,
+      vol: 70,
+      muted: false,
+      architectMode: false
+    };
+
+    let save = { ...defaultSave };
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) save = { ...defaultSave, ...JSON.parse(raw) };
+    } catch (_) {}
+
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+    }
+
+    function getCompletedCount() { return Object.keys(save.completed).length; }
+    function isMissionUnlocked(id) { return save.architectMode || id <= save.highestUnlocked; }
+    function isOutfitUnlocked(o) { return save.architectMode || getCompletedCount() >= o.unlockMission; }
+    function isCompanionUnlocked(c) { return save.architectMode || getCompletedCount() >= c.unlockMission; }
+
+    // =========================================================================
+    // 3. PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let ambTimer = 0;
+
+    function initAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = save.muted ? 0 : (save.vol / 100) * 0.6;
+      masterGain.connect(audioCtx.destination);
+    }
+
+    function updateVolume() {
+      if (masterGain) masterGain.gain.value = save.muted ? 0 : (save.vol / 100) * 0.6;
+    }
+
+    function playTone(freq, type = 'sine', dur = 0.25, vol = 0.12, slideTo = null) {
+      if (!audioCtx || save.muted) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      } catch (_) {}
+    }
+
+    const CIPHER_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+    const REALM_SCALES = [
+      [293.66, 329.63, 392.00, 440.00, 523.25, 587.33], // Kyoto Pentatonic
+      [220.00, 233.08, 277.18, 293.66, 329.63, 440.00], // Solaria Phrygian
+      [246.94, 293.66, 329.63, 369.99, 440.00, 493.88], // Veridia Harp
+      [329.63, 392.00, 440.00, 493.88, 587.33, 659.25], // Cryos Crystal
+      [146.83, 164.81, 174.61, 220.00, 233.08, 293.66]  // Eclipse Deep
+    ];
+
+    function sfxBolt() { playTone(620, 'triangle', 0.12, 0.10, 280); }
+    function sfxNova() { playTone(180, 'sawtooth', 0.45, 0.14, 520); playTone(520, 'sine', 0.5, 0.10, 240); }
+    function sfxHit(crit) { playTone(crit ? 980 : 420, 'triangle', 0.10, 0.11, crit ? 1320 : 210); }
+    function sfxDash() { playTone(260, 'sine', 0.18, 0.11, 740); }
+    function sfxJump() { playTone(220, 'sine', 0.14, 0.09, 440); }
+    function sfxShrine() { [392, 493.88, 587.33, 783.99].forEach((f, idx) => setTimeout(() => playTone(f, 'sine', 0.55, 0.11), idx * 75)); }
+    function sfxVictory() { [261.63, 329.63, 392, 523.25, 659.25].forEach((f, idx) => setTimeout(() => playTone(f, 'triangle', 0.6, 0.12), idx * 90)); }
+    function sfxClick() { playTone(740, 'sine', 0.05, 0.06, 880); }
+    function sfxDamage() { playTone(125, 'sawtooth', 0.28, 0.16, 55); }
+    function sfxCompanion() { playTone(523.25, 'sine', 0.35, 0.12, 880); setTimeout(() => playTone(659.25, 'triangle', 0.4, 0.10, 1046.5), 110); }
+
+    function updateAmbience(dt, realmId) {
+      if (!audioCtx || save.muted) return;
+      ambTimer -= dt;
+      if (ambTimer <= 0) {
+        const sc = REALM_SCALES[realmId % 5];
+        const f = sc[Math.floor(Math.random() * sc.length)] * (Math.random() < 0.3 ? 0.5 : 1);
+        const type = realmId === 4 ? 'sawtooth' : (realmId === 1 ? 'triangle' : 'sine');
+        playTone(f, type, 1.9, realmId === 4 ? 0.028 : 0.038);
+        ambTimer = 1.4 + Math.random() * 1.4;
+      }
+    }
+
+    // =========================================================================
+    // 4. THREE.JS CORE SCENE, CAMERA, RENDERER & DETERMINISTIC TERRAIN
+    // =========================================================================
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(save.fov, window.innerWidth / window.innerHeight, 0.1, 420);
+    scene.add(camera);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    container.appendChild(renderer.domElement);
+
+    function applyGraphicsQuality() {
+      const native = window.devicePixelRatio || 1;
+      const dpr = save.quality === 'smooth' ? Math.min(native, 1.25) : (save.quality === 'high' ? Math.min(native, 1.6) : Math.min(native, 2.0));
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.fov = save.fov;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', applyGraphicsQuality);
+    applyGraphicsQuality();
+
+    // Deterministic terrain heightmap for all 5 realms (~220m x 220m)
+    function getTerrainHeight(x, z, realmId) {
+      const dist = Math.hypot(x, z);
+      // Keep central sanctum plaza flat & smooth
+      const centerFlat = THREE.MathUtils.smoothstep(dist, 8, 26);
+      let h = 0;
+      if (realmId === 0) {
+        // Kyoto terraced shrine island
+        h = (Math.sin(x * 0.045) * Math.cos(z * 0.045) * 3.8 + Math.sin(x * 0.11 + z * 0.08) * 1.1) * centerFlat;
+      } else if (realmId === 1) {
+        // Solaria sweeping dunes
+        h = (Math.sin(x * 0.04 + z * 0.02) * 5.2 + Math.cos(z * 0.06) * 2.2) * centerFlat;
+      } else if (realmId === 2) {
+        // Veridia rolling forest mounds
+        h = (Math.sin(x * 0.05) * Math.sin(z * 0.05) * 4.5 + Math.cos(x * 0.09 - z * 0.07) * 1.6) * centerFlat;
+      } else if (realmId === 3) {
+        // Cryos glacier valley
+        h = (Math.abs(Math.sin(x * 0.035)) * 4.8 + Math.cos(z * 0.045) * 2.6) * centerFlat;
+      } else {
+        // Obsidian volcanic spires
+        h = (Math.sin(x * 0.055) * Math.cos(z * 0.055) * 5.5 + Math.sin(dist * 0.08) * 1.8) * centerFlat;
+      }
+      return h;
+    }
+
+    // Procedural canvas-baked terrain texture per realm
+    function createTerrainTexture(realm) {
+      const s = 512;
+      const c = document.createElement('canvas');
+      c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = realm.groundA;
+      ctx.fillRect(0, 0, s, s);
+
+      // Organic noise speckles
+      for (let i = 0; i < 3200; i++) {
+        ctx.fillStyle = i % 2 === 0 ? realm.groundB : 'rgba(255,255,255,0.04)';
+        ctx.fillRect(Math.random() * s, Math.random() * s, 3 + Math.random() * 6, 3 + Math.random() * 6);
+      }
+      // Subtle runic architectural grid
+      ctx.strokeStyle = realm.id === 4 ? 'rgba(255,190,68,0.22)' : 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i <= s; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(22, 22);
+      return tex;
+    }
+
+    // =========================================================================
+    // 5. WORLD BUILDER (5 DISTINCT 3D REALMS WITH CLEAN DISPOSAL)
+    // =========================================================================
+    let worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+    let ambientParticles = null;
+    let skyMesh = null;
+    let realmAnimatedProps = [];
+    let activeRealmId = -1;
+
+    const hemiLight = new THREE.HemisphereLight('#ffffff', '#222233', 0.95);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight('#fff2cc', 1.75);
+    dirLight.position.set(45, 75, 35);
+    scene.add(dirLight);
+
+    function disposeGroup(group) {
+      group.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach(m => {
+            if (m.map) m.map.dispose();
+            m.dispose();
+          });
+        }
+      });
+      while (group.children.length) group.remove(group.children[0]);
+    }
+
+    function buildRealm(realmId) {
+      if (activeRealmId === realmId) return;
+      activeRealmId = realmId;
+      disposeGroup(worldGroup);
+      realmAnimatedProps = [];
+
+      const realm = REALMS[realmId];
+      scene.fog = new THREE.FogExp2(realm.fog, realm.fogDensity);
+      hemiLight.color.set(realm.sun);
+      hemiLight.groundColor.set(realm.amb);
+      dirLight.color.set(realm.sun);
+
+      // 1. Procedural Sky Dome with Celestial Body
+      const skyGeo = new THREE.SphereGeometry(290, 24, 16);
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          uTop: { value: new THREE.Color(realm.skyTop) },
+          uMid: { value: new THREE.Color(realm.skyMid) },
+          uBot: { value: new THREE.Color(realm.skyBot) },
+          uSun: { value: new THREE.Color(realm.sun) },
+          uEclipse: { value: realmId === 4 ? 1.0 : 0.0 },
+          uAurora: { value: realmId === 3 ? 1.0 : 0.0 },
+          uTime: { value: 0 }
+        },
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTop, uMid, uBot, uSun;
+          uniform float uEclipse, uAurora, uTime;
+          varying vec3 vDir;
+          void main() {
+            float y = clamp(vDir.y, 0.0, 1.0);
+            vec3 col = mix(uBot, uMid, smoothstep(0.0, 0.35, y));
+            col = mix(col, uTop, smoothstep(0.28, 0.88, y));
+            vec3 sunDir = normalize(vec3(0.35, 0.28, -0.89));
+            float sd = max(dot(normalize(vDir), sunDir), 0.0);
+            if (uEclipse > 0.5) {
+              float corona = pow(sd, 18.0) * 1.2 + smoothstep(0.992, 0.996, sd) * 2.2;
+              float hole = smoothstep(0.9955, 0.997, sd);
+              col = mix(col + uSun * corona, vec3(0.01, 0.005, 0.015), hole);
+            } else {
+              col += uSun * (pow(sd, 12.0) * 0.65 + smoothstep(0.996, 0.999, sd) * 2.0);
+            }
+            if (uAurora > 0.5 && y > 0.12) {
+              float wave = sin(vDir.x * 8.0 + uTime * 0.6) * 0.5 + 0.5;
+              float band = exp(-abs(y - 0.38 - wave * 0.12) * 16.0);
+              col += mix(vec3(0.15, 0.95, 0.65), vec3(0.65, 0.35, 0.98), wave) * band * 0.55;
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      skyMesh = new THREE.Mesh(skyGeo, skyMat);
+      worldGroup.add(skyMesh);
+
+      // 2. 220m x 220m Heightmapped Terrain
+      const tGeo = new THREE.PlaneGeometry(220, 220, 56, 56);
+      tGeo.rotateX(-Math.PI / 2);
+      const pos = tGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setY(i, getTerrainHeight(pos.getX(i), pos.getZ(i), realmId));
+      }
+      tGeo.computeVertexNormals();
+      const tMat = new THREE.MeshStandardMaterial({
+        map: createTerrainTexture(realm),
+        roughness: realmId === 3 ? 0.28 : 0.72,
+        metalness: realmId === 4 ? 0.35 : 0.12
+      });
+      worldGroup.add(new THREE.Mesh(tGeo, tMat));
+
+      // 3. Central Ceremonial Sanctuary Altar Pedestal
+      const altarMat = new THREE.MeshStandardMaterial({ color: '#1b2030', roughness: 0.35, metalness: 0.6 });
+      const altar = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 5.4, 0.6, 24), altarMat);
+      altar.position.set(0, 0.2, 0);
+      worldGroup.add(altar);
+
+      const ringMat = new THREE.MeshBasicMaterial({ color: realm.accent, transparent: true, opacity: 0.8 });
+      const altarRing = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.08, 8, 48), ringMat);
+      altarRing.rotation.x = Math.PI / 2;
+      altarRing.position.set(0, 0.52, 0);
+      worldGroup.add(altarRing);
+
+      // 4. Realm-Specific Landmarks (Compact & Instanced for Mobile 60+ FPS)
+      const landmarkMat = new THREE.MeshStandardMaterial({
+        color: realmId === 0 ? '#c82820' : (realmId === 1 ? '#1c1917' : (realmId === 2 ? '#0f3d3e' : (realmId === 3 ? '#bae6fd' : '#18141c'))),
+        roughness: realmId === 3 ? 0.15 : 0.45,
+        metalness: realmId === 3 ? 0.25 : 0.55
+      });
+      const glowMat = new THREE.MeshBasicMaterial({ color: realm.accent });
+
+      for (let i = 0; i < 28; i++) {
+        const ang = (i / 28) * Math.PI * 2 + (i % 3) * 0.15;
+        const rad = 18 + ((i * 19) % 72);
+        const lx = Math.cos(ang) * rad;
+        const lz = Math.sin(ang) * rad;
+        const ly = getTerrainHeight(lx, lz, realmId);
+
+        if (realmId === 0) {
+          // Kyoto Vermilion Torii Gates & Stylized Sakura Trees
+          if (i % 3 === 0) {
+            const g = new THREE.Group();
+            g.position.set(lx, ly, lz);
+            g.lookAt(0, ly, 0);
+            const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 5.2, 8), landmarkMat); p1.position.set(-2.1, 2.6, 0);
+            const p2 = p1.clone(); p2.position.x = 2.1;
+            const top = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 0.52), landmarkMat); top.position.y = 5.1;
+            g.add(p1, p2, top);
+            worldGroup.add(g);
+          } else {
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 4.2, 7), new THREE.MeshStandardMaterial({ color: '#3b2420' }));
+            trunk.position.set(lx, ly + 2.1, lz);
+            const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4, 1), new THREE.MeshStandardMaterial({ color: '#f9a8d4', roughness: 0.7 }));
+            crown.position.set(lx, ly + 4.8, lz);
+            worldGroup.add(trunk, crown);
+          }
+        } else if (realmId === 1) {
+          // Solaria Black-Basalt Obelisks with Gold Bands
+          const h = 7 + (i % 5) * 2.5;
+          const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.3, h, 4), landmarkMat);
+          ob.position.set(lx, ly + h * 0.5, lz);
+          const band = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.35, 1.7), glowMat);
+          band.position.set(lx, ly + h * 0.65, lz);
+          worldGroup.add(ob, band);
+        } else if (realmId === 2) {
+          // Veridia Bioluminescent Crystal-Bark Trees & Glowing Mushrooms
+          const h = 6 + (i % 4) * 2.2;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, h, 7), landmarkMat);
+          stem.position.set(lx, ly + h * 0.5, lz);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.8, 7), new THREE.MeshStandardMaterial({ color: '#0d9488', emissive: '#14b8a6', emissiveIntensity: 0.45 }));
+          cap.position.set(lx, ly + h, lz);
+          worldGroup.add(stem, cap);
+        } else if (realmId === 3) {
+          // Cryos Translucent Crystalline Ice Spires
+          const h = 8 + (i % 5) * 3.0;
+          const spire = new THREE.Mesh(new THREE.ConeGeometry(1.6, h, 6), new THREE.MeshStandardMaterial({ color: '#bae6fd', emissive: '#0284c7', emissiveIntensity: 0.25, roughness: 0.15, metalness: 0.4 }));
+          spire.position.set(lx, ly + h * 0.5, lz);
+          worldGroup.add(spire);
+        } else {
+          // Obsidian Eclipse Floating Monoliths with Molten Trim
+          const h = 7 + (i % 4) * 2.6;
+          const mono = new THREE.Mesh(new THREE.BoxGeometry(2.2, h, 2.2), landmarkMat);
+          mono.position.set(lx, ly + h * 0.5 + 1.8, lz);
+          const seam = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.24, 2.3), glowMat);
+          seam.position.set(lx, ly + h * 0.5 + 1.8, lz);
+          worldGroup.add(mono, seam);
+          realmAnimatedProps.push({ mesh: mono, baseY: mono.position.y, phase: i });
+        }
+      }
+
+      // Overhead Rotating Golden Astrolabe Ring in Solaria & Eclipse
+      if (realmId === 1 || realmId === 4) {
+        const bigRing = new THREE.Mesh(new THREE.TorusGeometry(26, 0.35, 10, 64), glowMat);
+        bigRing.position.set(0, 32, -25);
+        bigRing.rotation.x = 0.55;
+        worldGroup.add(bigRing);
+        realmAnimatedProps.push({ mesh: bigRing, rotZ: 0.22 });
+      }
+
+      // 5. Ambient Floating Particles (Petals / Sun-Motes / Fireflies / Snow / Embers)
+      const pCount = save.quality === 'smooth' ? 160 : 280;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 140;
+        pPos[i * 3 + 1] = 1 + Math.random() * 24;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 140;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: realm.particle, size: 0.42, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+      ambientParticles = new THREE.Points(pGeo, pMat);
+      worldGroup.add(ambientParticles);
+    }
+
+    // =========================================================================
+    // 6. ARTICULATED 3D HERO (MALE & FEMALE + 8 OUTFITS) & FPP VIEWMODEL
+    // =========================================================================
+    const heroGroup = new THREE.Group();
+    scene.add(heroGroup);
+
+    const fpViewmodel = new THREE.Group();
+    camera.add(fpViewmodel);
+    let fpRightArm = null;
+    let fpCompassOrb = null;
+
+    function rebuildHeroVisuals() {
+      disposeGroup(heroGroup);
+      disposeGroup(fpViewmodel);
+
+      const outfit = OUTFITS[save.outfitId] || OUTFITS[0];
+      const isFemale = save.gender === 'female';
+      const primaryMat = new THREE.MeshStandardMaterial({ color: outfit.primary, roughness: 0.38, metalness: 0.35 });
+      const secMat = new THREE.MeshStandardMaterial({ color: outfit.secondary, roughness: 0.32, metalness: 0.45 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: outfit.trim, emissive: save.glowColor, emissiveIntensity: 0.55, metalness: 0.7, roughness: 0.25 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: '#e6c2a8', roughness: 0.65 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: save.hairColor, roughness: 0.55 });
+
+      // Full 3D Articulated Hero Body (for Sanctuary Diorama & 3rd-Person Mode)
+      const shoulderW = isFemale ? 0.52 : 0.68;
+      const waistW = isFemale ? 0.34 : 0.46;
+
+      // Legs
+      [-0.16, 0.16].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.85, 8), secMat);
+        leg.position.set(lx, 0.42, 0);
+        heroGroup.add(leg);
+      });
+      // Torso & Coat
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW * 0.5, waistW * 0.5, 0.78, 8), primaryMat);
+      torso.position.set(0, 1.22, 0);
+      heroGroup.add(torso);
+      // Flowing Cape / Mantle
+      const cape = new THREE.Mesh(new THREE.BoxGeometry(shoulderW * 0.92, 1.05, 0.08), secMat);
+      cape.position.set(0, 1.05, -0.22);
+      cape.rotation.x = 0.14;
+      heroGroup.add(cape);
+      // Glowing Pauldrons
+      [-shoulderW * 0.55, shoulderW * 0.55].forEach(px => {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), trimMat);
+        p.position.set(px, 1.54, 0);
+        heroGroup.add(p);
+      });
+      // Head & Stylized Hair
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), skinMat);
+      head.position.set(0, 1.82, 0);
+      heroGroup.add(head);
+
+      const hair = new THREE.Mesh(
+        isFemale ? new THREE.ConeGeometry(0.27, 0.52, 8) : new THREE.DodecahedronGeometry(0.24, 0),
+        hairMat
+      );
+      hair.position.set(0, isFemale ? 1.88 : 1.92, -0.05);
+      heroGroup.add(hair);
+
+      // Celestial Archon Halo / Light Wings (Outfit #7) or Oracle Halo (#5)
+      if (outfit.id === 5 || outfit.id === 7) {
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 8, 32), trimMat);
+        halo.position.set(0, 2.02, -0.18);
+        heroGroup.add(halo);
+      }
+      // Hero Weapon in Right Hand
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.15, 0.12), trimMat);
+      blade.position.set(shoulderW * 0.65, 1.15, 0.35);
+      blade.rotation.x = 0.45;
+      heroGroup.add(blade);
+
+      // FIRST-PERSON VIEWMODEL (Attached to Camera)
+      fpRightArm = new THREE.Group();
+      fpRightArm.position.set(0.34, -0.32, -0.58);
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.42, 8), primaryMat);
+      sleeve.rotation.x = Math.PI / 2;
+      sleeve.position.z = 0.16;
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.08, 8), secMat);
+      cuff.rotation.x = Math.PI / 2;
+      const fpBlade = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), trimMat);
+      fpBlade.scale.set(0.45, 0.45, 4.2);
+      fpBlade.position.set(0, 0.04, -0.28);
+      fpRightArm.add(sleeve, cuff, fpBlade);
+      fpViewmodel.add(fpRightArm);
+
+      // Left Hand Floating Spirit Compass Orb
+      fpCompassOrb = new THREE.Group();
+      fpCompassOrb.position.set(-0.36, -0.28, -0.56);
+      const orbCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.055, 1), trimMat);
+      const orbRing = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 8, 24), new THREE.MeshBasicMaterial({ color: save.glowColor }));
+      fpCompassOrb.add(orbCore, orbRing);
+      fpViewmodel.add(fpCompassOrb);
+    }
+
+    // =========================================================================
+    // 7. SIX ARTICULATED 3D ANIMAL COMPANIONS
+    // =========================================================================
+    const companionGroup = new THREE.Group();
+    scene.add(companionGroup);
+    let compWings = [];
+    let compTails = [];
+
+    function rebuildCompanionVisuals() {
+      disposeGroup(companionGroup);
+      compWings = [];
+      compTails = [];
+
+      const comp = COMPANIONS.find(c => c.id === save.companionId) || COMPANIONS[0];
+      const bodyMat = new THREE.MeshStandardMaterial({ color: comp.color, roughness: 0.35, metalness: 0.25 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: comp.accent });
+
+      if (comp.id === 'falcon' || comp.id === 'owl') {
+        // Soaring Bird Companion
+        const body = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.85, 7), bodyMat);
+        body.rotation.x = Math.PI / 2;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), bodyMat);
+        head.position.set(0, 0.08, 0.42);
+        companionGroup.add(body, head);
+        [-1, 1].forEach(side => {
+          const wPivot = new THREE.Group();
+          wPivot.position.set(side * 0.16, 0.05, 0.05);
+          const wing = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.34), glowMat);
+          wing.position.x = side * 0.42;
+          wPivot.add(wing);
+          companionGroup.add(wPivot);
+          compWings.push({ pivot: wPivot, side });
+        });
+      } else if (comp.id === 'dragon') {
+        // Undulating Miniature Eastern Sky-Dragon
+        for (let i = 0; i < 6; i++) {
+          const seg = new THREE.Mesh(new THREE.OctahedronGeometry(0.22 - i * 0.025, 0), i % 2 === 0 ? bodyMat : glowMat);
+          seg.position.set(0, 0, -i * 0.32);
+          companionGroup.add(seg);
+          compTails.push(seg);
+        }
+      } else {
+        // Quadruped Spirit Animal (Kitsune, Aether Wolf, Kuro Panther)
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.88), bodyMat);
+        body.position.y = 0.48;
+        const head = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.44, 6), bodyMat);
+        head.rotation.x = Math.PI / 2;
+        head.position.set(0, 0.68, 0.56);
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.035), glowMat); eyeL.position.set(-0.08, 0.72, 0.68);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.08;
+        companionGroup.add(body, head, eyeL, eyeR);
+
+        // 4 Legs
+        [[-0.14, 0.28], [0.14, 0.28], [-0.14, -0.28], [0.14, -0.28]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.045, 0.45, 6), bodyMat);
+          leg.position.set(lx, 0.22, lz);
+          companionGroup.add(leg);
+        });
+
+        // Glowing Multi-Tails for Kitsune or Single Tail for Wolf/Panther
+        const tailCount = comp.id === 'kitsune' ? 3 : 1;
+        for (let t = 0; t < tailCount; t++) {
+          const tail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.72, 6), glowMat);
+          tail.rotation.x = -0.9;
+          tail.rotation.z = (t - (tailCount - 1) / 2) * 0.42;
+          tail.position.set((t - (tailCount - 1) / 2) * 0.14, 0.62, -0.62);
+          companionGroup.add(tail);
+          compTails.push(tail);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. GAMEPLAY STATE, MISSION ENTITIES, COMBAT & 8 ARCHETYPES
+    // =========================================================================
+    let appMode = 'hub'; // 'hub' | 'showcase' | 'briefing' | 'playing' | 'paused' | 'result'
+    let camMode = '1st'; // '1st' | '3rd'
+    let activeMission = MISSIONS[0];
+    let selectedAtlasMission = MISSIONS[0];
+    let activeAtlasAct = 0;
+
+    const missionGroup = new THREE.Group();
+    scene.add(missionGroup);
+
+    const player = {
+      pos: new THREE.Vector3(0, 2, 10),
+      vel: new THREE.Vector3(),
+      yaw: 0,
+      pitch: 0,
+      onGround: true,
+      jumpsLeft: 2,
+      hp: 100, maxHp: 100,
+      en: 100, maxEn: 100,
+      fireCd: 0, novaCd: 0, dashCd: 0, dashTimer: 0,
+      compCd: 0, veilTimer: 0, frostTimer: 0, speedBuffTimer: 0, dmgBuffTimer: 0,
+      recoil: 0,
+      carryingLantern: false
+    };
+
+    let enemies = [];
+    let projectiles = [];
+    let objectives = [];
+    let fxList = [];
+    let boss = null;
+    let missionProgress = 0;
+    let missionGoal = 3;
+    let missionTimeLeft = 0;
+    let missionElapsed = 0;
+    let cipherSeq = [];
+    let cipherIndex = 0;
+    let nearbyInteractable = null;
+
+    function getOutfitBonus(key, fallback = 1.0) {
+      const o = OUTFITS[save.outfitId] || OUTFITS[0];
+      if (o.stat.all) return key === 'dash' || key === 'fire' ? 0.90 : 1.10;
+      return o.stat[key] || fallback;
+    }
+
+    function clearMissionEntities() {
+      disposeGroup(missionGroup);
+      enemies = [];
+      projectiles = [];
+      objectives = [];
+      fxList = [];
+      boss = null;
+      nearbyInteractable = null;
+      player.carryingLantern = false;
+      document.getElementById('boss-bar-wrap').classList.remove('active');
+      document.getElementById('btn-interact').classList.remove('visible');
+    }
+
+    function spawnEnemy(x, z, kind = 'wraith', hpScale = 1.0) {
+      const y = getTerrainHeight(x, z, activeMission.realmId) + (kind === 'wraith' ? 2.4 : 1.4);
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+
+      const isGolem = kind === 'golem';
+      const bodyCol = isGolem ? '#1e1b24' : (kind === 'obelisk' ? '#27272a' : '#31102f');
+      const coreCol = isGolem ? '#ff6b35' : '#ff3366';
+
+      const body = new THREE.Mesh(
+        isGolem ? new THREE.BoxGeometry(1.7, 2.4, 1.4) : new THREE.OctahedronGeometry(0.95, 0),
+        new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.35, metalness: 0.6 })
+      );
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: coreCol }));
+      core.position.z = 0.5;
+      g.add(body, core);
+      missionGroup.add(g);
+
+      const maxHp = Math.round((isGolem ? 95 : 48) * hpScale);
+      enemies.push({
+        mesh: g, kind, hp: maxHp, maxHp,
+        speed: isGolem ? 4.2 : (kind === 'obelisk' ? 0 : 7.2),
+        shootCd: 1.5 + Math.random() * 1.5,
+        stunTimer: 0
+      });
+    }
+
+    function spawnBoss(mission) {
+      const x = 0, z = -34;
+      const y = getTerrainHeight(x, z, mission.realmId) + 4.8;
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+
+      const coreMesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(2.8, 1),
+        new THREE.MeshStandardMaterial({ color: '#140b14', emissive: '#ff2a55', emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.8 })
+      );
+      const crown = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.24, 10, 36), new THREE.MeshBasicMaterial({ color: '#ffbe44' }));
+      crown.rotation.x = Math.PI / 2;
+      g.add(coreMesh, crown);
+
+      // Orbiting Shield Crystals you must shatter first
+      const shieldCrystals = [];
+      const shieldCount = mission.isFinalBoss ? 5 : (mission.isActBoss ? 4 : 3);
+      for (let i = 0; i < shieldCount; i++) {
+        const sc = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), new THREE.MeshBasicMaterial({ color: '#38f2ff' }));
+        g.add(sc);
+        shieldCrystals.push({ mesh: sc, alive: true, angle: (i / shieldCount) * Math.PI * 2 });
+      }
+      missionGroup.add(g);
+
+      const maxHp = 260 + mission.id * 9;
+      boss = {
+        mesh: g, hp: maxHp, maxHp, shields: shieldCrystals,
+        attackCd: 2.5, shockwaveCd: 5.0
+      };
+      document.getElementById('boss-name').textContent = mission.title.toUpperCase();
+      document.getElementById('boss-bar-wrap').classList.add('active');
+      updateBossHUD();
+    }
+
+    function updateBossHUD() {
+      if (!boss) return;
+      const aliveS = boss.shields.filter(s => s.alive).length;
+      document.getElementById('boss-shield-tag').textContent = aliveS > 0 ? `SHIELD CRYSTALS: ${aliveS}` : 'CORE EXPOSED!';
+      document.getElementById('boss-hp-fill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+    }
+
+    function setupMission(mission) {
+      activeMission = mission;
+      buildRealm(mission.realmId);
+      clearMissionEntities();
+
+      // Reset Player
+      const hpMult = getOutfitBonus('hp', 1.0);
+      player.maxHp = Math.round(100 * hpMult);
+      player.hp = player.maxHp;
+      player.en = player.maxEn;
+      player.pos.set(0, getTerrainHeight(0, 12, mission.realmId) + 1.8, 12);
+      player.vel.set(0, 0, 0);
+      player.yaw = 0;
+      player.pitch = 0;
+      player.compCd = 0;
+      player.veilTimer = player.frostTimer = player.speedBuffTimer = player.dmgBuffTimer = 0;
+
+      missionProgress = 0;
+      missionElapsed = 0;
+      missionTimeLeft = (mission.archetype === 'harvest' || mission.archetype === 'rings' || mission.modifier === 'Timed Trial')
+        ? Math.max(55, 110 - mission.stars * 8) : 0;
+
+      const hpScale = 0.85 + mission.stars * 0.25 + (mission.id * 0.008);
+      const countBase = 3 + Math.min(4, Math.floor(mission.stars * 0.8));
+
+      // Build Objectives for each of the 8 Mission Archetypes
+      if (mission.archetype === 'shrines') {
+        missionGoal = countBase;
+        for (let i = 0; i < missionGoal; i++) {
+          const a = (i / missionGoal) * Math.PI * 2 + 0.4;
+          const r = 24 + (i % 2) * 16;
+          const sx = Math.cos(a) * r, sz = Math.sin(a) * r;
+          const sy = getTerrainHeight(sx, sz, mission.realmId);
+          const g = new THREE.Group();
+          g.position.set(sx, sy, sz);
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.4, 1.4, 8), new THREE.MeshStandardMaterial({ color: '#1e2436' }));
+          ped.position.y = 0.7;
+          const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.7, 0), new THREE.MeshBasicMaterial({ color: '#ffbe44' }));
+          crystal.position.y = 2.4;
+          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 28, 8), new THREE.MeshBasicMaterial({ color: '#ffbe44', transparent: true, opacity: 0.28 }));
+          beam.position.y = 14;
+          g.add(ped, crystal, beam);
+          missionGroup.add(g);
+          objectives.push({ type: 'shrine', mesh: g, crystal, beam, x: sx, z: sz, done: false });
+        }
+        // Guard sentinels
+        for (let e = 0; e < 2 + mission.stars; e++) spawnEnemy((Math.random() - 0.5) * 55, -10 - Math.random() * 35, e % 2 === 0 ? 'wraith' : 'golem', hpScale);
+
+      } else if (mission.archetype === 'purge') {
+        missionGoal = 5 + mission.stars * 2;
+        for (let e = 0; e < missionGoal; e++) {
+          const a = (e / missionGoal) * Math.PI * 2;
+          const r = 22 + Math.random() * 28;
+          spawnEnemy(Math.cos(a) * r, Math.sin(a) * r, e % 3 === 0 ? 'golem' : (e % 3 === 1 ? 'obelisk' : 'wraith'), hpScale);
+        }
+
+      } else if (mission.archetype === 'harvest') {
+        missionGoal = 6 + mission.stars * 2;
+        for (let i = 0; i < missionGoal; i++) {
+          const a = (i / missionGoal) * Math.PI * 2;
+          const r = 16 + (i % 3) * 14;
+          const cx = Math.cos(a) * r, cz = Math.sin(a) * r;
+          const cy = getTerrainHeight(cx, cz, mission.realmId) + 2.0 + (i % 2) * 1.4;
+          const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: '#38f2ff' }));
+          mesh.position.set(cx, cy, cz);
+          missionGroup.add(mesh);
+          objectives.push({ type: 'crystal', mesh, x: cx, z: cz, done: false });
+        }
+        for (let e = 0; e < 3; e++) spawnEnemy((Math.random() - 0.5) * 45, -20, 'wraith', hpScale);
+
+      } else if (mission.archetype === 'rift') {
+        missionGoal = 100; // Charge to 100%
+        const rx = 0, rz = -22, ry = getTerrainHeight(rx, rz, mission.realmId);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.22, 8, 48), new THREE.MeshBasicMaterial({ color: '#a855f7' }));
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(rx, ry + 0.3, rz);
+        missionGroup.add(ring);
+        objectives.push({ type: 'rift', mesh: ring, x: rx, z: rz, done: false });
+        for (let e = 0; e < 4 + mission.stars; e++) spawnEnemy((Math.random() - 0.5) * 40, rz + (Math.random() - 0.5) * 35, 'wraith', hpScale);
+
+      } else if (mission.archetype === 'rings') {
+        missionGoal = 6 + mission.stars;
+        for (let i = 0; i < missionGoal; i++) {
+          const rx = Math.sin(i * 0.85) * 18;
+          const rz = -10 - i * 11;
+          const ry = getTerrainHeight(rx, rz, mission.realmId) + 2.5 + (i % 2) * 1.8;
+          const mesh = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.18, 8, 28), new THREE.MeshBasicMaterial({ color: i === 0 ? '#ffbe44' : '#38f2ff' }));
+          mesh.position.set(rx, ry, rz);
+          mesh.visible = i === 0;
+          missionGroup.add(mesh);
+          objectives.push({ type: 'ring', mesh, x: rx, z: rz, index: i, done: false });
+        }
+
+      } else if (mission.archetype === 'cipher') {
+        const pillars = Math.min(6, 3 + Math.floor(mission.stars * 0.7));
+        missionGoal = pillars;
+        cipherSeq = [];
+        cipherIndex = 0;
+        for (let i = 0; i < pillars; i++) cipherSeq.push(i);
+        cipherSeq.sort(() => Math.random() - 0.5);
+
+        for (let i = 0; i < pillars; i++) {
+          const a = (i / pillars) * Math.PI * 2;
+          const px = Math.cos(a) * 14, pz = -16 + Math.sin(a) * 14;
+          const py = getTerrainHeight(px, pz, mission.realmId);
+          const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.8, 4.2, 6), new THREE.MeshStandardMaterial({ color: '#1e293b', emissive: '#38f2ff', emissiveIntensity: 0.25 }));
+          mesh.position.set(px, py + 2.1, pz);
+          missionGroup.add(mesh);
+          objectives.push({ type: 'pillar', mesh, x: px, z: pz, id: i, done: false });
+        }
+        // Play initial sequence hint
+        setTimeout(() => playCipherSequence(), 900);
+
+      } else if (mission.archetype === 'extraction') {
+        missionGoal = 2; // 1: Pick up Relic, 2: Deliver to Altar
+        const lx = 0, lz = -46, ly = getTerrainHeight(lx, lz, mission.realmId);
+        const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshBasicMaterial({ color: '#ffbe44' }));
+        lantern.position.set(lx, ly + 2.2, lz);
+        missionGroup.add(lantern);
+        objectives.push({ type: 'lantern', mesh: lantern, x: lx, z: lz, done: false });
+        for (let e = 0; e < 4 + mission.stars; e++) spawnEnemy((Math.random() - 0.5) * 32, -26 - Math.random() * 24, 'golem', hpScale);
+
+      } else if (mission.archetype === 'boss') {
+        missionGoal = 1;
+        spawnBoss(mission);
+      }
+
+      updateObjectiveHUD();
+      showOracleBanner(mission.oracle);
+    }
+
+    function playCipherSequence() {
+      cipherSeq.forEach((pId, step) => {
+        setTimeout(() => {
+          const obj = objectives.find(o => o.type === 'pillar' && o.id === pId);
+          if (obj && obj.mesh) {
+            obj.mesh.material.emissive.set('#ffbe44');
+            obj.mesh.material.emissiveIntensity = 1.8;
+            playTone(CIPHER_NOTES[pId % CIPHER_NOTES.length], 'sine', 0.45, 0.14);
+            setTimeout(() => {
+              if (obj.mesh) {
+                obj.mesh.material.emissive.set(obj.done ? '#34d399' : '#38f2ff');
+                obj.mesh.material.emissiveIntensity = obj.done ? 0.9 : 0.25;
+              }
+            }, 420);
+          }
+        }, step * 650);
+      });
+    }
+
+    function updateObjectiveHUD() {
+      document.getElementById('hud-mcode').textContent = `${activeMission.code} · ${activeMission.archName.toUpperCase()}`;
+      const el = document.getElementById('hud-obj');
+      if (activeMission.archetype === 'shrines') el.textContent = `Attune Shrines: ${missionProgress} / ${missionGoal}`;
+      else if (activeMission.archetype === 'purge') el.textContent = `Purge Sentinels: ${missionProgress} / ${missionGoal}`;
+      else if (activeMission.archetype === 'harvest') el.textContent = `Harvest Crystals: ${missionProgress} / ${missionGoal}`;
+      else if (activeMission.archetype === 'rift') el.textContent = `Seal Rift Zone: ${Math.floor(missionProgress)}%`;
+      else if (activeMission.archetype === 'rings') el.textContent = `Chrono Rings: ${missionProgress} / ${missionGoal}`;
+      else if (activeMission.archetype === 'cipher') el.textContent = `Harmonic Pillars: ${cipherIndex} / ${missionGoal}`;
+      else if (activeMission.archetype === 'extraction') el.textContent = player.carryingLantern ? 'Deliver Lantern to Central Altar!' : 'Retrieve Radiant Lantern';
+      else el.textContent = 'Defeat the Sovereign Boss';
+
+      const timerEl = document.getElementById('hud-timer');
+      if (missionTimeLeft > 0) {
+        timerEl.style.display = 'block';
+        const m = Math.floor(missionTimeLeft / 60);
+        const s = Math.floor(missionTimeLeft % 60);
+        timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      } else {
+        timerEl.style.display = 'none';
+      }
+    }
+
+    // =========================================================================
+    // 9. COMBAT ACTIONS (CAST BOLT, NOVA, DASH, JUMP, COMPANION SKILL, INTERACT)
+    // =========================================================================
+    function spawnFXRing(pos, color, maxScale = 8) {
+      const m = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.75, 28), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.copy(pos);
+      missionGroup.add(m);
+      fxList.push({ mesh: m, life: 0.55, maxLife: 0.55, maxScale });
+    }
+
+    function castAetherBolt() {
+      if (appMode !== 'playing' || player.fireCd > 0) return;
+      initAudio();
+      player.fireCd = 0.20 * getOutfitBonus('fire', 1.0);
+      player.recoil = 1.0;
+      sfxBolt();
+
+      const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+      // Gentle mobile aim-assist magnetism toward nearest enemy/boss in crosshair cone
+      let bestTarget = null, bestDot = 0.92;
+      enemies.forEach(e => {
+        const toE = e.mesh.position.clone().sub(camera.position).normalize();
+        const d = dir.dot(toE);
+        if (d > bestDot) { bestDot = d; bestTarget = toE; }
+      });
+      if (boss) {
+        const toB = boss.mesh.position.clone().sub(camera.position).normalize();
+        if (dir.dot(toB) > bestDot) bestTarget = toB;
+      }
+      if (bestTarget) dir.lerp(bestTarget, 0.65).normalize();
+
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshBasicMaterial({ color: save.glowColor }));
+      mesh.position.copy(camera.position).addScaledVector(dir, 1.1);
+      missionGroup.add(mesh);
+
+      const dmg = 26 * getOutfitBonus('dmg', 1.0) * (player.dmgBuffTimer > 0 ? 1.45 : 1.0);
+      projectiles.push({ mesh, vel: dir.multiplyScalar(58), fromPlayer: true, dmg, life: 2.2 });
+    }
+
+    function castNova() {
+      if (appMode !== 'playing' || player.novaCd > 0 || player.en < 30) return;
+      initAudio();
+      player.en -= 30;
+      player.novaCd = 2.8;
+      sfxNova();
+      const radius = 14 * getOutfitBonus('nova', 1.0);
+      spawnFXRing(new THREE.Vector3(player.pos.x, player.pos.y - 1.2, player.pos.z), save.glowColor, radius);
+
+      const dmg = 55 * getOutfitBonus('dmg', 1.0);
+      enemies.forEach(e => {
+        if (e.mesh.position.distanceTo(player.pos) < radius) damageEnemy(e, dmg, true);
+      });
+      if (boss && boss.mesh.position.distanceTo(player.pos) < radius + 5) damageBoss(dmg * 0.8);
+    }
+
+    function triggerDash() {
+      if (appMode !== 'playing' || player.dashCd > 0) return;
+      initAudio();
+      player.dashCd = 1.6 * getOutfitBonus('dash', 1.0);
+      player.dashTimer = 0.24;
+      sfxDash();
+      const fwd = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+      player.vel.addScaledVector(fwd, 26);
+    }
+
+    function triggerJump() {
+      if (appMode !== 'playing' || player.jumpsLeft <= 0) return;
+      initAudio();
+      player.vel.y = activeMission.modifier === 'Low Gravity' ? 14.5 : 10.5;
+      player.onGround = false;
+      player.jumpsLeft--;
+      sfxJump();
+    }
+
+    function triggerCompanionSkill() {
+      if (appMode !== 'playing' || player.compCd > 0) return;
+      initAudio();
+      const comp = COMPANIONS.find(c => c.id === save.companionId) || COMPANIONS[0];
+      player.compCd = comp.cd;
+      sfxCompanion();
+      showToast(`${comp.name}: ${comp.skill}!`);
+
+      if (comp.id === 'kitsune') {
+        player.speedBuffTimer = 8.0;
+        spawnFXRing(player.pos.clone(), '#ffbe44', 18);
+      } else if (comp.id === 'wolf') {
+        player.dmgBuffTimer = 8.0;
+        spawnFXRing(player.pos.clone(), '#38bdf8', 16);
+        enemies.forEach(e => {
+          if (e.mesh.position.distanceTo(player.pos) < 18) { e.stunTimer = 3.0; damageEnemy(e, 40, false); }
+        });
+      } else if (comp.id === 'falcon') {
+        let target = enemies[0] ? enemies[0].mesh.position : (boss ? boss.mesh.position : null);
+        if (enemies[0]) damageEnemy(enemies[0], 95, true);
+        else if (boss) damageBoss(110);
+        if (target) spawnFXRing(target.clone(), '#fde047', 10);
+      } else if (comp.id === 'panther') {
+        player.veilTimer = 6.0;
+        player.dashCd = 0;
+        spawnFXRing(player.pos.clone(), '#c084fc', 10);
+      } else if (comp.id === 'dragon') {
+        player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.4);
+        spawnFXRing(player.pos.clone(), '#5eead4', 15);
+        enemies.forEach(e => { if (e.mesh.position.distanceTo(player.pos) < 14) damageEnemy(e, 45, false); });
+      } else if (comp.id === 'owl') {
+        player.frostTimer = 7.0;
+        spawnFXRing(player.pos.clone(), '#7dd3fc', 22);
+      }
+    }
+
+    function triggerInteract() {
+      if (appMode !== 'playing' || !nearbyInteractable) return;
+      initAudio();
+      const obj = nearbyInteractable;
+      if (obj.type === 'shrine' && !obj.done) {
+        obj.done = true;
+        obj.crystal.material.color.set('#34d399');
+        obj.beam.material.color.set('#34d399');
+        sfxShrine();
+        missionProgress++;
+        updateObjectiveHUD();
+        if (missionProgress >= missionGoal) finishMission(true);
+      } else if (obj.type === 'pillar' && !obj.done) {
+        playTone(CIPHER_NOTES[obj.id % CIPHER_NOTES.length], 'sine', 0.4, 0.14);
+        if (cipherSeq[cipherIndex] === obj.id) {
+          obj.done = true;
+          obj.mesh.material.emissive.set('#34d399');
+          obj.mesh.material.emissiveIntensity = 1.0;
+          cipherIndex++;
+          updateObjectiveHUD();
+          if (cipherIndex >= missionGoal) finishMission(true);
+        } else {
+          sfxDamage();
+          showToast('Wrong harmonic note! Replaying sequence...');
+          cipherIndex = 0;
+          objectives.forEach(o => { if (o.type === 'pillar') { o.done = false; o.mesh.material.emissive.set('#38f2ff'); o.mesh.material.emissiveIntensity = 0.25; } });
+          updateObjectiveHUD();
+          playCipherSequence();
+        }
+      } else if (obj.type === 'lantern' && !obj.done) {
+        obj.done = true;
+        obj.mesh.visible = false;
+        player.carryingLantern = true;
+        sfxShrine();
+        showToast('Lantern acquired! Deliver it to the Central Altar (0, 0).');
+        updateObjectiveHUD();
+      }
+    }
+
+    function flashCrosshair() {
+      const ch = document.getElementById('crosshair');
+      ch.classList.add('hit');
+      setTimeout(() => ch.classList.remove('hit'), 110);
+    }
+
+    function damageEnemy(e, dmg, crit) {
+      e.hp -= dmg;
+      sfxHit(crit);
+      flashCrosshair();
+      if (e.hp <= 0) {
+        spawnFXRing(e.mesh.position.clone(), '#ffbe44', 5);
+        missionGroup.remove(e.mesh);
+        enemies = enemies.filter(x => x !== e);
+        if (activeMission.archetype === 'purge') {
+          missionProgress++;
+          updateObjectiveHUD();
+          if (missionProgress >= missionGoal) finishMission(true);
+        }
+      }
+    }
+
+    function damageBoss(dmg) {
+      if (!boss) return;
+      const aliveS = boss.shields.find(s => s.alive);
+      if (aliveS) {
+        aliveS.alive = false;
+        aliveS.mesh.visible = false;
+        sfxShrine();
+        flashCrosshair();
+        showToast('Boss Shield Crystal shattered!');
+        updateBossHUD();
+        return;
+      }
+      boss.hp -= dmg;
+      sfxHit(true);
+      flashCrosshair();
+      updateBossHUD();
+      if (boss.hp <= 0) {
+        spawnFXRing(boss.mesh.position.clone(), '#ffbe44', 24);
+        missionGroup.remove(boss.mesh);
+        boss = null;
+        finishMission(true);
+      }
+    }
+
+    function damagePlayer(amount) {
+      if (player.dashTimer > 0) return;
+      player.hp = Math.max(0, player.hp - amount);
+      sfxDamage();
+      const vig = document.getElementById('vignette');
+      vig.style.opacity = '1';
+      setTimeout(() => { vig.style.opacity = '0'; }, 180);
+      if (player.hp <= 0) finishMission(false);
+    }
+
+    // =========================================================================
+    // 10. MISSION COMPLETION, RANKS & PROGRESSION
+    // =========================================================================
+    function finishMission(victory) {
+      appMode = 'result';
+      if (document.pointerLockElement) document.exitPointerLock();
+      document.getElementById('game-hud').classList.remove('active');
+      document.getElementById('crosshair').classList.remove('active');
+      document.getElementById('btn-interact').classList.remove('visible');
+
+      const resEyebrow = document.getElementById('res-eyebrow');
+      const resTitle = document.getElementById('res-title');
+      const resRank = document.getElementById('res-rank');
+      const resStats = document.getElementById('res-stats');
+      const resUnlock = document.getElementById('res-unlock-banner');
+      const btnNext = document.getElementById('btn-res-next');
+
+      if (victory) {
+        sfxVictory();
+        const rank = player.hp > player.maxHp * 0.7 ? 'S' : (player.hp > player.maxHp * 0.35 ? 'A' : 'B');
+        const prevCount = getCompletedCount();
+        save.completed[activeMission.id] = rank;
+        if (activeMission.id >= save.highestUnlocked && activeMission.id < 100) {
+          save.highestUnlocked = activeMission.id + 1;
+        }
+        save.shards += activeMission.rewardShards;
+        persistSave();
+
+        const newCount = getCompletedCount();
+        let unlockedMsg = '';
+        OUTFITS.forEach(o => { if (o.unlockMission > prevCount && o.unlockMission <= newCount) unlockedMsg = `NEW OUTFIT UNLOCKED: ${o.name}!`; });
+        COMPANIONS.forEach(c => { if (c.unlockMission > prevCount && c.unlockMission <= newCount) unlockedMsg = `NEW COMPANION UNLOCKED: ${c.name}!`; });
+
+        resEyebrow.textContent = `${activeMission.code} · OATH RESTORED`;
+        resTitle.textContent = 'VICTORY';
+        resRank.textContent = rank;
+        resStats.textContent = `Time: ${Math.round(missionElapsed)}s · Shards Earned: +${activeMission.rewardShards}`;
+        if (unlockedMsg) { resUnlock.textContent = unlockedMsg; resUnlock.style.display = 'block'; }
+        else resUnlock.style.display = 'none';
+        btnNext.textContent = activeMission.id < 100 ? `NEXT: MISSION ${activeMission.id + 1}` : 'CAMPAIGN COMPLETE';
+      } else {
+        sfxDamage();
+        resEyebrow.textContent = `${activeMission.code} · OATH FRACTURED`;
+        resTitle.textContent = 'DEFEAT';
+        resRank.textContent = '✕';
+        resStats.textContent = `Survived: ${Math.round(missionElapsed)}s · Try again, Oathbearer.`;
+        resUnlock.style.display = 'none';
+        btnNext.textContent = 'RETRY MISSION';
+      }
+
+      document.getElementById('modal-result').classList.add('active');
+      syncHubUI();
+    }
+
+    // =========================================================================
+    // 11. INPUTS: MOBILE DUAL-TOUCH + DESKTOP WASD & POINTER LOCK
+    // =========================================================================
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (appMode === 'playing') {
+        if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerDash();
+        if (e.code === 'KeyQ') castNova();
+        if (e.code === 'KeyE') triggerInteract();
+        if (e.code === 'KeyF') triggerCompanionSkill();
+        if (e.code === 'KeyV') toggleCameraMode();
+        if (e.code === 'Escape') openPauseModal();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // Desktop Pointer Lock & Mouse Look
+    renderer.domElement.addEventListener('mousedown', (e) => {
+      initAudio();
+      if (appMode === 'playing') {
+        if (document.pointerLockElement !== renderer.domElement && window.innerWidth > 900) {
+          renderer.domElement.requestPointerLock?.();
+        } else if (e.button === 0) {
+          castAetherBolt();
+        } else if (e.button === 2) {
+          castNova();
+        }
+      }
+    });
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+    let showcaseRotY = 0.35;
+    let showcaseDragId = null, showcaseLastX = 0;
+
+    // Mobile Dual-Touch: Left 45% Virtual Stick, Right 55% Look Drag
+    let moveTouchId = null, moveOriginX = 0, moveOriginY = 0, moveVecX = 0, moveVecY = 0;
+    let lookTouchId = null, lookLastX = 0, lookLastY = 0;
+    const joyBase = document.getElementById('joystick-base');
+    const joyKnob = document.getElementById('joystick-knob');
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      initAudio();
+      if (appMode === 'showcase' || appMode === 'hub') {
+        showcaseDragId = e.pointerId;
+        showcaseLastX = e.clientX;
+        return;
+      }
+      if (appMode !== 'playing' || e.pointerType === 'mouse') return;
+
+      if (e.clientX < window.innerWidth * 0.46 && moveTouchId === null) {
+        moveTouchId = e.pointerId;
+        moveOriginX = e.clientX;
+        moveOriginY = e.clientY;
+        joyBase.style.left = `${e.clientX}px`;
+        joyBase.style.top = `${e.clientY}px`;
+        joyBase.style.display = 'block';
+        joyKnob.style.transform = 'translate(-50%, -50%)';
+      } else if (lookTouchId === null) {
+        lookTouchId = e.pointerId;
+        lookLastX = e.clientX;
+        lookLastY = e.clientY;
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (appMode === 'showcase' || appMode === 'hub') {
+        if (e.pointerId === showcaseDragId) {
+          showcaseRotY += (e.clientX - showcaseLastX) * 0.012;
+          showcaseLastX = e.clientX;
+        }
+        return;
+      }
+      if (appMode !== 'playing') return;
+
+      if (document.pointerLockElement === renderer.domElement) {
+        player.yaw -= e.movementX * 0.0022 * save.sens;
+        player.pitch = THREE.MathUtils.clamp(player.pitch - e.movementY * 0.0022 * save.sens, -1.25, 1.25);
+        return;
+      }
+
+      if (e.pointerId === moveTouchId) {
+        const dx = e.clientX - moveOriginX;
+        const dy = e.clientY - moveOriginY;
+        const maxR = 44;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(dist, maxR);
+        const ang = Math.atan2(dy, dx);
+        moveVecX = (Math.cos(ang) * clamped) / maxR;
+        moveVecY = (Math.sin(ang) * clamped) / maxR;
+        joyKnob.style.transform = `translate(calc(-50% + ${Math.cos(ang) * clamped}px), calc(-50% + ${Math.sin(ang) * clamped}px))`;
+      } else if (e.pointerId === lookTouchId) {
+        const dx = e.clientX - lookLastX;
+        const dy = e.clientY - lookLastY;
+        player.yaw -= dx * 0.0055 * save.sens;
+        player.pitch = THREE.MathUtils.clamp(player.pitch - dy * 0.0045 * save.sens, -1.25, 1.25);
+        lookLastX = e.clientX;
+        lookLastY = e.clientY;
+      }
+    });
+
+    function clearPointer(e) {
+      if (e.pointerId === showcaseDragId) showcaseDragId = null;
+      if (e.pointerId === moveTouchId) {
+        moveTouchId = null;
+        moveVecX = moveVecY = 0;
+        joyBase.style.display = 'none';
+      }
+      if (e.pointerId === lookTouchId) lookTouchId = null;
+    }
+    window.addEventListener('pointerup', clearPointer);
+    window.addEventListener('pointercancel', clearPointer);
+
+    // =========================================================================
+    // 12. TACTICAL 2D CANVAS MINIMAP
+    // =========================================================================
+    const minimapCanvas = document.getElementById('minimap');
+    const mmCtx = minimapCanvas.getContext('2d');
+
+    function drawMinimap() {
+      const s = 120, cx = 60, cy = 60, scale = 0.95;
+      mmCtx.clearRect(0, 0, s, s);
+      mmCtx.fillStyle = 'rgba(6, 10, 20, 0.85)';
+      mmCtx.beginPath(); mmCtx.arc(cx, cy, 58, 0, Math.PI * 2); mmCtx.fill();
+
+      mmCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+      mmCtx.lineWidth = 1;
+      mmCtx.beginPath(); mmCtx.arc(cx, cy, 30, 0, Math.PI * 2); mmCtx.stroke();
+
+      const cosY = Math.cos(player.yaw), sinY = Math.sin(player.yaw);
+      function plot(wx, wz, col, r) {
+        const dx = wx - player.pos.x, dz = wz - player.pos.z;
+        const rx = (dx * cosY - dz * sinY) * scale;
+        const ry = (dx * sinY + dz * cosY) * scale;
+        const d = Math.hypot(rx, ry);
+        const clamp = d > 52 ? 52 / d : 1;
+        mmCtx.fillStyle = col;
+        mmCtx.beginPath();
+        mmCtx.arc(cx + rx * clamp, cy + ry * clamp, r, 0, Math.PI * 2);
+        mmCtx.fill();
+      }
+
+      objectives.forEach(o => { if (!o.done) plot(o.x, o.z, '#ffbe44', 4); });
+      if (player.carryingLantern) plot(0, 0, '#34d399', 5);
+      enemies.forEach(e => plot(e.mesh.position.x, e.mesh.position.z, '#f43f5e', 3.5));
+      if (boss) plot(boss.mesh.position.x, boss.mesh.position.z, '#ff1e42', 6);
+      plot(companionGroup.position.x, companionGroup.position.z, '#38f2ff', 3);
+
+      // Player triangle in center
+      mmCtx.fillStyle = '#ffffff';
+      mmCtx.beginPath();
+      mmCtx.moveTo(cx, cy - 6); mmCtx.lineTo(cx - 4, cy + 4); mmCtx.lineTo(cx + 4, cy + 4);
+      mmCtx.closePath();
+      mmCtx.fill();
+    }
+
+    // =========================================================================
+    // 13. MAIN SIMULATION & RENDER LOOP (SELECTABLE FPS CAP)
+    // =========================================================================
+    let simTime = 0;
+
+    function updateGameplay(dt) {
+      missionElapsed += dt;
+      updateAmbience(dt, activeMission.realmId);
+
+      const slowFactor = player.frostTimer > 0 ? 0.5 : 1.0;
+      if (missionTimeLeft > 0) {
+        missionTimeLeft -= dt * slowFactor;
+        updateObjectiveHUD();
+        if (missionTimeLeft <= 0) { finishMission(false); return; }
+      }
+
+      // Cooldowns & Regen
+      player.fireCd = Math.max(0, player.fireCd - dt);
+      player.novaCd = Math.max(0, player.novaCd - dt);
+      player.dashCd = Math.max(0, player.dashCd - dt);
+      player.dashTimer = Math.max(0, player.dashTimer - dt);
+      player.compCd = Math.max(0, player.compCd - dt);
+      player.veilTimer = Math.max(0, player.veilTimer - dt);
+      player.frostTimer = Math.max(0, player.frostTimer - dt);
+      player.speedBuffTimer = Math.max(0, player.speedBuffTimer - dt);
+      player.dmgBuffTimer = Math.max(0, player.dmgBuffTimer - dt);
+      player.recoil = Math.max(0, player.recoil - dt * 5.5);
+      player.en = Math.min(player.maxEn, player.en + 14 * getOutfitBonus('regen', 1.0) * dt);
+
+      // Movement Input (WASD + Mobile Virtual Stick)
+      let ix = moveVecX, iz = moveVecY;
+      if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+
+      const moveSpeed = 12.5 * getOutfitBonus('speed', 1.0) * (player.speedBuffTimer > 0 ? 1.3 : 1.0);
+      const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
+      const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+
+      if (Math.hypot(ix, iz) > 0.05) {
+        const len = Math.hypot(ix, iz);
+        const nx = ix / len, nz = iz / len;
+        player.vel.x = THREE.MathUtils.lerp(player.vel.x, (rightX * nx - fwdX * nz) * moveSpeed, dt * 10);
+        player.vel.z = THREE.MathUtils.lerp(player.vel.z, (rightZ * nx - fwdZ * nz) * moveSpeed, dt * 10);
+      } else {
+        player.vel.x *= Math.pow(0.08, dt);
+        player.vel.z *= Math.pow(0.08, dt);
+      }
+
+      // Gravity & Ground Collision
+      const grav = activeMission.modifier === 'Low Gravity' ? 14 : 24;
+      player.vel.y -= grav * dt;
+      player.pos.addScaledVector(player.vel, dt);
+      player.pos.x = THREE.MathUtils.clamp(player.pos.x, -98, 98);
+      player.pos.z = THREE.MathUtils.clamp(player.pos.z, -98, 98);
+
+      const groundY = getTerrainHeight(player.pos.x, player.pos.z, activeMission.realmId) + 1.8;
+      if (player.pos.y <= groundY) {
+        player.pos.y = groundY;
+        player.vel.y = 0;
+        player.onGround = true;
+        player.jumpsLeft = 2;
+      }
+
+      // Camera Mode: 1st Person vs Over-the-Shoulder 3rd Person
+      heroGroup.position.set(player.pos.x, player.pos.y - 1.8, player.pos.z);
+      heroGroup.rotation.y = player.yaw + Math.PI;
+
+      if (camMode === '1st') {
+        heroGroup.visible = false;
+        fpViewmodel.visible = true;
+        camera.position.copy(player.pos);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = player.yaw;
+        camera.rotation.x = player.pitch;
+        // Viewmodel breathing bob & cast recoil
+        if (fpRightArm) {
+          fpRightArm.position.z = -0.58 + player.recoil * 0.14;
+          fpRightArm.position.y = -0.32 + Math.sin(simTime * 3.5) * 0.012;
+        }
+        if (fpCompassOrb) fpCompassOrb.rotation.y += dt * 2.2;
+      } else {
+        heroGroup.visible = true;
+        fpViewmodel.visible = false;
+        const camBack = 5.4;
+        const cx = player.pos.x + Math.sin(player.yaw) * camBack;
+        const cz = player.pos.z + Math.cos(player.yaw) * camBack;
+        const cy = Math.max(getTerrainHeight(cx, cz, activeMission.realmId) + 1.0, player.pos.y + 1.6 - player.pitch * 2.4);
+        camera.position.set(cx, cy, cz);
+        camera.lookAt(player.pos.x - Math.sin(player.yaw) * 4, player.pos.y + 0.4 + player.pitch * 3, player.pos.z - Math.cos(player.yaw) * 4);
+      }
+
+      // Companion Follow & Animation
+      const targetCompX = player.pos.x + rightX * 2.1 - fwdX * 1.6;
+      const targetCompZ = player.pos.z + rightZ * 2.1 - fwdZ * 1.6;
+      const isFlyer = save.companionId === 'falcon' || save.companionId === 'owl' || save.companionId === 'dragon';
+      const targetCompY = getTerrainHeight(targetCompX, targetCompZ, activeMission.realmId) + (isFlyer ? 2.6 + Math.sin(simTime * 3.2) * 0.4 : 0.1);
+      companionGroup.position.lerp(new THREE.Vector3(targetCompX, targetCompY, targetCompZ), dt * 4.5);
+      companionGroup.lookAt(player.pos.x - fwdX * 8, companionGroup.position.y, player.pos.z - fwdZ * 8);
+
+      // Objectives & Context Interact
+      nearbyInteractable = null;
+      objectives.forEach(o => {
+        if (o.done) return;
+        const dist = Math.hypot(player.pos.x - o.x, player.pos.z - o.z);
+        if (o.type === 'shrine' || o.type === 'pillar' || o.type === 'lantern') {
+          if (o.crystal) o.crystal.rotation.y += dt * 1.8;
+          if (dist < 4.5) nearbyInteractable = o;
+        } else if (o.type === 'crystal') {
+          o.mesh.rotation.y += dt * 2.4;
+          if (dist < 2.8) {
+            o.done = true; o.mesh.visible = false;
+            sfxShrine();
+            missionProgress++;
+            updateObjectiveHUD();
+            if (missionProgress >= missionGoal) finishMission(true);
+          }
+        } else if (o.type === 'rift') {
+          o.mesh.rotation.z += dt * 1.5;
+          if (dist < 6.8) {
+            missionProgress = Math.min(100, missionProgress + dt * 13);
+            updateObjectiveHUD();
+            if (missionProgress >= 100) finishMission(true);
+          }
+        } else if (o.type === 'ring' && o.mesh.visible) {
+          o.mesh.rotation.z += dt * 2.2;
+          if (dist < 3.4) {
+            o.done = true; o.mesh.visible = false;
+            sfxShrine();
+            missionProgress++;
+            const nextR = objectives.find(r => r.type === 'ring' && r.index === o.index + 1);
+            if (nextR) nextR.mesh.visible = true;
+            updateObjectiveHUD();
+            if (missionProgress >= missionGoal) finishMission(true);
+          }
+        }
+      });
+
+      // Lantern delivery check at central altar (0, 0)
+      if (player.carryingLantern && Math.hypot(player.pos.x, player.pos.z) < 5.2) {
+        finishMission(true);
+        return;
+      }
+
+      const interactBtn = document.getElementById('btn-interact');
+      if (nearbyInteractable) {
+        interactBtn.textContent = nearbyInteractable.type === 'shrine' ? 'ATTUNE SHRINE [E]' : (nearbyInteractable.type === 'pillar' ? 'STRIKE RUNE [E]' : 'TAKE LANTERN [E]');
+        interactBtn.classList.add('visible');
+      } else {
+        interactBtn.classList.remove('visible');
+      }
+
+      // Enemies AI & Shooting
+      enemies.forEach(e => {
+        if (e.stunTimer > 0) { e.stunTimer -= dt; return; }
+        e.mesh.lookAt(player.pos.x, e.mesh.position.y, player.pos.z);
+        const dist = e.mesh.position.distanceTo(player.pos);
+        if (player.veilTimer <= 0 && e.speed > 0 && dist > 6) {
+          const dir = player.pos.clone().sub(e.mesh.position).normalize();
+          e.mesh.position.x += dir.x * e.speed * slowFactor * dt;
+          e.mesh.position.z += dir.z * e.speed * slowFactor * dt;
+          e.mesh.position.y = getTerrainHeight(e.mesh.position.x, e.mesh.position.z, activeMission.realmId) + (e.kind === 'wraith' ? 2.4 : 1.4);
+        }
+        e.shootCd -= dt * slowFactor;
+        if (e.shootCd <= 0 && dist < 44 && player.veilTimer <= 0) {
+          e.shootCd = Math.max(1.4, 3.0 - activeMission.stars * 0.25);
+          const pDir = player.pos.clone().sub(e.mesh.position).normalize();
+          const pm = new THREE.Mesh(new THREE.SphereGeometry(0.3, 6, 6), new THREE.MeshBasicMaterial({ color: '#ff3366' }));
+          pm.position.copy(e.mesh.position);
+          missionGroup.add(pm);
+          projectiles.push({ mesh: pm, vel: pDir.multiplyScalar(22 * slowFactor), fromPlayer: false, dmg: 12, life: 3.0 });
+        }
+      });
+
+      // Boss AI (Orbiting Shields + Projectiles + Jumpable Ground Shockwave)
+      if (boss) {
+        boss.mesh.rotation.y += dt * 0.6;
+        boss.shields.forEach(s => {
+          if (!s.alive) return;
+          s.angle += dt * 1.4 * slowFactor;
+          s.mesh.position.set(Math.cos(s.angle) * 4.5, Math.sin(s.angle * 2) * 0.8, Math.sin(s.angle) * 4.5);
+        });
+        boss.attackCd -= dt * slowFactor;
+        if (boss.attackCd <= 0 && player.veilTimer <= 0) {
+          boss.attackCd = 1.6;
+          const pDir = player.pos.clone().sub(boss.mesh.position).normalize();
+          const pm = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), new THREE.MeshBasicMaterial({ color: '#ff3366' }));
+          pm.position.copy(boss.mesh.position);
+          missionGroup.add(pm);
+          projectiles.push({ mesh: pm, vel: pDir.multiplyScalar(26 * slowFactor), fromPlayer: false, dmg: 16, life: 3.5 });
+        }
+        boss.shockwaveCd -= dt * slowFactor;
+        if (boss.shockwaveCd <= 0) {
+          boss.shockwaveCd = 5.5;
+          spawnFXRing(new THREE.Vector3(boss.mesh.position.x, getTerrainHeight(boss.mesh.position.x, boss.mesh.position.z, activeMission.realmId) + 0.4, boss.mesh.position.z), '#ff3366', 32);
+          if (player.onGround && player.pos.distanceTo(boss.mesh.position) < 28) damagePlayer(18);
+        }
+      }
+
+      // Projectiles Update
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.life -= dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+        let remove = p.life <= 0;
+
+        if (!remove && p.fromPlayer) {
+          for (const e of enemies) {
+            if (p.mesh.position.distanceTo(e.mesh.position) < 1.8) {
+              damageEnemy(e, p.dmg, false);
+              remove = true; break;
+            }
+          }
+          if (!remove && boss && p.mesh.position.distanceTo(boss.mesh.position) < 4.8) {
+            damageBoss(p.dmg);
+            remove = true;
+          }
+        } else if (!remove && !p.fromPlayer) {
+          if (p.mesh.position.distanceTo(player.pos) < 1.35) {
+            damagePlayer(p.dmg);
+            remove = true;
+          }
+        }
+        if (remove) {
+          missionGroup.remove(p.mesh);
+          projectiles.splice(i, 1);
+        }
+      }
+
+      // Expanding FX Rings
+      for (let i = fxList.length - 1; i >= 0; i--) {
+        const f = fxList[i];
+        f.life -= dt;
+        if (f.life <= 0) {
+          missionGroup.remove(f.mesh);
+          fxList.splice(i, 1);
+        } else {
+          const prog = 1 - f.life / f.maxLife;
+          f.mesh.scale.setScalar(1 + prog * f.maxScale);
+          f.mesh.material.opacity = f.life / f.maxLife;
+        }
+      }
+
+      // Update HUD Vitals & Minimap
+      document.getElementById('hp-fill').style.width = `${(player.hp / player.maxHp) * 100}%`;
+      document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+      document.getElementById('en-fill').style.width = `${(player.en / player.maxEn) * 100}%`;
+      document.getElementById('en-text').textContent = `${Math.floor(player.en)}/${player.maxEn}`;
+      document.getElementById('hud-comp-cd').textContent = player.compCd > 0 ? `${Math.ceil(player.compCd)}s` : 'READY';
+      drawMinimap();
+    }
+
+    function updateDiorama(dt) {
+      updateAmbience(dt, activeRealmId);
+      heroGroup.visible = true;
+      fpViewmodel.visible = false;
+      heroGroup.position.set(-0.8, 0.52, 0);
+      heroGroup.rotation.y = showcaseRotY;
+
+      const isFlyer = save.companionId === 'falcon' || save.companionId === 'owl' || save.companionId === 'dragon';
+      companionGroup.position.set(1.15, isFlyer ? 1.85 + Math.sin(simTime * 3) * 0.2 : 0.52, 0.35);
+      companionGroup.rotation.y = showcaseRotY - 0.25;
+
+      const targetX = appMode === 'showcase' && window.innerWidth > 768 ? 1.6 : 0;
+      const camRad = appMode === 'showcase' ? 4.4 : 6.4;
+      const camY = appMode === 'showcase' ? 1.8 : 2.5;
+      const angle = appMode === 'hub' ? simTime * 0.18 : 0;
+      camera.position.set(Math.sin(angle) * camRad + targetX, camY, Math.cos(angle) * camRad);
+      camera.lookAt(targetX * 0.55, 1.35, 0);
+    }
+
+    let lastFrameTime = performance.now();
+    let fpsFrames = 0, fpsSample = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (save.fps > 0) {
+        if (now - lastFrameTime < (1000 / save.fps) - 1.5) return;
+      }
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+      simTime += dt;
+
+      // Live FPS Counter
+      fpsFrames++;
+      if (now - fpsSample >= 400) {
+        const realFps = Math.round((fpsFrames * 1000) / (now - fpsSample));
+        document.getElementById('hud-fps').textContent = `${realFps} FPS`;
+        fpsFrames = 0; fpsSample = now;
+      }
+
+      // Animate Realm Props & Companion Idle
+      if (skyMesh && skyMesh.material.uniforms) skyMesh.material.uniforms.uTime.value = simTime;
+      if (ambientParticles) ambientParticles.rotation.y += dt * 0.03;
+      realmAnimatedProps.forEach(p => {
+        if (p.rotZ) p.mesh.rotation.z += dt * p.rotZ;
+        if (p.baseY !== undefined) p.mesh.position.y = p.baseY + Math.sin(simTime * 1.4 + p.phase) * 0.6;
+      });
+      compWings.forEach(w => { w.pivot.rotation.z = w.side * Math.sin(simTime * 8) * 0.55; });
+      compTails.forEach((t, idx) => { t.rotation.y = Math.sin(simTime * 5 + idx) * 0.25; });
+
+      if (appMode === 'playing') updateGameplay(dt);
+      else if (appMode === 'hub' || appMode === 'showcase') updateDiorama(dt);
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 14. UI WIRING (THEMES, ATLAS, WARDROBE, COMPANIONS, SETTINGS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    function showOracleBanner(msg) {
+      const el = document.getElementById('oracle-banner');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 4500);
+    }
+
+    function applyTheme(t) {
+      save.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      persistSave();
+      document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b.dataset.setTheme === t));
+    }
+
+    function toggleCameraMode() {
+      camMode = camMode === '1st' ? '3rd' : '1st';
+      document.getElementById('btn-cam-toggle').textContent = camMode === '1st' ? '1ST' : '3RD';
+      showToast(camMode === '1st' ? 'First-Person Perspective' : 'Over-the-Shoulder 3rd-Person');
+    }
+
+    function syncHubUI() {
+      const nextId = Math.min(100, save.highestUnlocked);
+      const nextM = MISSIONS[nextId - 1];
+      const r = REALMS[nextM.realmId];
+      document.getElementById('hub-realm-label').textContent = `${r.act} · ${r.name}`;
+      document.getElementById('hub-oaths').textContent = `${getCompletedCount()} / 100`;
+      document.getElementById('hub-shards').textContent = save.shards.toLocaleString();
+      document.getElementById('hub-next-code').textContent = `MISSION ${nextM.code}`;
+      document.getElementById('hub-next-title').textContent = nextM.title;
+      document.getElementById('hub-next-meta').textContent = `${nextM.archName} · ${'★'.repeat(nextM.stars)}${'☆'.repeat(5 - nextM.stars)}`;
+      const comp = COMPANIONS.find(c => c.id === save.companionId) || COMPANIONS[0];
+      document.getElementById('hud-comp-name').textContent = comp.name.toUpperCase();
+    }
+
+    function openMissionBriefing(m) {
+      selectedAtlasMission = m;
+      appMode = 'briefing';
+      closeAllModals();
+      document.getElementById('hub-screen').classList.add('hidden');
+      document.getElementById('brief-code').textContent = `MISSION ${m.code} · ${REALMS[m.realmId].name}`;
+      document.getElementById('brief-title').textContent = m.title;
+      document.getElementById('brief-type').textContent = `${m.archIcon} ${m.archName.toUpperCase()} · ${'★'.repeat(m.stars)}${'☆'.repeat(5 - m.stars)}`;
+      document.getElementById('brief-lore').textContent = m.lore;
+      document.getElementById('modal-briefing').classList.add('active');
+      buildRealm(m.realmId);
+    }
+
+    function startMissionPlay() {
+      initAudio();
+      closeAllModals();
+      setupMission(selectedAtlasMission);
+      appMode = 'playing';
+      document.getElementById('hub-screen').classList.add('hidden');
+      document.getElementById('game-hud').classList.add('active');
+      document.getElementById('crosshair').classList.add('active');
+    }
+
+    function returnToHub() {
+      if (document.pointerLockElement) document.exitPointerLock();
+      closeAllModals();
+      clearMissionEntities();
+      appMode = 'hub';
+      document.getElementById('game-hud').classList.remove('active');
+      document.getElementById('crosshair').classList.remove('active');
+      document.getElementById('hub-screen').classList.remove('hidden');
+      const nextM = MISSIONS[Math.min(99, save.highestUnlocked - 1)];
+      buildRealm(nextM.realmId);
+      syncHubUI();
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+    }
+
+    // Atlas Rendering
+    function renderAtlas() {
+      const tabsEl = document.getElementById('atlas-act-tabs');
+      tabsEl.innerHTML = '';
+      REALMS.forEach((r, idx) => {
+        const b = document.createElement('button');
+        b.className = 'act-tab' + (idx === activeAtlasAct ? ' active' : '');
+        b.textContent = `${r.act}: ${r.name.split(' ')[0]}`;
+        b.onclick = () => { sfxClick(); activeAtlasAct = idx; renderAtlas(); };
+        tabsEl.appendChild(b);
+      });
+
+      const gridEl = document.getElementById('atlas-mission-grid');
+      gridEl.innerHTML = '';
+      const slice = MISSIONS.slice(activeAtlasAct * 20, activeAtlasAct * 20 + 20);
+      slice.forEach(m => {
+        const unlocked = isMissionUnlocked(m.id);
+        const rank = save.completed[m.id];
+        const card = document.createElement('div');
+        card.className = 'mission-card' + (selectedAtlasMission.id === m.id ? ' selected' : '') + (!unlocked ? ' locked' : '');
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);">
+            <span>${m.code} ${m.archIcon}</span>
+            <span>${rank ? `RANK ${rank}` : (unlocked ? 'OPEN' : '🔒')}</span>
+          </div>
+          <div style="font-size:11.5px;font-weight:700;line-height:1.25;">${m.title}</div>
+          <div style="font-size:9.5px;color:var(--text-dim);">${'★'.repeat(m.stars)} · ${m.archName}</div>
+        `;
+        card.onclick = () => {
+          sfxClick();
+          selectedAtlasMission = m;
+          renderAtlas();
+        };
+        gridEl.appendChild(card);
+      });
+
+      const sm = selectedAtlasMission;
+      document.getElementById('atlas-sel-meta').textContent = `${sm.code} · ${sm.archName.toUpperCase()} · ${'★'.repeat(sm.stars)} · +${sm.rewardShards} Shards`;
+      document.getElementById('atlas-sel-title').textContent = sm.title;
+      document.getElementById('atlas-sel-lore').textContent = sm.lore;
+      const embarkBtn = document.getElementById('btn-atlas-embark');
+      embarkBtn.disabled = !isMissionUnlocked(sm.id);
+      embarkBtn.textContent = isMissionUnlocked(sm.id) ? 'EMBARK' : 'LOCKED';
+    }
+
+    // Wardrobe Rendering
+    function renderWardrobe() {
+      document.getElementById('btn-gender-male').classList.toggle('active', save.gender === 'male');
+      document.getElementById('btn-gender-female').classList.toggle('active', save.gender === 'female');
+
+      const presetRow = document.getElementById('hero-preset-row');
+      presetRow.innerHTML = '';
+      HERO_PRESETS[save.gender].forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'pill-btn' + (save.heroPreset === p.id ? ' active' : '');
+        b.textContent = p.name;
+        b.onclick = () => { sfxClick(); save.heroPreset = p.id; persistSave(); rebuildHeroVisuals(); renderWardrobe(); };
+        presetRow.appendChild(b);
+      });
+
+      const hRow = document.getElementById('hair-swatch-row'); hRow.innerHTML = '';
+      HAIR_SWATCHES.forEach(hex => {
+        const d = document.createElement('div');
+        d.className = 'swatch' + (save.hairColor === hex ? ' active' : '');
+        d.style.background = hex;
+        d.onclick = () => { sfxClick(); save.hairColor = hex; persistSave(); rebuildHeroVisuals(); renderWardrobe(); };
+        hRow.appendChild(d);
+      });
+
+      const gRow = document.getElementById('glow-swatch-row'); gRow.innerHTML = '';
+      GLOW_SWATCHES.forEach(hex => {
+        const d = document.createElement('div');
+        d.className = 'swatch' + (save.glowColor === hex ? ' active' : '');
+        d.style.background = hex;
+        d.onclick = () => { sfxClick(); save.glowColor = hex; persistSave(); rebuildHeroVisuals(); renderWardrobe(); };
+        gRow.appendChild(d);
+      });
+
+      const oGrid = document.getElementById('outfit-grid'); oGrid.innerHTML = '';
+      OUTFITS.forEach(o => {
+        const unlocked = isOutfitUnlocked(o);
+        const card = document.createElement('div');
+        card.className = 'cosmetic-card' + (save.outfitId === o.id ? ' active' : '') + (!unlocked ? ' locked' : '');
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11.5px;font-weight:700;">${o.name}</span>
+            <span style="width:12px;height:12px;border-radius:50%;background:${o.secondary};border:1px solid ${o.trim};"></span>
+          </div>
+          <div style="font-size:10px;color:var(--accent-2);">${o.bonus}</div>
+          <div class="font-mono" style="font-size:9px;color:var(--text-dim);">${unlocked ? (save.outfitId === o.id ? 'EQUIPPED' : 'TAP TO EQUIP') : `UNLOCK AT ${o.unlockMission} OATHS`}</div>
+        `;
+        card.onclick = () => {
+          if (!unlocked) { showToast(`Complete ${o.unlockMission} Oaths or enable Architect Mode in Settings`); return; }
+          sfxClick(); save.outfitId = o.id; persistSave(); rebuildHeroVisuals(); renderWardrobe();
+        };
+        oGrid.appendChild(card);
+      });
+    }
+
+    // Companion Sanctum Rendering
+    function renderCompanions() {
+      const grid = document.getElementById('companion-grid');
+      grid.innerHTML = '';
+      COMPANIONS.forEach(c => {
+        const unlocked = isCompanionUnlocked(c);
+        const card = document.createElement('div');
+        card.className = 'cosmetic-card' + (save.companionId === c.id ? ' active' : '') + (!unlocked ? ' locked' : '');
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:700;">${c.name}</span>
+            <span style="width:11px;height:11px;border-radius:50%;background:${c.accent};"></span>
+          </div>
+          <div style="font-size:10px;color:var(--accent);">${c.skill}</div>
+          <div class="font-mono" style="font-size:9px;color:var(--text-dim);">${unlocked ? (save.companionId === c.id ? 'BOUND' : 'TAP TO BIND') : `UNLOCK AT ${c.unlockMission} OATHS`}</div>
+        `;
+        card.onclick = () => {
+          if (!unlocked) { showToast(`Complete ${c.unlockMission} Oaths or enable Architect Mode`); return; }
+          sfxCompanion(); save.companionId = c.id; persistSave(); rebuildCompanionVisuals(); renderCompanions(); syncHubUI();
+        };
+        grid.appendChild(card);
+      });
+
+      const cur = COMPANIONS.find(c => c.id === save.companionId) || COMPANIONS[0];
+      document.getElementById('comp-detail-name').textContent = cur.name.toUpperCase();
+      document.getElementById('comp-detail-skill').textContent = `ACTIVE SKILL: ${cur.skill.toUpperCase()} (${cur.cd}s CD)`;
+      document.getElementById('comp-detail-desc').textContent = cur.desc;
+    }
+
+    function openPauseModal() {
+      if (document.pointerLockElement) document.exitPointerLock();
+      appMode = 'paused';
+      document.getElementById('settings-title').textContent = 'PAUSED & SETTINGS';
+      document.getElementById('pause-actions-row').style.display = 'flex';
+      syncSettingsUI();
+      document.getElementById('modal-settings').classList.add('active');
+    }
+
+    function openSettingsFromHub() {
+      document.getElementById('settings-title').textContent = 'SETTINGS';
+      document.getElementById('pause-actions-row').style.display = 'none';
+      syncSettingsUI();
+      document.getElementById('modal-settings').classList.add('active');
+    }
+
+    function syncSettingsUI() {
+      document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b.dataset.setTheme === save.theme));
+      document.querySelectorAll('[data-set-fps]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.setFps, 10) === save.fps));
+      document.querySelectorAll('[data-set-qual]').forEach(b => b.classList.toggle('active', b.dataset.setQual === save.quality));
+      document.getElementById('rng-fov').value = save.fov;
+      document.getElementById('val-fov').textContent = `${save.fov}°`;
+      document.getElementById('rng-sens').value = save.sens;
+      document.getElementById('val-sens').textContent = `${save.sens.toFixed(1)}x`;
+      document.getElementById('rng-vol').value = save.vol;
+      document.getElementById('val-vol').textContent = `${save.vol}%`;
+      document.getElementById('chk-architect').checked = save.architectMode;
+    }
+
+    // Bind Buttons
+    document.getElementById('btn-hub-play').onclick = () => { sfxClick(); openMissionBriefing(MISSIONS[Math.min(99, save.highestUnlocked - 1)]); };
+    document.getElementById('btn-open-atlas').onclick = () => { sfxClick(); activeAtlasAct = Math.floor((Math.min(100, save.highestUnlocked) - 1) / 20); renderAtlas(); document.getElementById('modal-atlas').classList.add('active'); };
+    document.getElementById('btn-atlas-embark').onclick = () => { if (isMissionUnlocked(selectedAtlasMission.id)) { sfxClick(); openMissionBriefing(selectedAtlasMission); } };
+    document.getElementById('btn-open-wardrobe').onclick = () => { sfxClick(); appMode = 'showcase'; document.getElementById('hub-screen').classList.add('hidden'); renderWardrobe(); document.getElementById('modal-wardrobe').classList.add('active'); };
+    document.getElementById('btn-open-companions').onclick = () => { sfxClick(); appMode = 'showcase'; document.getElementById('hub-screen').classList.add('hidden'); renderCompanions(); document.getElementById('modal-companions').classList.add('active'); };
+    document.getElementById('btn-hub-settings').onclick = () => { sfxClick(); openSettingsFromHub(); };
+    document.getElementById('btn-open-settings-dock').onclick = () => { sfxClick(); openSettingsFromHub(); };
+    document.getElementById('btn-hub-theme').onclick = () => {
+      sfxClick();
+      const order = ['celestial', 'vermilion', 'aurora', 'eclipse'];
+      applyTheme(order[(order.indexOf(save.theme) + 1) % order.length]);
+      showToast(`Theme: ${save.theme.toUpperCase()}`);
+    };
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.onclick = () => {
+        sfxClick();
+        const id = btn.dataset.close;
+        document.getElementById(id).classList.remove('active');
+        if (id === 'modal-wardrobe' || id === 'modal-companions') {
+          appMode = 'hub';
+          document.getElementById('hub-screen').classList.remove('hidden');
+        } else if (id === 'modal-settings' && appMode === 'paused') {
+          appMode = 'playing';
+        }
+      };
+    });
+
+    document.getElementById('btn-gender-male').onclick = () => { sfxClick(); save.gender = 'male'; save.heroPreset = 'kaelen'; persistSave(); rebuildHeroVisuals(); renderWardrobe(); };
+    document.getElementById('btn-gender-female').onclick = () => { sfxClick(); save.gender = 'female'; save.heroPreset = 'lyra'; persistSave(); rebuildHeroVisuals(); renderWardrobe(); };
+
+    document.getElementById('btn-brief-start').onclick = startMissionPlay;
+    document.getElementById('btn-res-next').onclick = () => {
+      sfxClick();
+      const nextIdx = document.getElementById('res-title').textContent === 'VICTORY' ? Math.min(99, activeMission.id) : activeMission.id - 1;
+      openMissionBriefing(MISSIONS[nextIdx]);
+    };
+    document.getElementById('btn-res-hub').onclick = () => { sfxClick(); returnToHub(); };
+    document.getElementById('btn-resume-play').onclick = () => { sfxClick(); closeAllModals(); appMode = 'playing'; };
+    document.getElementById('btn-restart-mission').onclick = () => { sfxClick(); startMissionPlay(); };
+    document.getElementById('btn-return-hub').onclick = () => { sfxClick(); returnToHub(); };
+
+    // In-Game Action Buttons
+    document.getElementById('btn-fire').addEventListener('pointerdown', (e) => { e.stopPropagation(); castAetherBolt(); });
+    document.getElementById('btn-nova').addEventListener('pointerdown', (e) => { e.stopPropagation(); castNova(); });
+    document.getElementById('btn-dash').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerDash(); });
+    document.getElementById('btn-jump').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerJump(); });
+    document.getElementById('btn-comp').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerCompanionSkill(); });
+    document.getElementById('btn-interact').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerInteract(); });
+    document.getElementById('btn-cam-toggle').onclick = toggleCameraMode;
+    document.getElementById('btn-pause-game').onclick = openPauseModal;
+    document.getElementById('btn-mute-game').onclick = () => {
+      save.muted = !save.muted;
+      persistSave(); updateVolume();
+      document.getElementById('btn-mute-game').textContent = save.muted ? '🔇' : '🔊';
+    };
+
+    // Settings Controls
+    document.querySelectorAll('[data-set-theme]').forEach(b => b.onclick = () => { sfxClick(); applyTheme(b.dataset.setTheme); });
+    document.querySelectorAll('[data-set-fps]').forEach(b => b.onclick = () => { sfxClick(); save.fps = parseInt(b.dataset.setFps, 10); persistSave(); syncSettingsUI(); });
+    document.querySelectorAll('[data-set-qual]').forEach(b => b.onclick = () => { sfxClick(); save.quality = b.dataset.setQual; persistSave(); applyGraphicsQuality(); syncSettingsUI(); });
+    document.getElementById('rng-fov').oninput = (e) => { save.fov = parseInt(e.target.value, 10); document.getElementById('val-fov').textContent = `${save.fov}°`; applyGraphicsQuality(); persistSave(); };
+    document.getElementById('rng-sens').oninput = (e) => { save.sens = parseFloat(e.target.value); document.getElementById('val-sens').textContent = `${save.sens.toFixed(1)}x`; persistSave(); };
+    document.getElementById('rng-vol').oninput = (e) => { save.vol = parseInt(e.target.value, 10); document.getElementById('val-vol').textContent = `${save.vol}%`; updateVolume(); persistSave(); };
+    document.getElementById('chk-architect').onchange = (e) => { save.architectMode = e.target.checked; persistSave(); showToast(save.architectMode ? 'Architect Mode ON: All 100 Missions & Cosmetics Unlocked!' : 'Architect Mode OFF'); };
+    document.getElementById('btn-reset-save').onclick = () => {
+      save = { ...defaultSave };
+      persistSave(); applyTheme(save.theme); rebuildHeroVisuals(); rebuildCompanionVisuals(); syncHubUI(); syncSettingsUI();
+      showToast('Save progress reset');
+    };
+
+    // =========================================================================
+    // 15. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      applyTheme(save.theme);
+      rebuildHeroVisuals();
+      rebuildCompanionVisuals();
+      buildRealm(MISSIONS[Math.min(99, save.highestUnlocked - 1)].realmId);
+      syncHubUI();
+      syncSettingsUI();
+      lastFrameTime = performance.now();
+      fpsSample = lastFrameTime;
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,3492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#120704" id="metaThemeColor" />
+  <title>KŌRA — Botanical Extrait Atelier + Built-In Demo Video Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #3B1506;
+      --bg-2: #120704;
+      --aura-a: #FF9838;
+      --aura-b: #E84A27;
+      --aura-c: #FFE08A;
+      --accent: #FFB55A;
+      --accent-ink: #1F0A02;
+      --ink: #FFF8F0;
+      --ink-muted: rgba(255, 248, 240, 0.68);
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --surface: #0B0A0C;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--surface);
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      outline: none;
+    }
+    button { cursor: pointer; }
+
+    /* ============================================================
+       FLOATING MOBILE-FIRST TOP BAR
+       ============================================================ */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 400;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      pointer-events: none;
+    }
+    .topbar-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-glass {
+      pointer-events: auto;
+      background: rgba(15, 13, 18, 0.48);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+    }
+
+    .nav-desktop {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+    }
+    .nav-desktop a {
+      text-decoration: none;
+      color: rgba(255,255,255,0.78);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav-desktop a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    /* REC STUDIO BUTTON */
+    .rec-pill {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-color: rgba(255, 77, 109, 0.45);
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+    }
+    .rec-pill:active { transform: scale(0.93); }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF3B5C;
+      box-shadow: 0 0 10px #FF3B5C;
+      animation: recPulse 1.8s infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .icon-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .icon-pill:active { transform: scale(0.92); }
+    .icon-pill.active-fx { border-color: var(--accent); color: var(--accent); }
+
+    .bag-count {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      padding: 0 5px;
+      transform: scale(0);
+      transition: transform 0.3s var(--ease-spring), background 0.4s ease;
+    }
+    .bag-count.show { transform: scale(1); }
+
+    /* ============================================================
+       AUTO-PILOT GHOST TOUCH CURSOR (FOR LIVE DOM DEMO)
+       ============================================================ */
+    .demo-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition: transform 0.22s var(--ease-spring), opacity 0.22s ease;
+    }
+    .demo-cursor.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .demo-cursor.pressed {
+      transform: translate(-50%, -50%) scale(0.72);
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .demo-cursor::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    .demo-cursor.ripple::after {
+      animation: touchRipple 0.55s ease-out forwards;
+    }
+    @keyframes touchRipple {
+      0% { opacity: 0.9; transform: scale(0.6); }
+      100% { opacity: 0; transform: scale(2.1); }
+    }
+
+    /* Live recording floating HUD pill */
+    .live-rec-hud {
+      position: fixed;
+      bottom: calc(16px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 960;
+      background: rgba(16, 12, 18, 0.92);
+      border: 1px solid rgba(255, 59, 92, 0.5);
+      backdrop-filter: blur(18px);
+      border-radius: 999px;
+      padding: 8px 10px 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      transition: transform 0.35s var(--ease-expo);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    .live-rec-hud.show { transform: translateX(-50%) translateY(0); }
+    .live-rec-hud button {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #FF3B5C;
+      color: #fff;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ============================================================
+       HERO — FULL-BLEED MOBILE-FIRST ATELIER STAGE (100dvh)
+       ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, var(--bg-1) 0%, var(--bg-2) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(68px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+      transition: background 0.75s var(--ease-expo);
+      user-select: none;
+    }
+
+    .aura-layer {
+      position: absolute;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(72px);
+      opacity: 0.72;
+    }
+    .aura-orb {
+      position: absolute;
+      border-radius: 50%;
+      transition: background 0.9s var(--ease-expo);
+      will-change: transform;
+    }
+    .aura-orb.a {
+      width: 68vw; height: 68vw; max-width: 520px; max-height: 520px;
+      top: 6%; left: 50%; transform: translateX(-50%);
+      background: radial-gradient(circle, var(--aura-a) 0%, transparent 72%);
+      animation: driftA 11s ease-in-out infinite alternate;
+    }
+    .aura-orb.b {
+      width: 58vw; height: 58vw; max-width: 440px; max-height: 440px;
+      bottom: 10%; left: 8%;
+      background: radial-gradient(circle, var(--aura-b) 0%, transparent 72%);
+      animation: driftB 14s ease-in-out infinite alternate;
+    }
+    .aura-orb.c {
+      width: 48vw; height: 48vw; max-width: 380px; max-height: 380px;
+      top: 32%; right: 4%;
+      background: radial-gradient(circle, var(--aura-c) 0%, transparent 72%);
+      opacity: 0.55;
+      animation: driftA 9s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes driftA {
+      0% { transform: translate(-50%, 0) scale(1); }
+      100% { transform: translate(-44%, 28px) scale(1.14); }
+    }
+    @keyframes driftB {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(32px, -24px) scale(1.12); }
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+      background-size: 22px 22px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #mistCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .prism-flash {
+      position: absolute;
+      top: 44%; left: 50%;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, var(--aura-a) 0%, var(--aura-b) 45%, transparent 72%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .prism-flash.burst { animation: prismBurst 0.72s var(--ease-expo) forwards; }
+    @keyframes prismBurst {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.75; }
+      55% { opacity: 0.42; }
+      100% { transform: translate(-50%, -50%) scale(14); opacity: 0; }
+    }
+
+    .hero-watermark {
+      position: absolute;
+      top: 38%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(78px, 24vw, 240px);
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.35s ease, transform 0.6s var(--ease-expo);
+    }
+    .hero-watermark.fade { opacity: 0; transform: translate(-50%, -50%) scale(1.08); }
+
+    .hero-shell {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scent-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.3s ease, transform 0.45s var(--ease-expo);
+    }
+    .scent-head.anim { opacity: 0; transform: translateY(-10px); }
+
+    .scent-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .scent-title {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 9.6vw, 66px);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+    .scent-subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+      max-width: 310px;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    .flacon-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 270px;
+      max-height: 430px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      cursor: grab;
+      perspective: 1000px;
+    }
+    .flacon-stage:active { cursor: grabbing; }
+
+    .orbital-ring {
+      position: absolute;
+      width: min(74vw, 310px);
+      height: min(74vw, 310px);
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+      animation: slowSpin 38s linear infinite;
+    }
+    .orbital-ring::after {
+      content: '';
+      position: absolute;
+      top: -4px; left: 50%;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+
+    .flacon-rig {
+      position: relative;
+      width: clamp(195px, 52vw, 250px);
+      height: clamp(270px, 37dvh, 360px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transition: transform 0.55s var(--ease-spring), opacity 0.3s ease;
+    }
+    .flacon-rig.dragging { transition: none; }
+    .flacon-rig svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.42));
+      transition: transform 0.45s var(--ease-spring);
+    }
+
+    #bottleNozzle { transition: transform 0.14s var(--ease-spring); transform-origin: center; }
+    .spritzing #bottleNozzle { transform: translateY(6px); }
+
+    .note-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 6px;
+      transition: opacity 0.3s ease, transform 0.45s var(--ease-expo);
+    }
+    .note-chips.anim { opacity: 0; transform: translateY(10px); }
+    .note-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s ease;
+    }
+    .note-chip.pulse { transform: scale(1.09); border-color: var(--accent); background: rgba(255, 255, 255, 0.16); }
+    .note-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+    .desktop-metrics { display: none; }
+
+    /* Thumb-Zone Dock */
+    .thumb-dock {
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .scent-rail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(12, 10, 15, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .rail-arrow {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: rgba(255,255,255,0.75);
+      flex-shrink: 0;
+    }
+    .rail-arrow:active { transform: scale(0.88); background: rgba(255,255,255,0.12); }
+
+    .rail-dots { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; }
+    .rail-swatch {
+      position: relative;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .rail-swatch-core {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      transition: transform 0.3s var(--ease-spring), border-color 0.25s ease;
+    }
+    .rail-swatch.active .rail-swatch-core {
+      transform: scale(1.22);
+      border-color: #fff;
+      box-shadow: 0 0 16px currentColor;
+    }
+    .rail-swatch.active::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.65);
+    }
+
+    .dock-cta-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+
+    .mist-btn {
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: transform 0.18s var(--ease-spring), background 0.2s ease;
+    }
+    .mist-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.24); }
+
+    .craft-btn {
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      transition: transform 0.2s var(--ease-spring), background 0.5s ease, color 0.5s ease;
+    }
+    .craft-btn:active { transform: scale(0.97); }
+    .craft-btn .price-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.52;
+    }
+
+    /* ============================================================
+       SECTIONS BELOW HERO
+       ============================================================ */
+    .section { padding: 76px 18px; position: relative; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 8.5vw, 62px);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .sec-lead {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+
+    .anatomy-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .radar-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .radar-header { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    .radar-header span { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.65; }
+    .radar-header strong { font-family: var(--font-serif); font-size: 20px; color: var(--accent); }
+    #radarCanvas { width: 100%; max-width: 290px; height: auto; }
+
+    .pyramid-stack { display: flex; flex-direction: column; gap: 12px; }
+    .accord-tier {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 22px;
+      padding: 18px 20px;
+      transition: border-color 0.25s ease, background 0.25s ease;
+      cursor: pointer;
+    }
+    .accord-tier.open { background: rgba(255, 255, 255, 0.08); border-color: var(--accent); }
+    .accord-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .accord-left { display: flex; align-items: center; gap: 12px; }
+    .accord-badge {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid; place-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .accord-name { font-family: var(--font-serif); font-size: 22px; font-weight: 600; line-height: 1.1; }
+    .accord-time { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; opacity: 0.55; margin-top: 2px; }
+    .accord-chevron { font-size: 18px; opacity: 0.6; transition: transform 0.3s var(--ease-expo); }
+    .accord-tier.open .accord-chevron { transform: rotate(180deg); color: var(--accent); opacity: 1; }
+    .accord-body { max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease-expo), margin-top 0.3s ease; }
+    .accord-tier.open .accord-body { max-height: 160px; margin-top: 12px; }
+    .accord-body p { font-size: 13.5px; line-height: 1.6; color: var(--ink-muted); }
+
+    /* Snap Collection */
+    .collection-section { padding: 60px 0 76px; background: linear-gradient(180deg, var(--surface) 0%, #100E13 100%); }
+    .collection-head { padding: 0 18px; max-width: 1180px; margin: 0 auto 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .scroll-cue { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; opacity: 0.55; white-space: nowrap; padding-bottom: 18px; }
+    .snap-deck {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 18px;
+      padding: 8px 18px 24px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .snap-deck::-webkit-scrollbar { display: none; }
+    .deck-card {
+      flex: 0 0 80vw;
+      max-width: 320px;
+      scroll-snap-align: start;
+      border-radius: 28px;
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 410px;
+    }
+    .deck-card-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; opacity: 0.8; }
+    .deck-mini-bottle { height: 185px; display: grid; place-items: center; margin: 8px 0; }
+    .deck-mini-bottle svg { height: 175px; width: auto; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.35)); }
+    .deck-card h3 { font-family: var(--font-serif); font-size: 30px; font-weight: 600; line-height: 1; margin-bottom: 6px; }
+    .deck-card p { font-size: 13px; line-height: 1.5; opacity: 0.8; margin-bottom: 16px; }
+    .deck-actions { display: flex; gap: 8px; }
+    .deck-btn-ghost {
+      flex: 1; height: 42px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .deck-btn-solid {
+      height: 42px; padding: 0 16px; border-radius: 14px;
+      background: #FFF8F0; color: #120E14;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    /* Layering Alchemy */
+    .alchemy-section { padding: 76px 18px; background: #0D0B10; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .alchemy-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 30px;
+      padding: 24px 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .orb-stage { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+    .blend-orb {
+      width: 170px; height: 170px; border-radius: 50%; position: relative;
+      background: conic-gradient(from 0deg, var(--mix-a, #FF9436), var(--mix-b, #C81D4E), var(--mix-a, #FF9436));
+      box-shadow: 0 0 54px rgba(255, 148, 54, 0.35), inset 0 0 28px rgba(255, 255, 255, 0.35);
+      animation: orbRotate 8s linear infinite;
+    }
+    .blend-orb::after {
+      content: ''; position: absolute; inset: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.72), rgba(255,255,255,0.05) 55%, rgba(0,0,0,0.35) 100%);
+      backdrop-filter: blur(8px);
+    }
+    @keyframes orbRotate { to { transform: rotate(360deg); } }
+    .blend-name { font-family: var(--font-serif); font-size: 32px; font-style: italic; line-height: 1.05; }
+    .blend-desc { font-size: 13.5px; line-height: 1.55; color: var(--ink-muted); max-width: 340px; }
+    .mixer-controls { display: flex; flex-direction: column; gap: 16px; }
+    .mixer-label { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6; margin-bottom: 8px; }
+    .mixer-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mix-pill {
+      padding: 9px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: all 0.2s var(--ease-expo);
+    }
+    .mix-pill .sw { width: 10px; height: 10px; border-radius: 50%; }
+    .mix-pill.active { background: #FFF8F0; color: #110E14; border-color: transparent; transform: scale(1.03); }
+    .duo-cta {
+      width: 100%; height: 52px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--mix-a, #FF9436), var(--mix-b, #C81D4E));
+      color: #fff;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Footer */
+    .footer { padding: 64px 18px calc(38px + var(--safe-bottom)); background: #070609; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .footer-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+    .vial-banner {
+      border-radius: 26px; padding: 24px 20px;
+      background: radial-gradient(circle at 85% 20%, rgba(255, 178, 89, 0.16), rgba(255, 255, 255, 0.03) 65%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .vial-banner h3 { font-family: var(--font-serif); font-size: clamp(28px, 7vw, 44px); line-height: 1.04; }
+    .vial-banner p { font-size: 13.5px; color: var(--ink-muted); line-height: 1.55; max-width: 440px; }
+    .drop-form { display: flex; gap: 8px; max-width: 440px; }
+    .drop-form input {
+      flex: 1; height: 48px; border-radius: 14px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      padding: 0 16px; font-size: 14px;
+    }
+    .drop-form button {
+      height: 48px; padding: 0 20px; border-radius: 14px;
+      background: #FFF8F0; color: #110E14;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .drop-feedback { font-family: var(--font-mono); font-size: 11px; color: var(--accent); min-height: 16px; }
+    .footer-wordmark {
+      font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 22vw, 190px);
+      line-height: 0.85; letter-spacing: 0.04em; text-align: center;
+      background: linear-gradient(180deg, rgba(255,248,240,0.92) 0%, rgba(255,248,240,0.14) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; opacity: 0.45; text-transform: uppercase; }
+
+    /* ============================================================
+       NATIVE BOTTOM SHEETS (BUILDER, VAULT & VIDEO STUDIO)
+       ============================================================ */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 8, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 850;
+      background: #141218;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 30px 30px 0 0;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform 0.46s var(--ease-expo);
+      box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.55);
+      padding-bottom: var(--safe-bottom);
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+
+    .sheet-handle-bar { padding: 12px 0 6px; display: grid; place-items: center; cursor: grab; }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); }
+
+    .sheet-head {
+      padding: 6px 22px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sheet-head h3 { font-family: var(--font-serif); font-size: 26px; font-weight: 600; }
+    .sheet-close {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid; place-items: center; font-size: 18px;
+    }
+
+    .sheet-body {
+      padding: 18px 22px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cfg-group { display: flex; flex-direction: column; gap: 8px; }
+    .cfg-label-row { display: flex; justify-content: space-between; align-items: center; }
+    .cfg-label { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.62; }
+
+    .opt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opt-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .opt-btn {
+      padding: 11px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 12.5px; font-weight: 600;
+      transition: all 0.2s var(--ease-expo);
+      text-align: center;
+    }
+    .opt-btn small { font-family: var(--font-mono); font-size: 9.5px; opacity: 0.65; }
+    .opt-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    .perf-bars {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .bar-col { display: flex; flex-direction: column; gap: 6px; }
+    .bar-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; opacity: 0.78; }
+    .bar-track { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.5s var(--ease-expo); }
+
+    .engrave-input {
+      width: 100%; height: 46px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0 15px;
+      font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase;
+    }
+    .engrave-input:focus { border-color: var(--accent); }
+
+    .sheet-footer {
+      padding: 14px 22px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; gap: 10px;
+      background: #100E14;
+    }
+    .sheet-primary {
+      flex: 1; height: 52px; border-radius: 16px;
+      background: var(--accent); color: var(--accent-ink);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+    }
+    .sheet-primary.rec-action {
+      background: linear-gradient(135deg, #FF3B5C, #FF7B54);
+      color: #fff;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Vault items */
+    .vault-empty { text-align: center; padding: 36px 12px; color: var(--ink-muted); font-size: 14px; line-height: 1.6; }
+    .vault-item {
+      display: flex; align-items: center; gap: 14px; padding: 14px;
+      border-radius: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .vault-swatch { width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: #fff; }
+    .vault-info { flex: 1; min-width: 0; }
+    .vault-info h4 { font-family: var(--font-serif); font-size: 19px; line-height: 1.1; margin-bottom: 3px; }
+    .vault-meta { font-family: var(--font-mono); font-size: 10px; opacity: 0.65; line-height: 1.4; }
+    .vault-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .vault-price { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+    .vault-rm { font-family: var(--font-mono); font-size: 10px; opacity: 0.5; text-decoration: underline; }
+
+    /* ============================================================
+       BUILT-IN DEMO VIDEO STUDIO STYLES
+       ============================================================ */
+    .studio-monitor-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    .monitor-frame {
+      position: relative;
+      width: 195px;
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: #0A080C;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+    #renderCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #previewVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      background: #000;
+    }
+    #previewVideo.show { display: block; }
+
+    .monitor-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(12, 10, 14, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .render-progress-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .render-status-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.78;
+    }
+    .render-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .render-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #FF3B5C, #FFB55A);
+      transition: width 0.12s linear;
+    }
+
+    .studio-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .studio-sec-btn {
+      padding: 11px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .studio-sec-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .download-row {
+      display: none;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      width: 100%;
+    }
+    .download-row.show { display: grid; }
+    .download-btn {
+      height: 46px;
+      border-radius: 14px;
+      background: #2CD997;
+      color: #041D15;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .share-btn {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      background: rgba(20, 18, 24, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Desktop enhancements */
+    @media (min-width: 860px) {
+      .topbar { padding: 18px 32px; }
+      .nav-desktop { display: flex; }
+      .hero { padding: 92px 36px 28px; }
+      .hero-shell {
+        display: grid;
+        grid-template-columns: 1fr minmax(300px, 380px) 1fr;
+        align-items: center;
+        gap: 24px;
+      }
+      .scent-head { text-align: left; align-items: flex-start; grid-column: 1; }
+      .scent-subtitle { max-width: 340px; font-size: 14.5px; }
+      .flacon-stage { grid-column: 2; min-height: 440px; max-height: 520px; }
+      .flacon-rig { width: 265px; height: 390px; }
+      .note-chips { justify-content: flex-start; margin-top: 16px; }
+      .desktop-metrics {
+        display: flex; flex-direction: column; gap: 14px;
+        grid-column: 3; justify-self: end; width: 100%; max-width: 300px;
+        background: rgba(15, 13, 18, 0.38); border: 1px solid rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(20px); border-radius: 24px; padding: 20px;
+      }
+      .dm-row { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-mono); font-size: 11px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; }
+      .dm-row:last-child { border-bottom: none; padding-bottom: 0; }
+      .dm-row span { opacity: 0.6; text-transform: uppercase; letter-spacing: 0.12em; }
+      .dm-row strong { color: var(--accent); font-size: 12px; }
+      .anatomy-grid { grid-template-columns: 360px 1fr; align-items: start; gap: 28px; }
+      .snap-deck { max-width: 1216px; margin: 0 auto; padding: 8px 18px 24px; }
+      .deck-card { flex: 0 0 280px; }
+      .alchemy-card { grid-template-columns: 340px 1fr; padding: 36px; align-items: center; }
+      .bottom-sheet {
+        left: 50%; right: auto; width: 490px; bottom: 20px;
+        border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.16);
+        transform: translate(-50%, 115%);
+      }
+      .bottom-sheet.open { transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Auto-Pilot Visual Touch Cursor -->
+  <div class="demo-cursor" id="demoCursor"></div>
+
+  <!-- Live Recording Floating HUD -->
+  <div class="live-rec-hud" id="liveRecHud">
+    <span class="rec-dot"></span>
+    <span id="liveRecLabel">AUTO-PILOT DEMO · 00.0s</span>
+    <button id="stopLiveBtn">STOP</button>
+  </div>
+
+  <!-- Floating Mobile-First Top Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand-pill pill-glass">
+        <span class="brand-mark"></span>
+        <span class="brand-name">KŌRA</span>
+      </a>
+
+      <nav class="nav-desktop pill-glass" aria-label="Primary">
+        <a href="#top">Atelier</a>
+        <a href="#anatomy">Anatomy</a>
+        <a href="#collection">Collection</a>
+        <a href="#alchemy">Layering</a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="rec-pill pill-glass" id="openStudioBtn" title="Built-in Demo Video Studio">
+          <span class="rec-dot"></span>
+          <span>REC DEMO</span>
+        </button>
+        <button class="icon-pill pill-glass" id="soundToggle" aria-label="Toggle Audio" title="Toggle Audio">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundSvg">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button class="icon-pill pill-glass" id="openVaultBtn" aria-label="Open Vault Bag">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="bag-count" id="bagCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       SECTION 1: HERO ATELIER STAGE
+       ============================================================ -->
+  <section class="hero" id="top">
+    <div class="aura-layer" aria-hidden="true">
+      <div class="aura-orb a"></div>
+      <div class="aura-orb b"></div>
+      <div class="aura-orb c"></div>
+    </div>
+
+    <div class="prism-flash" id="prismFlash"></div>
+    <div class="hero-watermark" id="heroWatermark">SOLARIS</div>
+    <canvas id="mistCanvas"></canvas>
+
+    <div class="hero-shell">
+      <div class="scent-head" id="scentHead">
+        <div class="scent-kicker">
+          <span id="scentNum">NO. 01</span>
+          <span>&middot;</span>
+          <span id="scentFamily">SOLAR CITRUS EXTRAIT</span>
+        </div>
+        <h1 class="scent-title" id="scentTitle">Solaris Neroli</h1>
+        <p class="scent-subtitle" id="scentSubtitle">Sun-warmed bitter orange blossom steeped over smoked Calabrian bergamot and golden resin.</p>
+        <div class="note-chips" id="noteChips"></div>
+      </div>
+
+      <div class="flacon-stage" id="flaconStage">
+        <div class="orbital-ring"></div>
+        <div class="flacon-rig" id="flaconRig">
+          <svg viewBox="0 0 260 390" fill="none" xmlns="http://www.w3.org/2000/svg" id="flaconSvg">
+            <defs>
+              <linearGradient id="perfLiq" x1="130" y1="145" x2="130" y2="352" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" id="liqA" stop-color="#FFE099" />
+                <stop offset="50%" id="liqB" stop-color="#F27C22" />
+                <stop offset="100%" id="liqC" stop-color="#7D2009" />
+              </linearGradient>
+              <linearGradient id="capFinish" x1="88" y1="22" x2="172" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" id="capStop0" stop-color="#FFF0C2" />
+                <stop offset="38%" id="capStop1" stop-color="#D4A24C" />
+                <stop offset="72%" id="capStop2" stop-color="#8A611E" />
+                <stop offset="100%" id="capStop3" stop-color="#F5D993" />
+              </linearGradient>
+              <linearGradient id="crystalGlass" x1="36" y1="120" x2="224" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.52)" />
+                <stop offset="14%" stop-color="rgba(255,255,255,0.12)" />
+                <stop offset="50%" stop-color="rgba(255,255,255,0.03)" />
+                <stop offset="86%" stop-color="rgba(255,255,255,0.18)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0.48)" />
+              </linearGradient>
+              <clipPath id="bottleClip">
+                <path d="M56 154 C56 128 84 114 130 114 C176 114 204 128 204 154 L204 334 C204 348 192 356 174 356 L86 356 C68 356 56 348 56 334 Z" />
+              </clipPath>
+            </defs>
+            <ellipse cx="130" cy="376" rx="76" ry="11" fill="rgba(0,0,0,0.48)" />
+            <g id="bottleNozzle">
+              <rect x="96" y="24" width="68" height="62" rx="16" fill="url(#capFinish)" stroke="rgba(255,255,255,0.38)" stroke-width="1.4" />
+              <line x1="112" y1="30" x2="112" y2="80" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
+              <line x1="130" y1="28" x2="130" y2="82" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+              <line x1="148" y1="30" x2="148" y2="80" stroke="rgba(0,0,0,0.22)" stroke-width="1.5"/>
+              <circle cx="130" cy="44" r="3.2" fill="#181210" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+              <rect x="108" y="86" width="44" height="20" rx="4" fill="url(#capFinish)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+            </g>
+            <path d="M44 152 C44 118 80 104 130 104 C180 104 216 118 216 152 L216 342 C216 360 198 370 176 370 L84 370 C62 370 44 360 44 342 Z"
+                  fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+            <g clip-path="url(#bottleClip)">
+              <path d="M130 106 L130 220 Q130 300 144 356" stroke="rgba(255,255,255,0.42)" stroke-width="2.6" fill="none" />
+              <g id="liquidWaveGroup" style="transform-origin: 130px 250px;">
+                <path d="M35 162 Q95 152 130 162 T225 162 L225 375 L35 375 Z" fill="url(#perfLiq)" opacity="0.92" />
+                <ellipse cx="130" cy="162" rx="76" ry="7" fill="rgba(255,255,255,0.26)" />
+              </g>
+              <ellipse cx="130" cy="342" rx="64" ry="18" fill="rgba(255,255,255,0.22)" />
+            </g>
+            <path d="M56 344 L204 344 C204 358 192 367 174 367 L86 367 C68 367 56 358 56 344 Z" fill="rgba(255,255,255,0.18)" />
+            <g>
+              <rect x="74" y="196" width="112" height="110" rx="14" fill="rgba(16, 13, 18, 0.72)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+              <text x="130" y="218" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="2.8" id="lblNum">NO. 01</text>
+              <text x="130" y="242" text-anchor="middle" fill="#FFF8F0" font-family="'Syne', sans-serif" font-weight="800" font-size="18" letter-spacing="2.5">KŌRA</text>
+              <line x1="94" y1="252" x2="166" y2="252" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
+              <text x="130" y="268" text-anchor="middle" fill="rgba(255,248,240,0.88)" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="13.5" id="lblName">Solaris Neroli</text>
+              <text x="130" y="284" text-anchor="middle" fill="rgba(255,248,240,0.58)" font-family="'JetBrains Mono', monospace" font-size="7.5" letter-spacing="1.4" id="lblConc">EXTRAIT · 50 ML</text>
+              <text x="130" y="299" text-anchor="middle" fill="#FFD27D" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="600" letter-spacing="2.4" id="lblEngrave"></text>
+            </g>
+            <path d="M44 152 C44 118 80 104 130 104 C180 104 216 118 216 152 L216 342 C216 360 198 370 176 370 L84 370 C62 370 44 360 44 342 Z" fill="url(#crystalGlass)" pointer-events="none" />
+            <path d="M58 148 L58 338" stroke="rgba(255,255,255,0.68)" stroke-width="3.8" stroke-linecap="round" opacity="0.65"/>
+            <path d="M202 152 L202 332" stroke="rgba(255,255,255,0.42)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="desktop-metrics">
+        <div class="dm-row"><span>Concentration</span><strong id="dmConc">Extrait 32%</strong></div>
+        <div class="dm-row"><span>Longevity</span><strong id="dmLong">12+ hrs</strong></div>
+        <div class="dm-row"><span>Sillage</span><strong id="dmSill">Radiant</strong></div>
+        <div class="dm-row"><span>Batch Origin</span><strong id="dmOrigin">Grasse · Lot 14</strong></div>
+      </div>
+    </div>
+
+    <div class="thumb-dock">
+      <div class="scent-rail">
+        <button class="rail-arrow" id="prevBtn" aria-label="Previous Scent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="rail-dots" id="railDots"></div>
+        <button class="rail-arrow" id="nextBtn" aria-label="Next Scent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="dock-cta-row">
+        <button class="mist-btn" id="mistBtn" aria-label="Test Mist Spray">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M4.93 4.93l2.83 2.83M2 12h4M19.07 4.93l-2.83 2.83M18 12h4"></path>
+            <circle cx="12" cy="14" r="4"></circle>
+          </svg>
+          <span>MIST</span>
+        </button>
+        <button class="craft-btn" id="openBuilderBtn">
+          <span>Customize &amp; Bottle</span>
+          <span class="price-pill" id="heroPricePill">$190</span>
+        </button>
+      </div>
+      <div class="swipe-hint">SWIPE FLACON &nbsp;&middot;&nbsp; TAP MIST &nbsp;&middot;&nbsp; OR TAP REC DEMO TO RENDER VIDEO</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 2: OLFACTORY ANATOMY
+       ============================================================ -->
+  <section class="section" id="anatomy">
+    <div class="wrap">
+      <div class="eyebrow">OLFACTORY ARCHITECTURE</div>
+      <h2 class="sec-title">How <span id="anatName">Solaris Neroli</span> unfolds on skin.</h2>
+      <p class="sec-lead">Tap each layer to inspect its botanical extraction and dry-down curve. The sensory map updates live as you explore the collection.</p>
+      <div class="anatomy-grid">
+        <div class="radar-card">
+          <div class="radar-header">
+            <span>SENSORY RADAR</span>
+            <strong id="radarLabel">NO. 01</strong>
+          </div>
+          <canvas id="radarCanvas" width="320" height="300"></canvas>
+        </div>
+        <div class="pyramid-stack" id="pyramidStack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 3: HORIZONTAL SNAP-SCROLL COLLECTION
+       ============================================================ -->
+  <section class="collection-section" id="collection">
+    <div class="collection-head">
+      <div>
+        <div class="eyebrow">THE FIVE EXTRAITS</div>
+        <h2 class="sec-title" style="margin-bottom: 0;">Swipe the vault.</h2>
+      </div>
+      <span class="scroll-cue">SWIPE &rarr;</span>
+    </div>
+    <div class="snap-deck" id="snapDeck"></div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 4: LAYERING STUDIO
+       ============================================================ -->
+  <section class="alchemy-section" id="alchemy">
+    <div class="wrap">
+      <div class="eyebrow">BESPOKE LAYERING STUDIO</div>
+      <h2 class="sec-title">Blend two auras.</h2>
+      <p class="sec-lead">KŌRA extraits share compatible molecular bases so you can layer any two directly on pulse points.</p>
+      <div class="alchemy-card">
+        <div class="orb-stage">
+          <div class="blend-orb" id="blendOrb"></div>
+          <div>
+            <div class="eyebrow" style="margin-bottom: 4px;" id="blendFormula">SOLARIS NEROLI &times; CRIMSON OUD</div>
+            <h3 class="blend-name" id="blendName">Amber Ember</h3>
+          </div>
+          <p class="blend-desc" id="blendDesc">Luminous bitter orange blossom cuts through smoky Turkish rose and resinous oud for a hypnotic golden-hour trail.</p>
+        </div>
+        <div class="mixer-controls">
+          <div>
+            <div class="mixer-label">01 / BASE LAYER</div>
+            <div class="mixer-pills" id="mixBasePills"></div>
+          </div>
+          <div>
+            <div class="mixer-label">02 / TOP VEIL</div>
+            <div class="mixer-pills" id="mixTopPills"></div>
+          </div>
+          <button class="duo-cta" id="addDuoBtn">ADD 2&times;15ML LAYERING DUO &mdash; $118</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 5: FOOTER
+       ============================================================ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="vial-banner">
+        <div class="eyebrow" style="margin-bottom: 0;">PRIVATE ARCHIVE &middot; EDITION 06</div>
+        <h3>Reserve the next cold-macerated micro-lot.</h3>
+        <p>Only 250 numbered crystal flacons are bottled each solstice. Drop your email for early access and a 2ml sample vial.</p>
+        <form class="drop-form" id="dropForm">
+          <input type="email" id="dropEmail" placeholder="name@domain.com" required />
+          <button type="submit">JOIN LIST</button>
+        </form>
+        <div class="drop-feedback" id="dropFeedback"></div>
+      </div>
+      <div class="footer-wordmark">KŌRA</div>
+      <div class="footer-meta">
+        <span>&copy; 2026 KŌRA BOTANICAL EXTRAIT ATELIER</span>
+        <span>BUILT-IN CHOREOGRAPHED DEMO RECORDER</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       BOTTOM SHEETS: BUILDER, VAULT, AND BUILT-IN DEMO VIDEO STUDIO
+       ============================================================ -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <!-- Sheet 1: Bottle Customizer -->
+  <aside class="bottom-sheet" id="builderSheet" aria-label="Customize Flacon">
+    <div class="sheet-handle-bar" data-close-sheet><span class="sheet-handle"></span></div>
+    <div class="sheet-head">
+      <h3 id="sheetFlavorTitle">Solaris Neroli</h3>
+      <button class="sheet-close" data-close-sheet aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <div class="cfg-group">
+        <div class="cfg-label">VESSEL VOLUME</div>
+        <div class="opt-grid-3" data-cfg="size">
+          <button class="opt-btn" data-val="15 ML" data-price="68">15 ml<small>Travel</small></button>
+          <button class="opt-btn active" data-val="50 ML" data-price="165">50 ml<small>Signature</small></button>
+          <button class="opt-btn" data-val="100 ML" data-price="245">100 ml<small>Reserve</small></button>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <div class="cfg-label">CONCENTRATION</div>
+        <div class="opt-grid-3" data-cfg="conc">
+          <button class="opt-btn" data-val="EDP" data-delta="0" data-long="72" data-sill="66">EDP<small>18% · Airy</small></button>
+          <button class="opt-btn active" data-val="EXTRAIT" data-delta="25" data-long="90" data-sill="86">Extrait<small>32% · +$25</small></button>
+          <button class="opt-btn" data-val="PURE OIL" data-delta="40" data-long="98" data-sill="74">Elixir Oil<small>45% · +$40</small></button>
+        </div>
+      </div>
+      <div class="perf-bars">
+        <div class="bar-col">
+          <div class="bar-top"><span>LONGEVITY</span><strong id="longText">12+ hrs</strong></div>
+          <div class="bar-track"><div class="bar-fill" id="longBar" style="width: 90%;"></div></div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-top"><span>PROJECTION</span><strong id="sillText">Radiant</strong></div>
+          <div class="bar-track"><div class="bar-fill" id="sillBar" style="width: 86%;"></div></div>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <div class="cfg-label">CAP HARDWARE FINISH</div>
+        <div class="opt-grid-3" data-cfg="cap">
+          <button class="opt-btn active" data-val="Brushed Gold">Gold<small>Warm Brass</small></button>
+          <button class="opt-btn" data-val="Smoked Obsidian">Obsidian<small>Matte Black</small></button>
+          <button class="opt-btn" data-val="Liquid Chrome">Chrome<small>Mirror Silver</small></button>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <div class="cfg-label-row">
+          <span class="cfg-label">LIVE LABEL ENGRAVING</span>
+          <span class="cfg-label" style="color: var(--accent);">FREE</span>
+        </div>
+        <input type="text" class="engrave-input" id="engraveInput" maxlength="10" placeholder="INITIALS OR DATE (E.G. A.M. 26)" />
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="sheet-primary" id="commitToVaultBtn">
+        <span>ADD TO VAULT</span>
+        <span id="sheetTotalPrice">$190</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sheet 2: Vault Bag -->
+  <aside class="bottom-sheet" id="vaultSheet" aria-label="Vault Bag">
+    <div class="sheet-handle-bar" data-close-sheet><span class="sheet-handle"></span></div>
+    <div class="sheet-head">
+      <h3>Your Vault</h3>
+      <button class="sheet-close" data-close-sheet aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-body" id="vaultList">
+      <div class="vault-empty">Your vault is empty.<br>Customize a flacon or layer two extraits to begin.</div>
+    </div>
+    <div class="sheet-footer">
+      <button class="sheet-primary" id="checkoutVaultBtn">
+        <span>COMPLETE ORDER</span>
+        <span id="vaultSubtotal">$0</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sheet 3: BUILT-IN DEMO VIDEO RECORDER STUDIO -->
+  <aside class="bottom-sheet" id="studioSheet" aria-label="Demo Video Studio">
+    <div class="sheet-handle-bar" data-close-sheet><span class="sheet-handle"></span></div>
+    <div class="sheet-head">
+      <h3>Demo Video Studio</h3>
+      <button class="sheet-close" data-close-sheet aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="studio-monitor-wrap">
+        <div class="monitor-frame">
+          <canvas id="renderCanvas" width="720" height="1280"></canvas>
+          <video id="previewVideo" controls playsinline loop></video>
+          <div class="monitor-badge" id="monitorBadge">
+            <span class="rec-dot"></span>
+            <span id="monitorState">9:16 REEL READY</span>
+          </div>
+        </div>
+
+        <div class="render-progress-wrap">
+          <div class="render-status-row">
+            <span id="renderStepText">Auto-choreographed 18s UI walkthrough</span>
+            <span id="renderTimerText">00.0 / 18.0s</span>
+          </div>
+          <div class="render-track"><div class="render-fill" id="renderFill"></div></div>
+        </div>
+
+        <div class="download-row" id="downloadRow">
+          <a class="download-btn" id="downloadVideoLink" download="kora-ui-demo.webm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="downloadBtnText">DOWNLOAD VIDEO</span>
+          </a>
+          <button class="share-btn" id="shareVideoBtn">SHARE</button>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <div class="cfg-label">DIRECT RENDER RESOLUTION (ZERO POPUPS · WORKS ON MOBILE)</div>
+        <div class="opt-grid-2" id="resGrid">
+          <button class="opt-btn active" data-w="720" data-h="1280">720×1280 HD<small>Fast · 9:16 Reel</small></button>
+          <button class="opt-btn" data-w="1080" data-h="1920">1080×1920 FHD<small>Crisp · 9:16 Reel</small></button>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <div class="cfg-label">OTHER CAPTURE OPTIONS</div>
+        <div class="studio-secondary-row">
+          <button class="studio-sec-btn" id="runLiveDomBtn">Watch Live Auto-Tour</button>
+          <button class="studio-sec-btn" id="recordTabBtn">Record Live Tab (PC)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button class="sheet-primary rec-action" id="startRenderBtn">
+        <span class="rec-dot" style="background:#fff;box-shadow:none;"></span>
+        <span id="startRenderLabel">RENDER 18s DEMO VIDEO</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       SCENT CATALOG & DATA
+       ============================================================ */
+    const SCENTS = [
+      {
+        id: 'solaris', num: 'NO. 01', code: '01', family: 'SOLAR CITRUS EXTRAIT', watermark: 'SOLARIS',
+        name: 'Solaris Neroli',
+        subtitle: 'Sun-warmed bitter orange blossom steeped over smoked Calabrian bergamot and golden resin.',
+        notes: ['Neroli Petal', 'Smoked Bergamot', 'Ambergris'],
+        origin: 'Grasse · Lot 14',
+        colors: {
+          bg1: '#3B1506', bg2: '#120704', auraA: '#FF9838', auraB: '#E84A27', auraC: '#FFE08A',
+          accent: '#FFB55A', accentInk: '#1F0A02',
+          liqA: '#FFE099', liqB: '#F27C22', liqC: '#7D2009',
+          mistA: 'rgba(255, 206, 128, ', mistB: 'rgba(255, 124, 56, '
+        },
+        radar: [92, 68, 45, 84, 58],
+        pyramid: [
+          { tier: 'TOP', title: 'Calabrian Bergamot & Petitgrain', time: '0 – 30 MIN', desc: 'Cold-expressed green rind oils burst open with sparkling zest and crushed citrus leaf.' },
+          { tier: 'HEART', title: 'Tunisian Neroli & White Honey', time: '30 MIN – 4 HRS', desc: 'Steam-distilled orange blossoms bloom into luminous nectar with a sun-dried linen sheen.' },
+          { tier: 'BASE', title: 'Labdanum Resin & Warm Ambergris', time: '4 – 14 HRS', desc: 'Mineral skin-musk and golden Spanish cistus linger effortlessly into the late evening.' }
+        ]
+      },
+      {
+        id: 'jade', num: 'NO. 02', code: '02', family: 'BOTANICAL VERDANT EXTRAIT', watermark: 'VERDANT',
+        name: 'Jade Vetiver',
+        subtitle: 'Crushed green fig leaf after monsoon rain, grounded in smoky Haitian vetiver and cold cypress.',
+        notes: ['Crushed Fig', 'Rain Vetiver', 'Hinoki Moss'],
+        origin: 'Kyoto · Lot 09',
+        colors: {
+          bg1: '#0D3B2E', bg2: '#041410', auraA: '#2CD997', auraB: '#0E7C5D', auraC: '#B4F8C8',
+          accent: '#63F2B8', accentInk: '#041D15',
+          liqA: '#B7F7D4', liqB: '#22A875', liqC: '#08402C',
+          mistA: 'rgba(155, 250, 204, ', mistB: 'rgba(42, 198, 138, '
+        },
+        radar: [64, 42, 88, 38, 95],
+        pyramid: [
+          { tier: 'TOP', title: 'Wild Fig Leaf & Crushed Yuzu', time: '0 – 30 MIN', desc: 'Snap of green sap and dewy botanical foliage with an electric, crisp opening.' },
+          { tier: 'HEART', title: 'Japanese Cypress & Silver Matcha', time: '30 MIN – 4 HRS', desc: 'Cool temple timber balanced with velvety shade-grown tea powder.' },
+          { tier: 'BASE', title: 'Haitian Vetiver & Damp Moss', time: '4 – 14 HRS', desc: 'Earthy, rooty elegance reminiscent of stone gardens right after rainfall.' }
+        ]
+      },
+      {
+        id: 'iris', num: 'NO. 03', code: '03', family: 'POWDERY FLORAL EXTRAIT', watermark: 'VELVET',
+        name: 'Velvet Iris',
+        subtitle: 'Three-year aged Florentine orris butter layered with dark blackcurrant bud and silk musk.',
+        notes: ['Orris Butter', 'Blackcurrant', 'Silk Musk'],
+        origin: 'Florence · Lot 22',
+        colors: {
+          bg1: '#2E146B', bg2: '#0C0521', auraA: '#9D6BFF', auraB: '#E056B8', auraC: '#C8B6FF',
+          accent: '#C79BFF', accentInk: '#160738',
+          liqA: '#E5CEFF', liqB: '#894CEB', liqC: '#2D0E6E',
+          mistA: 'rgba(218, 186, 255, ', mistB: 'rgba(163, 98, 255, '
+        },
+        radar: [38, 96, 56, 78, 52],
+        pyramid: [
+          { tier: 'TOP', title: 'Crushed Cassis Bud & Pink Pepper', time: '0 – 30 MIN', desc: 'Juicy dark berry acidity sparked by a delicate rosy-spice shimmer.' },
+          { tier: 'HEART', title: 'Florentine Iris & Violet Leaf', time: '30 MIN – 5 HRS', desc: 'Suede-soft powdery iris butter aged 36 months for unmistakable silk texture.' },
+          { tier: 'BASE', title: 'Ambrette Seed & Sandalwood', time: '5 – 14 HRS', desc: 'Second-skin botanical musk wrapped in creamy, quiet sandalwood.' }
+        ]
+      },
+      {
+        id: 'cryo', num: 'NO. 04', code: '04', family: 'MINERAL OZONE EXTRAIT', watermark: 'GLACIER',
+        name: 'Cryo Cedar',
+        subtitle: 'High-altitude juniper berries, frosted Atlas cedar, and crisp metallic mountain air.',
+        notes: ['Blue Juniper', 'Frosted Cedar', 'Mineral Salt'],
+        origin: 'Reykjavik · Lot 05',
+        colors: {
+          bg1: '#0A335C', bg2: '#041021', auraA: '#3BB4FF', auraB: '#1E62D0', auraC: '#9CEBFF',
+          accent: '#7CD4FF', accentInk: '#041A33',
+          liqA: '#CBEFFF', liqB: '#2A93E8', liqC: '#09346B',
+          mistA: 'rgba(176, 232, 255, ', mistB: 'rgba(64, 172, 255, '
+        },
+        radar: [72, 28, 86, 30, 98],
+        pyramid: [
+          { tier: 'TOP', title: 'Crushed Juniper & Cold Mint', time: '0 – 30 MIN', desc: 'A sharp inhalation of frosted gin-like botanicals and arctic air.' },
+          { tier: 'HEART', title: 'Sea Salt Mist & Silver Sage', time: '30 MIN – 4 HRS', desc: 'Clean mineral salinity that feels like sunlit spray over basalt rock.' },
+          { tier: 'BASE', title: 'Atlas Cedarwood & Ambroxan', time: '4 – 13 HRS', desc: 'Architectural dry woods with razor-sharp clarity and effortless poise.' }
+        ]
+      },
+      {
+        id: 'crimson', num: 'NO. 05', code: '05', family: 'SMOKED AMBER EXTRAIT', watermark: 'CRIMSON',
+        name: 'Crimson Oud',
+        subtitle: 'Velvet Turkish rose absolute scorched with red saffron threads, plum smoke, and dark oud.',
+        notes: ['Turkish Rose', 'Red Saffron', 'Smoked Oud'],
+        origin: 'Istanbul · Lot 18',
+        colors: {
+          bg1: '#4D0A21', bg2: '#140309', auraA: '#FF3D6E', auraB: '#B80F3E', auraC: '#FF9E80',
+          accent: '#FF7597', accentInk: '#24030D',
+          liqA: '#FFA3BA', liqB: '#D41E52', liqC: '#52061B',
+          mistA: 'rgba(255, 152, 178, ', mistB: 'rgba(230, 44, 96, '
+        },
+        radar: [32, 82, 92, 98, 28],
+        pyramid: [
+          { tier: 'TOP', title: 'Kashmiri Saffron & Black Plum', time: '0 – 30 MIN', desc: 'Leathery golden spice fused with dark orchard fruit nectar.' },
+          { tier: 'HEART', title: 'Isparta Rose & Sacred Incense', time: '30 MIN – 5 HRS', desc: 'Lush crimson petals floating through wisps of warm temple smoke.' },
+          { tier: 'BASE', title: 'Aged Agarwood & Smoked Vanilla', time: '5 – 16 HRS', desc: 'Deep, magnetic resinous trail that commands every room after midnight.' }
+        ]
+      }
+    ];
+
+    const CAP_FINISHES = {
+      'Brushed Gold': ['#FFF0C2', '#D4A24C', '#8A611E', '#F5D993'],
+      'Smoked Obsidian': ['#66616E', '#2A2630', '#0D0B10', '#4A4552'],
+      'Liquid Chrome': ['#FFFFFF', '#C6D0DC', '#6C7888', '#EDF2F7']
+    };
+
+    const BLEND_PROFILES = {
+      'solaris+crimson': { name: 'Amber Ember', desc: 'Luminous bitter orange blossom cuts through smoky Turkish rose and resinous oud for a hypnotic golden-hour trail.' },
+      'solaris+jade': { name: 'Sunlit Orchard', desc: 'Sparkling Calabrian citrus meets wet fig leaf and cool vetiver — crisp Mediterranean morning energy.' },
+      'solaris+iris': { name: 'Silk Mirage', desc: 'Golden neroli honey softens powdery Florentine orris into a creamy, skin-hugging cashmere aura.' },
+      'solaris+cryo': { name: 'Electric Coast', desc: 'Sun-warmed bergamot collides with sea salt and blue juniper for an ultra-clean mineral glow.' },
+      'jade+iris': { name: 'Botanical Suede', desc: 'Dewy crushed fig and cold cypress lift velvet iris into an editorial green-floral signature.' },
+      'jade+cryo': { name: 'Nordic Canopy', desc: 'Rain-soaked vetiver and frosted Atlas cedar create pure architectural freshness.' },
+      'jade+crimson': { name: 'Thorn & Smoke', desc: 'Sharp green stem brightness wraps around dark spiced rose and agarwood.' },
+      'iris+cryo': { name: 'Silver Cloud', desc: 'Glacial mineral ozone turns suede orris butter into weightless, futuristic silk.' },
+      'iris+crimson': { name: 'Midnight Velvet', desc: 'Blackcurrant and powdery iris melt into saffron-lit oud for maximum after-dark allure.' },
+      'cryo+crimson': { name: 'Frost & Flame', desc: 'Icy juniper and cedarwood spark against molten rose absolute and smoked vanilla.' }
+    };
+
+    /* ============================================================
+       STATE & AUDIO ENGINE (WITH MEDIASTREAM RECORDER ROUTING)
+       ============================================================ */
+    const state = {
+      idx: 0,
+      size: '50 ML',
+      basePrice: 165,
+      conc: 'EXTRAIT',
+      concDelta: 25,
+      cap: 'Brushed Gold',
+      engrave: '',
+      mixBase: 0,
+      mixTop: 4,
+      vault: [],
+      soundOn: false,
+      liquidTilt: 0,
+      targetTilt: 0,
+      renderW: 720,
+      renderH: 1280
+    };
+
+    let actx = null;
+    let recAudioDest = null;
+    function getAudio(forceCreate = false) {
+      if (!actx && (state.soundOn || forceCreate)) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          actx = new AC();
+          recAudioDest = actx.createMediaStreamDestination();
+        }
+      }
+      if (actx && actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+
+    function connectOut(node, forceRec = false) {
+      if (!actx) return;
+      if (state.soundOn) node.connect(actx.destination);
+      if (recAudioDest && (forceRec || state.soundOn)) node.connect(recAudioDest);
+    }
+
+    function playSpritzAudio(forceRec = false) {
+      if (!state.soundOn && !forceRec) return;
+      const ctx = getAudio(forceRec);
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.4);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = i < len * 0.08 ? i / (len * 0.08) : Math.exp(-(i - len * 0.08) / (len * 0.24));
+        ch[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(2600, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.14, now);
+      src.connect(hp).connect(gain);
+      connectOut(gain, forceRec);
+      src.start(now);
+
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1046.5, now + 0.02);
+      osc.frequency.exponentialRampToValueAtTime(1568, now + 0.34);
+      og.gain.setValueAtTime(0.036, now + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.0005, now + 0.44);
+      osc.connect(og);
+      connectOut(og, forceRec);
+      osc.start(now + 0.02);
+      osc.stop(now + 0.45);
+    }
+
+    function playSoftTap(freq = 720, forceRec = false) {
+      if (!state.soundOn && !forceRec) return;
+      const ctx = getAudio(forceRec);
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.042, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+      osc.connect(g);
+      connectOut(g, forceRec);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    function playChordPad(freq1 = 220, freq2 = 330, dur = 2.6, forceRec = true) {
+      const ctx = getAudio(forceRec);
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [freq1, freq2].forEach(f => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.028, now + 0.5);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+        osc.connect(g);
+        connectOut(g, forceRec);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      });
+    }
+
+    /* ============================================================
+       DOM REFERENCES
+       ============================================================ */
+    const rs = document.documentElement.style;
+    const flaconRig = document.getElementById('flaconRig');
+    const flaconStage = document.getElementById('flaconStage');
+    const flaconSvg = document.getElementById('flaconSvg');
+    const scentHead = document.getElementById('scentHead');
+    const noteChips = document.getElementById('noteChips');
+    const heroWatermark = document.getElementById('heroWatermark');
+    const prismFlash = document.getElementById('prismFlash');
+    const railDots = document.getElementById('railDots');
+    const toastEl = document.getElementById('toast');
+
+    /* ============================================================
+       LIVE PAGE ATOMIZER MIST & RADAR CANVASES
+       ============================================================ */
+    const mistCanvas = document.getElementById('mistCanvas');
+    const mCtx = mistCanvas.getContext('2d');
+    let mistPuffs = [];
+    let shimmerSparks = [];
+
+    function resizeMist() {
+      const rect = mistCanvas.parentElement.getBoundingClientRect();
+      mistCanvas.width = rect.width;
+      mistCanvas.height = rect.height;
+    }
+    resizeMist();
+    window.addEventListener('resize', resizeMist);
+
+    const ambientMotes = Array.from({ length: 26 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4,
+      vy: 0.0002 + Math.random() * 0.00045, phase: Math.random() * Math.PI * 2
+    }));
+
+    function triggerAtomizerMist() {
+      const s = SCENTS[state.idx];
+      const heroRect = mistCanvas.getBoundingClientRect();
+      const rigRect = flaconRig.getBoundingClientRect();
+      const ox = rigRect.left + rigRect.width * 0.5 - heroRect.left;
+      const oy = rigRect.top + rigRect.height * 0.12 - heroRect.top;
+
+      flaconRig.classList.add('spritzing');
+      setTimeout(() => flaconRig.classList.remove('spritzing'), 190);
+
+      noteChips.querySelectorAll('.note-chip').forEach((chip, i) => {
+        setTimeout(() => {
+          chip.classList.add('pulse');
+          setTimeout(() => chip.classList.remove('pulse'), 450);
+        }, i * 70);
+      });
+
+      for (let i = 0; i < 36; i++) {
+        const spread = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+        const speed = 2.4 + Math.random() * 6.8;
+        mistPuffs.push({
+          x: ox + (Math.random() - 0.5) * 10, y: oy,
+          vx: Math.cos(spread) * speed, vy: Math.sin(spread) * speed - 0.8,
+          r: 10 + Math.random() * 22, grow: 0.9 + Math.random() * 1.4,
+          life: 1, decay: 0.012 + Math.random() * 0.011,
+          col: i % 2 === 0 ? s.colors.mistA : s.colors.mistB
+        });
+      }
+      for (let i = 0; i < 42; i++) {
+        const spread = -Math.PI / 2 + (Math.random() - 0.5) * 1.7;
+        const speed = 3.5 + Math.random() * 9.2;
+        shimmerSparks.push({
+          x: ox, y: oy,
+          vx: Math.cos(spread) * speed, vy: Math.sin(spread) * speed,
+          r: 1.1 + Math.random() * 2.4, life: 1, decay: 0.018 + Math.random() * 0.016,
+          color: i % 3 === 0 ? '#FFFFFF' : s.colors.accent
+        });
+      }
+      playSpritzAudio();
+    }
+
+    function animateMistLoop(t) {
+      const W = mistCanvas.width, H = mistCanvas.height;
+      mCtx.clearRect(0, 0, W, H);
+      state.liquidTilt += (state.targetTilt - state.liquidTilt) * 0.1;
+      state.targetTilt *= 0.92;
+      const waveG = document.getElementById('liquidWaveGroup');
+      if (waveG) waveG.style.transform = `rotate(${(state.liquidTilt + Math.sin(t * 0.0022) * 1.8).toFixed(2)}deg)`;
+
+      ambientMotes.forEach(m => {
+        m.y -= m.vy;
+        if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+        mCtx.beginPath();
+        mCtx.arc(m.x * W + Math.sin(t * 0.001 + m.phase) * 16, m.y * H, m.r, 0, Math.PI * 2);
+        mCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        mCtx.fill();
+      });
+
+      for (let i = mistPuffs.length - 1; i >= 0; i--) {
+        const p = mistPuffs[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.r += p.grow; p.life -= p.decay;
+        if (p.life <= 0) { mistPuffs.splice(i, 1); continue; }
+        const g = mCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, p.col + (p.life * 0.28).toFixed(3) + ')');
+        g.addColorStop(1, p.col + '0)');
+        mCtx.fillStyle = g;
+        mCtx.beginPath(); mCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); mCtx.fill();
+      }
+      for (let i = shimmerSparks.length - 1; i >= 0; i--) {
+        const sp = shimmerSparks[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.vx *= 0.95; sp.vy = sp.vy * 0.95 + 0.06; sp.life -= sp.decay;
+        if (sp.life <= 0) { shimmerSparks.splice(i, 1); continue; }
+        mCtx.save(); mCtx.globalAlpha = sp.life; mCtx.fillStyle = sp.color;
+        mCtx.beginPath(); mCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); mCtx.fill(); mCtx.restore();
+      }
+      requestAnimationFrame(animateMistLoop);
+    }
+    requestAnimationFrame(animateMistLoop);
+
+    const radarCanvas = document.getElementById('radarCanvas');
+    const rCtx = radarCanvas.getContext('2d');
+    const RADAR_LABELS = ['CITRUS', 'FLORAL', 'WOODS', 'WARMTH', 'FRESH'];
+    let curRadar = [92, 68, 45, 84, 58], targetRadar = [92, 68, 45, 84, 58];
+
+    function drawRadar() {
+      const W = radarCanvas.width, H = radarCanvas.height, cx = W / 2, cy = H / 2 + 4, maxR = 100;
+      const s = SCENTS[state.idx];
+      let more = false;
+      for (let i = 0; i < 5; i++) {
+        const d = targetRadar[i] - curRadar[i];
+        if (Math.abs(d) > 0.35) { curRadar[i] += d * 0.12; more = true; } else curRadar[i] = targetRadar[i];
+      }
+      rCtx.clearRect(0, 0, W, H);
+      [0.33, 0.66, 1].forEach(sc => {
+        rCtx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          const x = cx + Math.cos(a) * maxR * sc, y = cy + Math.sin(a) * maxR * sc;
+          i === 0 ? rCtx.moveTo(x, y) : rCtx.lineTo(x, y);
+        }
+        rCtx.closePath(); rCtx.strokeStyle = 'rgba(255,255,255,0.12)'; rCtx.lineWidth = 1; rCtx.stroke();
+      });
+      rCtx.font = '600 10px "JetBrains Mono", monospace';
+      rCtx.textAlign = 'center'; rCtx.textBaseline = 'middle';
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+        rCtx.strokeStyle = 'rgba(255,255,255,0.09)'; rCtx.stroke();
+        rCtx.fillStyle = 'rgba(255,248,240,0.72)';
+        rCtx.fillText(RADAR_LABELS[i], cx + Math.cos(a) * (maxR + 24), cy + Math.sin(a) * (maxR + 20));
+      }
+      rCtx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5, r = (curRadar[i] / 100) * maxR;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        i === 0 ? rCtx.moveTo(x, y) : rCtx.lineTo(x, y);
+      }
+      rCtx.closePath();
+      rCtx.fillStyle = s.colors.mistA + '0.28)'; rCtx.fill();
+      rCtx.strokeStyle = s.colors.accent; rCtx.lineWidth = 2.2; rCtx.stroke();
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5, r = (curRadar[i] / 100) * maxR;
+        rCtx.beginPath(); rCtx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3.8, 0, Math.PI * 2);
+        rCtx.fillStyle = '#FFF8F0'; rCtx.fill();
+      }
+      if (more) requestAnimationFrame(drawRadar);
+    }
+
+    /* ============================================================
+       MAIN WEBSITE INTERACTIVITY
+       ============================================================ */
+    function updateBottleHardware() {
+      const stops = CAP_FINISHES[state.cap] || CAP_FINISHES['Brushed Gold'];
+      stops.forEach((col, i) => document.getElementById('capStop' + i).setAttribute('stop-color', col));
+      const scaleMap = { '15 ML': 0.88, '50 ML': 1.0, '100 ML': 1.08 };
+      flaconSvg.style.transform = `scale(${scaleMap[state.size] || 1})`;
+      document.getElementById('lblConc').textContent = `${state.conc} · ${state.size}`;
+      document.getElementById('lblEngrave').textContent = state.engrave.trim().toUpperCase();
+    }
+
+    function updatePricing() {
+      const total = state.basePrice + state.concDelta;
+      document.getElementById('heroPricePill').textContent = `$${total}`;
+      document.getElementById('sheetTotalPrice').textContent = `$${total}`;
+    }
+
+    function renderPyramid(scent) {
+      const stack = document.getElementById('pyramidStack');
+      stack.innerHTML = scent.pyramid.map((p, i) => `
+        <div class="accord-tier ${i === 0 ? 'open' : ''}">
+          <div class="accord-top">
+            <div class="accord-left">
+              <div class="accord-badge">${p.tier}</div>
+              <div>
+                <div class="accord-name">${p.title}</div>
+                <div class="accord-time">${p.time}</div>
+              </div>
+            </div>
+            <span class="accord-chevron">&#9662;</span>
+          </div>
+          <div class="accord-body"><p>${p.desc}</p></div>
+        </div>
+      `).join('');
+      stack.querySelectorAll('.accord-tier').forEach(el => {
+        el.addEventListener('click', () => {
+          const isOpen = el.classList.contains('open');
+          stack.querySelectorAll('.accord-tier').forEach(x => x.classList.remove('open'));
+          if (!isOpen) el.classList.add('open');
+          playSoftTap(820);
+        });
+      });
+    }
+
+    function selectScent(nextIndex, animate = true, dir = 1) {
+      const idx = (nextIndex + SCENTS.length) % SCENTS.length;
+      const s = SCENTS[idx];
+      const commit = () => {
+        state.idx = idx;
+        rs.setProperty('--bg-1', s.colors.bg1);
+        rs.setProperty('--bg-2', s.colors.bg2);
+        rs.setProperty('--aura-a', s.colors.auraA);
+        rs.setProperty('--aura-b', s.colors.auraB);
+        rs.setProperty('--aura-c', s.colors.auraC);
+        rs.setProperty('--accent', s.colors.accent);
+        rs.setProperty('--accent-ink', s.colors.accentInk);
+        document.getElementById('metaThemeColor').setAttribute('content', s.colors.bg2);
+
+        document.getElementById('liqA').setAttribute('stop-color', s.colors.liqA);
+        document.getElementById('liqB').setAttribute('stop-color', s.colors.liqB);
+        document.getElementById('liqC').setAttribute('stop-color', s.colors.liqC);
+        document.getElementById('lblNum').textContent = s.num;
+        document.getElementById('lblName').textContent = s.name;
+
+        heroWatermark.textContent = s.watermark;
+        document.getElementById('scentNum').textContent = s.num;
+        document.getElementById('scentFamily').textContent = s.family;
+        document.getElementById('scentTitle').textContent = s.name;
+        document.getElementById('scentSubtitle').textContent = s.subtitle;
+        document.getElementById('sheetFlavorTitle').textContent = s.name;
+        document.getElementById('anatName').textContent = s.name;
+        document.getElementById('radarLabel').textContent = s.num;
+        document.getElementById('dmOrigin').textContent = s.origin;
+
+        noteChips.innerHTML = s.notes.map(n => `<span class="note-chip"><span class="dot"></span>${n}</span>`).join('');
+        railDots.querySelectorAll('.rail-swatch').forEach((btn, i) => btn.classList.toggle('active', i === idx));
+
+        targetRadar = [...s.radar];
+        requestAnimationFrame(drawRadar);
+        renderPyramid(s);
+        updateBottleHardware();
+        updatePricing();
+      };
+
+      if (!animate) { commit(); return; }
+
+      prismFlash.classList.remove('burst');
+      void prismFlash.offsetWidth;
+      prismFlash.classList.add('burst');
+      scentHead.classList.add('anim');
+      noteChips.classList.add('anim');
+      heroWatermark.classList.add('fade');
+      flaconRig.style.opacity = '0';
+      flaconRig.style.transform = `translateX(${-dir * 90}px) rotate(${-dir * 9}deg) scale(0.88)`;
+      state.targetTilt = -dir * 16;
+
+      setTimeout(() => {
+        commit();
+        flaconRig.classList.add('dragging');
+        flaconRig.style.transform = `translateX(${dir * 90}px) rotate(${dir * 8}deg) scale(0.9)`;
+        void flaconRig.offsetWidth;
+        flaconRig.classList.remove('dragging');
+        flaconRig.style.opacity = '1';
+        flaconRig.style.transform = 'translateX(0) rotate(0deg) scale(1)';
+        state.targetTilt = dir * 14;
+        scentHead.classList.remove('anim');
+        noteChips.classList.remove('anim');
+        heroWatermark.classList.remove('fade');
+        playSoftTap(660);
+      }, 210);
+    }
+
+    // Touch Swipe on Flacon
+    let tStartX = 0, tStartY = 0, swipingH = false, pId = null;
+    flaconStage.addEventListener('pointerdown', e => {
+      pId = e.pointerId; tStartX = e.clientX; tStartY = e.clientY; swipingH = false;
+      flaconRig.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', e => {
+      if (pId === null && window.innerWidth >= 860 && window.scrollY < window.innerHeight) {
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        flaconRig.style.transform = `rotateY(${nx * 10}deg) rotateX(${-ny * 6}deg)`;
+        return;
+      }
+      if (e.pointerId !== pId) return;
+      const dx = e.clientX - tStartX, dy = e.clientY - tStartY;
+      if (!swipingH && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) swipingH = true;
+      if (swipingH) {
+        const damp = dx * 0.45;
+        flaconRig.style.transform = `translateX(${damp}px) rotate(${damp * 0.08}deg)`;
+        state.targetTilt = Math.max(-18, Math.min(18, damp * 0.18));
+      }
+    });
+    window.addEventListener('pointerup', e => {
+      if (e.pointerId !== pId) return;
+      const dx = e.clientX - tStartX, dy = e.clientY - tStartY;
+      pId = null; flaconRig.classList.remove('dragging');
+      if (swipingH && Math.abs(dx) > 46) selectScent(state.idx + (dx < 0 ? 1 : -1), true, dx < 0 ? 1 : -1);
+      else {
+        flaconRig.style.transform = 'translateX(0) rotate(0deg)';
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) triggerAtomizerMist();
+      }
+    });
+
+    function renderMiniFlacon(s) {
+      const uid = 'mf_' + s.id;
+      return `<svg viewBox="0 0 150 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="${uid}" x1="75" y1="80" x2="75" y2="205" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="${s.colors.liqA}"/><stop offset="55%" stop-color="${s.colors.liqB}"/><stop offset="100%" stop-color="${s.colors.liqC}"/>
+        </linearGradient></defs>
+        <rect x="54" y="14" width="42" height="36" rx="9" fill="#D4A24C" stroke="rgba(255,255,255,0.35)"/>
+        <rect x="62" y="50" width="26" height="12" rx="3" fill="#B58534"/>
+        <path d="M28 86 C28 66 48 60 75 60 C102 60 122 66 122 86 L122 194 C122 204 112 210 100 210 L50 210 C38 210 28 204 28 194 Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.45)" stroke-width="1.6"/>
+        <path d="M34 94 L116 94 L116 192 C116 199 109 203 100 203 L50 203 C41 203 34 199 34 192 Z" fill="url(#${uid})" opacity="0.9"/>
+        <rect x="46" y="114" width="58" height="58" rx="8" fill="rgba(12,10,16,0.72)" stroke="rgba(255,255,255,0.25)"/>
+        <text x="75" y="138" text-anchor="middle" fill="#FFF8F0" font-family="'Syne', sans-serif" font-weight="800" font-size="11" letter-spacing="1.5">KŌRA</text>
+        <text x="75" y="154" text-anchor="middle" fill="rgba(255,248,240,0.72)" font-family="'JetBrains Mono', monospace" font-size="7">${s.num}</text>
+        <path d="M36 86 L36 190" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function initRailAndCollection() {
+      railDots.innerHTML = SCENTS.map((s, i) => `
+        <button class="rail-swatch ${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="${s.name}" style="color: ${s.colors.auraA}">
+          <span class="rail-swatch-core" style="background: radial-gradient(circle at 30% 30%, ${s.colors.liqA}, ${s.colors.liqB});"></span>
+        </button>
+      `).join('');
+      railDots.querySelectorAll('.rail-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.i);
+          if (target !== state.idx) selectScent(target, true, target > state.idx ? 1 : -1);
+        });
+      });
+
+      const deck = document.getElementById('snapDeck');
+      deck.innerHTML = SCENTS.map((s, i) => `
+        <article class="deck-card" style="background: linear-gradient(155deg, ${s.colors.bg1} 0%, ${s.colors.bg2} 100%);">
+          <div class="deck-card-top"><span>${s.num}</span><span>${s.origin}</span></div>
+          <div class="deck-mini-bottle">${renderMiniFlacon(s)}</div>
+          <div>
+            <h3>${s.name}</h3>
+            <p>${s.subtitle}</p>
+            <div class="deck-actions">
+              <button class="deck-btn-ghost" data-jump="${i}">Inspect &amp; Mist</button>
+              <button class="deck-btn-solid" data-qadd="${i}">+ $190</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      deck.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.jump);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => { selectScent(target, true, target >= state.idx ? 1 : -1); setTimeout(triggerAtomizerMist, 320); }, 300);
+        });
+      });
+      deck.querySelectorAll('[data-qadd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = SCENTS[Number(btn.dataset.qadd)];
+          addToVault({ title: s.name, code: s.code, color: s.colors.liqB, meta: '50 ML · EXTRAIT · Brushed Gold', price: 190 });
+        });
+      });
+    }
+
+    function renderAlchemy() {
+      const baseEl = document.getElementById('mixBasePills');
+      const topEl = document.getElementById('mixTopPills');
+      baseEl.innerHTML = SCENTS.map((s, i) => `<button class="mix-pill ${i === state.mixBase ? 'active' : ''}" data-mb="${i}"><span class="sw" style="background:${s.colors.auraA}"></span>${s.name.split(' ')[0]}</button>`).join('');
+      topEl.innerHTML = SCENTS.map((s, i) => `<button class="mix-pill ${i === state.mixTop ? 'active' : ''}" data-mt="${i}"><span class="sw" style="background:${s.colors.auraA}"></span>${s.name.split(' ')[0]}</button>`).join('');
+      baseEl.querySelectorAll('[data-mb]').forEach(b => b.addEventListener('click', () => {
+        state.mixBase = Number(b.dataset.mb);
+        if (state.mixBase === state.mixTop) state.mixTop = (state.mixBase + 1) % SCENTS.length;
+        updateAlchemyUI(); playSoftTap(760);
+      }));
+      topEl.querySelectorAll('[data-mt]').forEach(b => b.addEventListener('click', () => {
+        state.mixTop = Number(b.dataset.mt);
+        if (state.mixTop === state.mixBase) state.mixBase = (state.mixTop + 1) % SCENTS.length;
+        updateAlchemyUI(); playSoftTap(880);
+      }));
+      updateAlchemyUI();
+    }
+
+    function updateAlchemyUI() {
+      const a = SCENTS[state.mixBase], b = SCENTS[state.mixTop];
+      const orb = document.getElementById('blendOrb');
+      const duoBtn = document.getElementById('addDuoBtn');
+      orb.style.setProperty('--mix-a', a.colors.auraA);
+      orb.style.setProperty('--mix-b', b.colors.auraA);
+      duoBtn.style.setProperty('--mix-a', a.colors.liqB);
+      duoBtn.style.setProperty('--mix-b', b.colors.liqB);
+      document.getElementById('blendFormula').textContent = `${a.name.toUpperCase()} × ${b.name.toUpperCase()}`;
+      const prof = BLEND_PROFILES[`${a.id}+${b.id}`] || BLEND_PROFILES[`${b.id}+${a.id}`] || { name: 'Pure Monolith', desc: 'A bold single-origin scent cloud.' };
+      document.getElementById('blendName').textContent = prof.name;
+      document.getElementById('blendDesc').textContent = prof.desc;
+      document.querySelectorAll('[data-mb]').forEach((el, i) => el.classList.toggle('active', i === state.mixBase));
+      document.querySelectorAll('[data-mt]').forEach((el, i) => el.classList.toggle('active', i === state.mixTop));
+    }
+
+    document.getElementById('addDuoBtn').addEventListener('click', () => {
+      const a = SCENTS[state.mixBase], b = SCENTS[state.mixTop];
+      addToVault({ title: document.getElementById('blendName').textContent + ' Duo', code: '2×', color: a.colors.liqB, meta: `15ml ${a.name} + 15ml ${b.name}`, price: 118 });
+    });
+
+    /* ============================================================
+       SHEETS, BAG & CONTROLS
+       ============================================================ */
+    const backdrop = document.getElementById('sheetBackdrop');
+    const builderSheet = document.getElementById('builderSheet');
+    const vaultSheet = document.getElementById('vaultSheet');
+    const studioSheet = document.getElementById('studioSheet');
+
+    function openSheet(sheet) {
+      [builderSheet, vaultSheet, studioSheet].forEach(s => s.classList.remove('open'));
+      sheet.classList.add('open');
+      backdrop.classList.add('open');
+      playSoftTap(700);
+    }
+    function closeSheets() {
+      [builderSheet, vaultSheet, studioSheet].forEach(s => s.classList.remove('open'));
+      backdrop.classList.remove('open');
+    }
+
+    document.getElementById('openBuilderBtn').addEventListener('click', () => openSheet(builderSheet));
+    document.getElementById('openVaultBtn').addEventListener('click', () => openSheet(vaultSheet));
+    document.getElementById('openStudioBtn').addEventListener('click', () => {
+      openSheet(studioSheet);
+      if (!renderEngine.isRecording && !renderEngine.hasOutput) drawDemoFrame(0.6);
+    });
+    backdrop.addEventListener('click', closeSheets);
+    document.querySelectorAll('[data-close-sheet]').forEach(el => el.addEventListener('click', closeSheets));
+
+    document.querySelectorAll('[data-cfg]').forEach(group => {
+      const key = group.dataset.cfg;
+      group.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('active'));
+          btn.classList.add('active');
+          if (key === 'size') { state.size = btn.dataset.val; state.basePrice = Number(btn.dataset.price); }
+          else if (key === 'conc') {
+            state.conc = btn.dataset.val; state.concDelta = Number(btn.dataset.delta);
+            const l = Number(btn.dataset.long), si = Number(btn.dataset.sill);
+            document.getElementById('longBar').style.width = l + '%';
+            document.getElementById('sillBar').style.width = si + '%';
+            document.getElementById('longText').textContent = l > 92 ? '16+ hrs' : l > 80 ? '12+ hrs' : '7–9 hrs';
+            document.getElementById('sillText').textContent = si > 80 ? 'Radiant' : si > 70 ? 'Intimate' : 'Breezy';
+            document.getElementById('dmConc').textContent = `${state.conc} ${l > 92 ? '45%' : l > 80 ? '32%' : '18%'}`;
+            document.getElementById('dmLong').textContent = document.getElementById('longText').textContent;
+            document.getElementById('dmSill').textContent = document.getElementById('sillText').textContent;
+          } else if (key === 'cap') { state.cap = btn.dataset.val; }
+          updateBottleHardware(); updatePricing(); playSoftTap(860);
+        });
+      });
+    });
+
+    document.getElementById('engraveInput').addEventListener('input', e => { state.engrave = e.target.value; updateBottleHardware(); });
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    }
+
+    function addToVault(item) {
+      state.vault.push(item);
+      renderVault();
+      showToast(`Added ${item.title} to your Vault`);
+      playSpritzAudio();
+    }
+
+    function renderVault() {
+      const count = state.vault.length;
+      const badge = document.getElementById('bagCount');
+      badge.textContent = count;
+      badge.classList.toggle('show', count > 0);
+      const sub = state.vault.reduce((acc, x) => acc + x.price, 0);
+      document.getElementById('vaultSubtotal').textContent = `$${sub}`;
+      const list = document.getElementById('vaultList');
+      if (count === 0) {
+        list.innerHTML = `<div class="vault-empty">Your vault is empty.<br>Customize a flacon or layer two extraits to begin.</div>`;
+        return;
+      }
+      list.innerHTML = state.vault.map((it, i) => `
+        <div class="vault-item">
+          <div class="vault-swatch" style="background: ${it.color}">${it.code}</div>
+          <div class="vault-info"><h4>${it.title}</h4><div class="vault-meta">${it.meta}</div></div>
+          <div class="vault-right"><div class="vault-price">$${it.price}</div><button class="vault-rm" data-rm="${i}">Remove</button></div>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-rm]').forEach(btn => btn.addEventListener('click', () => { state.vault.splice(Number(btn.dataset.rm), 1); renderVault(); }));
+    }
+
+    document.getElementById('commitToVaultBtn').addEventListener('click', () => {
+      const s = SCENTS[state.idx];
+      const eng = state.engrave.trim() ? ` · Engraved "${state.engrave.trim().toUpperCase()}"` : '';
+      addToVault({ title: s.name, code: s.code, color: s.colors.liqB, meta: `${state.size} · ${state.conc} · ${state.cap}${eng}`, price: state.basePrice + state.concDelta });
+      closeSheets();
+      setTimeout(triggerAtomizerMist, 220);
+    });
+    document.getElementById('checkoutVaultBtn').addEventListener('click', () => {
+      if (!state.vault.length) { showToast('Your Vault is empty'); return; }
+      const num = Math.floor(1000 + Math.random() * 8999);
+      state.vault = []; renderVault(); closeSheets();
+      showToast(`Atelier Order #KR-${num} confirmed`);
+    });
+
+    document.getElementById('mistBtn').addEventListener('click', triggerAtomizerMist);
+    document.getElementById('prevBtn').addEventListener('click', () => selectScent(state.idx - 1, true, -1));
+    document.getElementById('nextBtn').addEventListener('click', () => selectScent(state.idx + 1, true, 1));
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundToggle').classList.toggle('active-fx', state.soundOn);
+      document.getElementById('soundSvg').innerHTML = state.soundOn
+        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`
+        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+      if (state.soundOn) { playSpritzAudio(); showToast('Audio enabled'); } else showToast('Audio muted');
+    });
+    document.getElementById('dropForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('dropEmail');
+      document.getElementById('dropFeedback').textContent = `Reserved! Complimentary 2ml Edition 06 vial linked to ${inp.value}.`;
+      inp.value = ''; playSpritzAudio();
+    });
+
+    /* ============================================================
+       ============================================================
+       BUILT-IN DEMO VIDEO ENGINE #1:
+       DIRECT 9:16 CANVAS REEL RENDERER (ZERO POPUPS, WORKS ON MOBILE)
+       ============================================================
+       ============================================================ */
+    const renderCanvas = document.getElementById('renderCanvas');
+    const rc = renderCanvas.getContext('2d');
+    const previewVideo = document.getElementById('previewVideo');
+    const downloadRow = document.getElementById('downloadRow');
+    const downloadLink = document.getElementById('downloadVideoLink');
+    const downloadBtnText = document.getElementById('downloadBtnText');
+    const renderFill = document.getElementById('renderFill');
+    const renderStepText = document.getElementById('renderStepText');
+    const renderTimerText = document.getElementById('renderTimerText');
+    const monitorState = document.getElementById('monitorState');
+    const startRenderBtn = document.getElementById('startRenderBtn');
+    const startRenderLabel = document.getElementById('startRenderLabel');
+
+    const DEMO_DURATION = 18.0; // seconds
+    const renderEngine = {
+      isRecording: false,
+      hasOutput: false,
+      recorder: null,
+      chunks: [],
+      blob: null,
+      ext: 'webm',
+      raf: null,
+      startTime: 0,
+      mist: [],
+      sparks: [],
+      firedEvents: new Set(),
+      keepAliveOsc: null
+    };
+
+    // Resolution toggle
+    document.querySelectorAll('#resGrid .opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (renderEngine.isRecording) return;
+        document.querySelectorAll('#resGrid .opt-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.renderW = Number(btn.dataset.w);
+        state.renderH = Number(btn.dataset.h);
+        renderCanvas.width = state.renderW;
+        renderCanvas.height = state.renderH;
+        drawDemoFrame(0.6);
+      });
+    });
+
+    // Helper math & drawing utilities for crisp vector UI rendering
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (a, b, x) => {
+      const t = clamp((x - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+    function lerpColor(hexA, hexB, t) {
+      const a = hexToRgb(hexA), b = hexToRgb(hexB);
+      const r = Math.round(lerp(a[0], b[0], t));
+      const g = Math.round(lerp(a[1], b[1], t));
+      const bl = Math.round(lerp(a[2], b[2], t));
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function spawnRenderMist(scentIdx, ox, oy) {
+      const s = SCENTS[scentIdx];
+      for (let i = 0; i < 34; i++) {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+        const spd = 2.6 + Math.random() * 6.4;
+        renderEngine.mist.push({
+          x: ox + (Math.random() - 0.5) * 8, y: oy,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+          r: 12 + Math.random() * 24, grow: 0.9 + Math.random() * 1.3,
+          life: 1, decay: 0.015 + Math.random() * 0.012,
+          col: i % 2 === 0 ? s.colors.mistA : s.colors.mistB
+        });
+      }
+      for (let i = 0; i < 36; i++) {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
+        const spd = 3.2 + Math.random() * 8.4;
+        renderEngine.sparks.push({
+          x: ox, y: oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          r: 1.5 + Math.random() * 2.5, life: 1, decay: 0.02 + Math.random() * 0.015,
+          color: i % 3 === 0 ? '#FFFFFF' : s.colors.accent
+        });
+      }
+    }
+
+    function drawFlaconOnCanvas(ctx, cx, cy, scale, scent, capKey, sizeLabel, concLabel, engraveStr, sloshDeg, nozzleDrop) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.ellipse(0, 178, 76, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Cap & Nozzle
+      const capCols = CAP_FINISHES[capKey] || CAP_FINISHES['Brushed Gold'];
+      ctx.save();
+      ctx.translate(0, nozzleDrop);
+      const capGrad = ctx.createLinearGradient(-34, -172, 34, -104);
+      capGrad.addColorStop(0, capCols[0]); capGrad.addColorStop(0.4, capCols[1]);
+      capGrad.addColorStop(0.75, capCols[2]); capGrad.addColorStop(1, capCols[3]);
+      roundRectPath(ctx, -34, -172, 68, 62, 16);
+      ctx.fillStyle = capGrad; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = 1.4; ctx.stroke();
+      // Flutes & nozzle dot
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      [-18, 0, 18].forEach(lx => { ctx.beginPath(); ctx.moveTo(lx, -165); ctx.lineTo(lx, -116); ctx.stroke(); });
+      ctx.beginPath(); ctx.arc(0, -152, 3.2, 0, Math.PI * 2); ctx.fillStyle = '#141010'; ctx.fill();
+      roundRectPath(ctx, -22, -110, 44, 20, 4); ctx.fillStyle = capGrad; ctx.fill();
+      ctx.restore();
+
+      // Crystal Outer Silhouette
+      const drawShell = (inset = 0) => {
+        const l = -86 + inset, r = 86 - inset, top = -92 + inset, bot = 172 - inset;
+        ctx.beginPath();
+        ctx.moveTo(l, top + 46);
+        ctx.bezierCurveTo(l, top + 12, l + 36, top, 0, top);
+        ctx.bezierCurveTo(r - 36, top, r, top + 12, r, top + 46);
+        ctx.lineTo(r, bot - 26);
+        ctx.bezierCurveTo(r, bot - 8, r - 18, bot, r - 40, bot);
+        ctx.lineTo(l + 40, bot);
+        ctx.bezierCurveTo(l + 18, bot, l, bot - 8, l, bot - 26);
+        ctx.closePath();
+      };
+
+      drawShell(0);
+      ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.44)'; ctx.lineWidth = 2.2; ctx.stroke();
+
+      // Clipped Sloshing Liquid
+      ctx.save();
+      drawShell(11);
+      ctx.clip();
+      // Dip tube
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, -88); ctx.lineTo(0, 30); ctx.quadraticCurveTo(0, 108, 16, 162); ctx.stroke();
+
+      ctx.save();
+      ctx.translate(0, 50);
+      ctx.rotate((sloshDeg * Math.PI) / 180);
+      const liqGrad = ctx.createLinearGradient(0, -90, 0, 140);
+      liqGrad.addColorStop(0, scent.colors.liqA);
+      liqGrad.addColorStop(0.5, scent.colors.liqB);
+      liqGrad.addColorStop(1, scent.colors.liqC);
+      ctx.fillStyle = liqGrad;
+      ctx.globalAlpha = 0.92;
+      ctx.fillRect(-120, -88, 240, 260);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, -88, 80, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Base caustic glow
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 146, 62, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Label Plate
+      roundRectPath(ctx, -56, 2, 112, 110, 14);
+      ctx.fillStyle = 'rgba(16, 13, 18, 0.76)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.font = '500 8.5px "JetBrains Mono", monospace';
+      ctx.fillText(scent.num, 0, 23);
+
+      ctx.fillStyle = '#FFF8F0';
+      ctx.font = '800 18px "Syne", sans-serif';
+      ctx.fillText('KŌRA', 0, 47);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-36, 57); ctx.lineTo(36, 57); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,248,240,0.9)';
+      ctx.font = 'italic 600 14px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(scent.name, 0, 74);
+
+      ctx.fillStyle = 'rgba(255,248,240,0.58)';
+      ctx.font = '500 7.8px "JetBrains Mono", monospace';
+      ctx.fillText(`${concLabel} · ${sizeLabel}`, 0, 90);
+
+      if (engraveStr) {
+        ctx.fillStyle = '#FFD27D';
+        ctx.font = '600 8.5px "JetBrains Mono", monospace';
+        ctx.fillText(engraveStr, 0, 105);
+      }
+
+      // Outer Specular Reflections
+      drawShell(0);
+      const spec = ctx.createLinearGradient(-86, 0, 86, 0);
+      spec.addColorStop(0, 'rgba(255,255,255,0.44)');
+      spec.addColorStop(0.15, 'rgba(255,255,255,0.08)');
+      spec.addColorStop(0.5, 'rgba(255,255,255,0.02)');
+      spec.addColorStop(0.85, 'rgba(255,255,255,0.14)');
+      spec.addColorStop(1, 'rgba(255,255,255,0.4)');
+      ctx.fillStyle = spec; ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.68)'; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-72, -46); ctx.lineTo(-72, 140); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(72, -42); ctx.lineTo(72, 134); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawDemoFrame(t) {
+      const W = renderCanvas.width;
+      const H = renderCanvas.height;
+      // Virtual coordinate space: 540 x 960 (clean 9:16 mobile canvas)
+      const S = W / 540;
+      const VW = 540, VH = 960;
+
+      // Determine active scent, transitions, scroll, bottom sheet, touch cursor from timeline t (0..18s)
+      let sA = 0, sB = 0, blend = 0;
+      let bottleX = 270, bottleRot = 0, slosh = Math.sin(t * 2.6) * 2.2, nozzleDrop = 0;
+      let capKey = 'Brushed Gold', sizeLbl = '50 ML', concLbl = 'EXTRAIT', priceStr = '$190', engraveStr = '';
+      let sheetProg = 0, vaultCount = 0, toastTxt = '', toastProg = 0;
+      let scrollY = 0; // 0 = Hero, 960 = Anatomy Radar, 1920 = Layering Studio
+      let curX = 270, curY = 520, curVis = 0, curPress = 0;
+      let stepDesc = 'Scene 1 · Solaris Neroli & Atomizer Mist';
+
+      // Trigger one-shot audio & particle events while recording
+      const fireOnce = (id, fn) => {
+        if (renderEngine.isRecording && !renderEngine.firedEvents.has(id)) {
+          renderEngine.firedEvents.add(id);
+          fn();
+        }
+      };
+
+      if (t < 2.5) {
+        // Scene 1: Solaris Reveal + Mist Spray
+        sA = 0; sB = 0; blend = 0;
+        fireOnce('pad0', () => playChordPad(220, 330, 3.2, true));
+        curVis = smoothstep(0.5, 0.9, t);
+        const moveToMist = smoothstep(0.6, 1.25, t);
+        curX = lerp(310, 96, moveToMist);
+        curY = lerp(640, 868, moveToMist);
+        if (t > 1.28 && t < 1.55) {
+          curPress = 1;
+          nozzleDrop = 7 * Math.sin(((t - 1.28) / 0.27) * Math.PI);
+          fireOnce('mist1', () => { spawnRenderMist(0, 270, 305); playSpritzAudio(true); });
+        }
+      } else if (t < 5.0) {
+        // Scene 2: Touch Swipe Solaris -> Jade Vetiver + Mist
+        stepDesc = 'Scene 2 · Swipe Gesture to Jade Vetiver';
+        sA = 0; sB = 1;
+        curVis = 1;
+        if (t < 3.1) {
+          const p = smoothstep(2.5, 3.05, t);
+          curX = lerp(96, 350, p); curY = lerp(868, 490, p);
+        } else if (t < 3.85) {
+          const p = smoothstep(3.1, 3.85, t);
+          curPress = 1;
+          curX = lerp(350, 120, p); curY = 490;
+          blend = p;
+          bottleX = p < 0.5 ? lerp(270, 120, p * 2) : lerp(420, 270, (p - 0.5) * 2);
+          bottleRot = p < 0.5 ? -p * 24 : (1 - p) * 20;
+          slosh = -18 * Math.sin(p * Math.PI);
+          fireOnce('sw1', () => { playSoftTap(660, true); playChordPad(246.9, 370, 3.0, true); });
+        } else {
+          blend = 1; sA = 1; sB = 1;
+          curX = lerp(120, 270, smoothstep(3.85, 4.2, t));
+          curY = 480;
+          if (t > 4.2 && t < 4.46) {
+            curPress = 1;
+            nozzleDrop = 7 * Math.sin(((t - 4.2) / 0.26) * Math.PI);
+            fireOnce('mist2', () => { spawnRenderMist(1, 270, 305); playSpritzAudio(true); });
+          }
+        }
+      } else if (t < 7.4) {
+        // Scene 3: Quick Swipe Jade -> Velvet Iris -> Crimson Oud
+        stepDesc = 'Scene 3 · Prism Shift to Velvet Iris & Crimson Oud';
+        curVis = 1;
+        if (t < 6.1) {
+          const p = smoothstep(5.05, 5.85, t);
+          sA = 1; sB = 2; blend = p;
+          curPress = p > 0.05 && p < 0.92 ? 1 : 0;
+          curX = lerp(360, 130, p); curY = 495;
+          bottleX = p < 0.5 ? lerp(270, 130, p * 2) : lerp(410, 270, (p - 0.5) * 2);
+          bottleRot = p < 0.5 ? -p * 20 : (1 - p) * 18;
+          slosh = -16 * Math.sin(p * Math.PI);
+          fireOnce('sw2', () => playSoftTap(740, true));
+        } else {
+          const p = smoothstep(6.2, 7.0, t);
+          sA = 2; sB = 4; blend = p;
+          curPress = p > 0.05 && p < 0.92 ? 1 : 0;
+          curX = lerp(360, 130, p); curY = 495;
+          bottleX = p < 0.5 ? lerp(270, 130, p * 2) : lerp(410, 270, (p - 0.5) * 2);
+          bottleRot = p < 0.5 ? -p * 20 : (1 - p) * 18;
+          slosh = -16 * Math.sin(p * Math.PI);
+          fireOnce('sw3', () => { playSoftTap(820, true); playChordPad(196, 293.6, 3.6, true); });
+        }
+      } else if (t < 11.6) {
+        // Scene 4: Bottom Sheet Customizer (100 ML + Obsidian Cap + Live Engraving "A.M. 26" + Add to Vault)
+        stepDesc = 'Scene 4 · Bespoke Bottle Studio & Live Engraving';
+        sA = 4; sB = 4; blend = 1;
+        curVis = 1;
+        if (t < 8.0) {
+          const p = smoothstep(7.4, 7.85, t);
+          curX = lerp(130, 340, p); curY = lerp(495, 868, p);
+          if (t > 7.82) { curPress = 1; fireOnce('openSh', () => playSoftTap(700, true)); }
+        }
+        sheetProg = smoothstep(7.9, 8.45, t) * (1 - smoothstep(10.85, 11.25, t));
+
+        // Inside Sheet interactions
+        if (t >= 8.45 && t < 9.15) {
+          const p = smoothstep(8.45, 8.85, t);
+          curX = lerp(340, 425, p); curY = lerp(868, 535, p); // 100 ML button
+          if (t > 8.85) { curPress = 1; fireOnce('sz100', () => playSoftTap(860, true)); }
+        }
+        if (t >= 8.9) { sizeLbl = '100 ML'; priceStr = '$270'; }
+
+        if (t >= 9.15 && t < 9.75) {
+          const p = smoothstep(9.15, 9.5, t);
+          curX = lerp(425, 270, p); curY = lerp(535, 650, p); // Obsidian cap
+          if (t > 9.5) { curPress = 1; fireOnce('capObs', () => playSoftTap(920, true)); }
+        }
+        if (t >= 9.55) capKey = 'Smoked Obsidian';
+
+        // Typing engraving "A.M. 26"
+        const fullEng = 'A.M. 26';
+        if (t >= 9.75) {
+          const chars = Math.min(fullEng.length, Math.floor((t - 9.75) / 0.12));
+          engraveStr = fullEng.slice(0, chars);
+          if (t < 10.45) { curX = 270; curY = 745; }
+        }
+        if (t >= 10.45 && t < 11.1) {
+          const p = smoothstep(10.45, 10.75, t);
+          curX = lerp(270, 270, p); curY = lerp(745, 875, p); // ADD TO VAULT
+          if (t > 10.75 && t < 10.95) {
+            curPress = 1;
+            fireOnce('addV1', () => { spawnRenderMist(4, 270, 305); playSpritzAudio(true); });
+          }
+        }
+        if (t >= 10.85) {
+          vaultCount = 1;
+          toastTxt = 'Added Crimson Oud (100 ML) to Vault';
+          toastProg = smoothstep(10.85, 11.1, t) * (1 - smoothstep(12.2, 12.6, t));
+        }
+      } else if (t < 14.6) {
+        // Scene 5: Scroll to Olfactory Anatomy Radar + Accords
+        stepDesc = 'Scene 5 · Olfactory Architecture & Sensory Radar';
+        sA = 4; sB = 4; blend = 1;
+        capKey = 'Smoked Obsidian'; sizeLbl = '100 ML'; engraveStr = 'A.M. 26'; vaultCount = 1;
+        scrollY = lerp(0, 960, easeOutExpo(smoothstep(11.6, 12.65, t)));
+        curVis = smoothstep(12.7, 13.0, t) * (1 - smoothstep(14.2, 14.5, t));
+        curX = 270; curY = lerp(620, 745, smoothstep(12.9, 13.4, t));
+        if (t > 13.4 && t < 13.65) { curPress = 1; fireOnce('accTap', () => playSoftTap(820, true)); }
+      } else {
+        // Scene 6: Scroll to Layering Alchemy Studio -> Finale
+        stepDesc = 'Scene 6 · Bespoke Layering Studio & Closing';
+        sA = 4; sB = 4; blend = 1;
+        vaultCount = t > 16.5 ? 2 : 1;
+        scrollY = lerp(960, 1920, easeOutExpo(smoothstep(14.6, 15.65, t)));
+        curVis = smoothstep(15.7, 16.0, t) * (1 - smoothstep(16.9, 17.2, t));
+        curX = lerp(210, 270, smoothstep(16.0, 16.4, t));
+        curY = lerp(690, 820, smoothstep(16.0, 16.4, t));
+        if (t > 16.45 && t < 16.7) {
+          curPress = 1;
+          fireOnce('duoAdd', () => { playSpritzAudio(true); playChordPad(261.6, 392, 2.4, true); });
+        }
+        if (t > 16.5) {
+          toastTxt = 'Added Amber Ember Duo to Vault';
+          toastProg = smoothstep(16.5, 16.75, t) * (1 - smoothstep(17.5, 17.9, t));
+        }
+      }
+
+      const scA = SCENTS[sA], scB = SCENTS[sB];
+      const activeScent = blend >= 0.5 ? scB : scA;
+      const bg1 = lerpColor(scA.colors.bg1, scB.colors.bg1, blend);
+      const bg2 = lerpColor(scA.colors.bg2, scB.colors.bg2, blend);
+      const auraA = lerpColor(scA.colors.auraA, scB.colors.auraA, blend);
+      const auraB = lerpColor(scA.colors.auraB, scB.colors.auraB, blend);
+      const accent = lerpColor(scA.colors.accent, scB.colors.accent, blend);
+
+      rc.save();
+      rc.scale(S, S);
+
+      // Base Canvas Background
+      rc.fillStyle = '#0B0A0C';
+      rc.fillRect(0, 0, VW, VH);
+
+      // =====================================
+      // VIRTUAL WORLD PAGE (Scrolled by -scrollY)
+      // =====================================
+      rc.save();
+      rc.translate(0, -scrollY);
+
+      // ---- PAGE 1: HERO STAGE (0..960) ----
+      const heroBg = rc.createRadialGradient(270, 340, 30, 270, 380, 560);
+      heroBg.addColorStop(0, bg1);
+      heroBg.addColorStop(1, bg2);
+      rc.fillStyle = heroBg;
+      rc.fillRect(0, 0, VW, VH);
+
+      // Drifting Bioluminescent Orbs
+      const orb1 = rc.createRadialGradient(270 + Math.sin(t * 0.9) * 35, 310 + Math.cos(t * 0.8) * 24, 10, 270, 310, 270);
+      orb1.addColorStop(0, auraA); orb1.addColorStop(1, 'rgba(0,0,0,0)');
+      rc.save(); rc.globalAlpha = 0.42; rc.fillStyle = orb1; rc.fillRect(0, 0, VW, VH); rc.restore();
+
+      const orb2 = rc.createRadialGradient(110 + Math.cos(t * 0.7) * 30, 680, 10, 110, 680, 240);
+      orb2.addColorStop(0, auraB); orb2.addColorStop(1, 'rgba(0,0,0,0)');
+      rc.save(); rc.globalAlpha = 0.36; rc.fillStyle = orb2; rc.fillRect(0, 0, VW, VH); rc.restore();
+
+      // Outlined Kinetic Watermark
+      rc.save();
+      rc.font = '800 112px "Syne", sans-serif';
+      rc.textAlign = 'center';
+      rc.strokeStyle = 'rgba(255,255,255,0.13)';
+      rc.lineWidth = 1.5;
+      rc.strokeText(activeScent.watermark, 270, 420);
+      rc.restore();
+
+      // Dashed Orbital Ring
+      rc.save();
+      rc.translate(270, 495);
+      rc.rotate(t * 0.22);
+      rc.setLineDash([6, 8]);
+      rc.strokeStyle = 'rgba(255,255,255,0.18)';
+      rc.lineWidth = 1.3;
+      rc.beginPath(); rc.arc(0, 0, 175, 0, Math.PI * 2); rc.stroke();
+      rc.setLineDash([]);
+      rc.fillStyle = accent;
+      rc.beginPath(); rc.arc(0, -175, 4.5, 0, Math.PI * 2); rc.fill();
+      rc.restore();
+
+      // Scent Header Copy
+      rc.textAlign = 'center';
+      rc.fillStyle = accent;
+      rc.font = '600 12px "JetBrains Mono", monospace';
+      rc.fillText(`${activeScent.num}  ·  ${activeScent.family}`, 270, 126);
+
+      rc.fillStyle = '#FFF8F0';
+      rc.font = '600 54px "Cormorant Garamond", Georgia, serif';
+      rc.fillText(activeScent.name, 270, 182);
+
+      // Note Chips
+      const chips = activeScent.notes;
+      const chipW = 142, gap = 10, startX = 270 - (chips.length * chipW + (chips.length - 1) * gap) / 2;
+      chips.forEach((txt, i) => {
+        const cx = startX + i * (chipW + gap);
+        roundRectPath(rc, cx, 206, chipW, 30, 15);
+        rc.fillStyle = 'rgba(255,255,255,0.09)'; rc.fill();
+        rc.strokeStyle = 'rgba(255,255,255,0.16)'; rc.lineWidth = 1; rc.stroke();
+        rc.fillStyle = accent; rc.beginPath(); rc.arc(cx + 16, 221, 3, 0, Math.PI * 2); rc.fill();
+        rc.fillStyle = '#FFF8F0'; rc.font = '500 10.5px "JetBrains Mono", monospace';
+        rc.textAlign = 'left'; rc.fillText(txt.toUpperCase(), cx + 26, 225);
+      });
+
+      // Living Crystal Flacon (lifts up smoothly when sheet opens so engraving/cap is visible!)
+      const sheetLiftY = sheetProg * -128;
+      const sheetScale = (sizeLbl === '100 ML' ? 1.14 : 1.06) * (1 - sheetProg * 0.24);
+      rc.save();
+      rc.translate(bottleX, 498 + sheetLiftY);
+      rc.rotate((bottleRot * Math.PI) / 180);
+      drawFlaconOnCanvas(rc, 0, 0, sheetScale, activeScent, capKey, sizeLbl, concLbl, engraveStr, slosh, nozzleDrop);
+      rc.restore();
+
+      // Update & Draw Atomizer Mist Particles
+      for (let i = renderEngine.mist.length - 1; i >= 0; i--) {
+        const p = renderEngine.mist[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.r += p.grow; p.life -= p.decay;
+        if (p.life <= 0) { renderEngine.mist.splice(i, 1); continue; }
+        const g = rc.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, p.col + (p.life * 0.34).toFixed(3) + ')');
+        g.addColorStop(1, p.col + '0)');
+        rc.fillStyle = g;
+        rc.beginPath(); rc.arc(p.x, p.y, p.r, 0, Math.PI * 2); rc.fill();
+      }
+      for (let i = renderEngine.sparks.length - 1; i >= 0; i--) {
+        const sp = renderEngine.sparks[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.vx *= 0.95; sp.vy = sp.vy * 0.95 + 0.08; sp.life -= sp.decay;
+        if (sp.life <= 0) { renderEngine.sparks.splice(i, 1); continue; }
+        rc.save(); rc.globalAlpha = sp.life; rc.fillStyle = sp.color;
+        rc.beginPath(); rc.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); rc.fill(); rc.restore();
+      }
+
+      // Thumb-Zone Swatch Rail
+      roundRectPath(rc, 48, 766, 444, 54, 27);
+      rc.fillStyle = 'rgba(12,10,15,0.52)'; rc.fill();
+      rc.strokeStyle = 'rgba(255,255,255,0.14)'; rc.lineWidth = 1.2; rc.stroke();
+      SCENTS.forEach((sc, i) => {
+        const sx = 128 + i * 71;
+        const isAct = (blend >= 0.5 ? sB : sA) === i;
+        if (isAct) {
+          rc.strokeStyle = 'rgba(255,255,255,0.75)'; rc.lineWidth = 1.8;
+          rc.beginPath(); rc.arc(sx, 793, 18, 0, Math.PI * 2); rc.stroke();
+        }
+        rc.fillStyle = sc.colors.liqB;
+        rc.beginPath(); rc.arc(sx, 793, isAct ? 13 : 11, 0, Math.PI * 2); rc.fill();
+      });
+
+      // Dual Thumb CTAs (MIST + Customize & Bottle)
+      roundRectPath(rc, 48, 836, 118, 62, 20);
+      rc.fillStyle = 'rgba(255,255,255,0.12)'; rc.fill();
+      rc.strokeStyle = 'rgba(255,255,255,0.22)'; rc.stroke();
+      rc.fillStyle = '#FFF8F0'; rc.font = '700 13px "JetBrains Mono", monospace'; rc.textAlign = 'center';
+      rc.fillText('✦ MIST', 107, 872);
+
+      roundRectPath(rc, 178, 836, 314, 62, 20);
+      rc.fillStyle = accent; rc.fill();
+      rc.fillStyle = activeScent.colors.accentInk; rc.font = '700 16px "Plus Jakarta Sans", sans-serif'; rc.textAlign = 'left';
+      rc.fillText('Customize & Bottle', 202, 873);
+      roundRectPath(rc, 412, 850, 64, 34, 17);
+      rc.fillStyle = 'rgba(0,0,0,0.15)'; rc.fill();
+      rc.fillStyle = activeScent.colors.accentInk; rc.font = '700 13px "JetBrains Mono", monospace'; rc.textAlign = 'center';
+      rc.fillText(priceStr, 444, 872);
+
+      // ---- PAGE 2: OLFACTORY ANATOMY (960..1920) ----
+      rc.fillStyle = '#0B0A0C';
+      rc.fillRect(0, 960, VW, VH);
+
+      rc.textAlign = 'left';
+      rc.fillStyle = accent; rc.font = '600 12px "JetBrains Mono", monospace';
+      rc.fillText('OLFACTORY ARCHITECTURE', 36, 1054);
+      rc.fillStyle = '#FFF8F0'; rc.font = '600 46px "Cormorant Garamond", Georgia, serif';
+      rc.fillText('How Crimson Oud', 36, 1106);
+      rc.fillText('unfolds on skin.', 36, 1152);
+
+      // Radar Card
+      roundRectPath(rc, 36, 1180, 468, 340, 28);
+      rc.fillStyle = 'rgba(255,255,255,0.05)'; rc.fill();
+      rc.strokeStyle = 'rgba(255,255,255,0.12)'; rc.lineWidth = 1.2; rc.stroke();
+
+      const rcx = 270, rcy = 1356, maxR = 114;
+      const radAnim = smoothstep(11.9, 13.1, t);
+      const radVals = SCENTS[4].radar.map((v, i) => lerp(SCENTS[0].radar[i], v, radAnim));
+      [0.33, 0.66, 1].forEach(sc => {
+        rc.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          const x = rcx + Math.cos(a) * maxR * sc, y = rcy + Math.sin(a) * maxR * sc;
+          i === 0 ? rc.moveTo(x, y) : rc.lineTo(x, y);
+        }
+        rc.closePath(); rc.strokeStyle = 'rgba(255,255,255,0.12)'; rc.lineWidth = 1.2; rc.stroke();
+      });
+      rc.font = '600 11px "JetBrains Mono", monospace'; rc.textAlign = 'center';
+      RADAR_LABELS.forEach((lbl, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        rc.fillStyle = 'rgba(255,248,240,0.72)';
+        rc.fillText(lbl, rcx + Math.cos(a) * (maxR + 28), rcy + Math.sin(a) * (maxR + 24));
+      });
+      rc.beginPath();
+      radVals.forEach((v, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5, r = (v / 100) * maxR;
+        const x = rcx + Math.cos(a) * r, y = rcy + Math.sin(a) * r;
+        i === 0 ? rc.moveTo(x, y) : rc.lineTo(x, y);
+      });
+      rc.closePath();
+      rc.fillStyle = 'rgba(255, 117, 151, 0.28)'; rc.fill();
+      rc.strokeStyle = '#FF7597'; rc.lineWidth = 2.6; rc.stroke();
+      radVals.forEach((v, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5, r = (v / 100) * maxR;
+        rc.fillStyle = '#FFF8F0';
+        rc.beginPath(); rc.arc(rcx + Math.cos(a) * r, rcy + Math.sin(a) * r, 4.5, 0, Math.PI * 2); rc.fill();
+      });
+
+      // Pyramid Accord Cards
+      const openIdx = t > 13.5 ? 1 : 0;
+      let pyY = 1544;
+      SCENTS[4].pyramid.forEach((p, i) => {
+        const isOpen = i === openIdx;
+        const cardH = isOpen ? 132 : 82;
+        roundRectPath(rc, 36, pyY, 468, cardH, 22);
+        rc.fillStyle = isOpen ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.04)'; rc.fill();
+        rc.strokeStyle = isOpen ? '#FF7597' : 'rgba(255,255,255,0.1)'; rc.lineWidth = 1.4; rc.stroke();
+        roundRectPath(rc, 54, pyY + 20, 48, 42, 12);
+        rc.fillStyle = 'rgba(255,255,255,0.08)'; rc.fill();
+        rc.fillStyle = '#FF7597'; rc.font = '700 11px "JetBrains Mono", monospace'; rc.textAlign = 'center';
+        rc.fillText(p.tier, 78, pyY + 45);
+        rc.textAlign = 'left'; rc.fillStyle = '#FFF8F0'; rc.font = '600 22px "Cormorant Garamond", Georgia, serif';
+        rc.fillText(p.title, 116, pyY + 40);
+        rc.fillStyle = 'rgba(255,248,240,0.55)'; rc.font = '500 10.5px "JetBrains Mono", monospace';
+        rc.fillText(p.time, 116, pyY + 58);
+        if (isOpen) {
+          rc.fillStyle = 'rgba(255,248,240,0.75)'; rc.font = '400 13.5px "Plus Jakarta Sans", sans-serif';
+          rc.fillText(p.desc.slice(0, 56) + '...', 54, pyY + 102);
+        }
+        pyY += cardH + 14;
+      });
+
+      // ---- PAGE 3: LAYERING ALCHEMY STUDIO (1920..2880) ----
+      rc.fillStyle = '#0D0B10';
+      rc.fillRect(0, 1920, VW, VH);
+
+      rc.textAlign = 'left';
+      rc.fillStyle = '#FFB55A'; rc.font = '600 12px "JetBrains Mono", monospace';
+      rc.fillText('BESPOKE LAYERING STUDIO', 36, 2018);
+      rc.fillStyle = '#FFF8F0'; rc.font = '600 48px "Cormorant Garamond", Georgia, serif';
+      rc.fillText('Blend two auras.', 36, 2070);
+
+      roundRectPath(rc, 36, 2106, 468, 690, 32);
+      rc.fillStyle = 'rgba(255,255,255,0.05)'; rc.fill();
+      rc.strokeStyle = 'rgba(255,255,255,0.12)'; rc.lineWidth = 1.4; rc.stroke();
+
+      // Swirling Luminous Orb
+      const orbCx = 270, orbCy = 2274, orbR = 96;
+      const orbGlow = rc.createRadialGradient(orbCx, orbCy, 15, orbCx, orbCy, 165);
+      orbGlow.addColorStop(0, 'rgba(255, 140, 56, 0.55)');
+      orbGlow.addColorStop(0.5, 'rgba(255, 61, 110, 0.35)');
+      orbGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      rc.fillStyle = orbGlow; rc.fillRect(90, 2110, 360, 330);
+
+      rc.save();
+      rc.translate(orbCx, orbCy);
+      rc.rotate(t * 1.1);
+      const oGrad = rc.createLinearGradient(-orbR, -orbR, orbR, orbR);
+      oGrad.addColorStop(0, '#FF9838'); oGrad.addColorStop(0.5, '#FF3D6E'); oGrad.addColorStop(1, '#FFD27D');
+      rc.fillStyle = oGrad;
+      rc.beginPath(); rc.arc(0, 0, orbR, 0, Math.PI * 2); rc.fill();
+      const glassOrb = rc.createRadialGradient(-30, -32, 8, 0, 0, orbR - 10);
+      glassOrb.addColorStop(0, 'rgba(255,255,255,0.75)');
+      glassOrb.addColorStop(0.55, 'rgba(255,255,255,0.06)');
+      glassOrb.addColorStop(1, 'rgba(0,0,0,0.35)');
+      rc.fillStyle = glassOrb;
+      rc.beginPath(); rc.arc(0, 0, orbR - 10, 0, Math.PI * 2); rc.fill();
+      rc.restore();
+
+      rc.textAlign = 'center';
+      rc.fillStyle = '#FFB55A'; rc.font = '600 11.5px "JetBrains Mono", monospace';
+      rc.fillText('SOLARIS NEROLI  ×  CRIMSON OUD', 270, 2418);
+      rc.fillStyle = '#FFF8F0'; rc.font = 'italic 600 44px "Cormorant Garamond", Georgia, serif';
+      rc.fillText('Amber Ember', 270, 2468);
+      rc.fillStyle = 'rgba(255,248,240,0.72)'; rc.font = '400 15px "Plus Jakarta Sans", sans-serif';
+      rc.fillText('Luminous bitter orange blossom fused with', 270, 2504);
+      rc.fillText('smoky Turkish rose and resinous dark oud.', 270, 2528);
+
+      // Selected Pills Preview
+      ['Solaris', 'Jade', 'Velvet', 'Cryo', 'Crimson'].forEach((nm, i) => {
+        const px = 58 + i * 86;
+        roundRectPath(rc, px, 2576, 78, 36, 18);
+        const act = i === 0 || i === 4;
+        rc.fillStyle = act ? '#FFF8F0' : 'rgba(255,255,255,0.07)'; rc.fill();
+        rc.fillStyle = act ? '#110E14' : '#FFF8F0';
+        rc.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        rc.fillText(nm, px + 39, 2599);
+      });
+
+      // Duo CTA
+      roundRectPath(rc, 62, 2690, 416, 62, 18);
+      const duoG = rc.createLinearGradient(62, 2690, 478, 2752);
+      duoG.addColorStop(0, '#F27C22'); duoG.addColorStop(1, '#D41E52');
+      rc.fillStyle = duoG; rc.fill();
+      rc.fillStyle = '#FFF8F0'; rc.font = '700 13.5px "JetBrains Mono", monospace';
+      rc.fillText('ADD 2×15ML LAYERING DUO — $118', 270, 2726);
+
+      rc.restore(); // end world scroll
+
+      // =====================================
+      // FIXED FLOATING TOPBAR OVERLAY
+      // =====================================
+      roundRectPath(rc, 22, 26, 128, 44, 22);
+      rc.fillStyle = 'rgba(15,13,18,0.58)'; rc.fill();
+      rc.strokeStyle = 'rgba(255,255,255,0.16)'; rc.lineWidth = 1.2; rc.stroke();
+      rc.fillStyle = accent; rc.beginPath(); rc.arc(46, 48, 5.5, 0, Math.PI * 2); rc.fill();
+      rc.fillStyle = '#FFF8F0'; rc.font = '800 16px "Syne", sans-serif'; rc.textAlign = 'left';
+      rc.fillText('KŌRA', 62, 54);
+
+      // Vault Bag Circle
+      rc.fillStyle = 'rgba(15,13,18,0.58)';
+      rc.beginPath(); rc.arc(496, 48, 22, 0, Math.PI * 2); rc.fill();
+      rc.strokeStyle = 'rgba(255,255,255,0.16)'; rc.stroke();
+      rc.fillStyle = '#FFF8F0'; rc.font = '600 14px "Plus Jakarta Sans", sans-serif'; rc.textAlign = 'center';
+      rc.fillText('🛍', 496, 54);
+      if (vaultCount > 0) {
+        rc.fillStyle = accent; rc.beginPath(); rc.arc(512, 32, 11, 0, Math.PI * 2); rc.fill();
+        rc.fillStyle = activeScent.colors.accentInk; rc.font = '700 11px "JetBrains Mono", monospace';
+        rc.fillText(String(vaultCount), 512, 36);
+      }
+
+      // =====================================
+      // SLIDE-UP NATIVE BOTTOM SHEET (SCENE 4)
+      // =====================================
+      if (sheetProg > 0.01) {
+        const shH = 510;
+        const shY = VH - shH * sheetProg;
+        roundRectPath(rc, 0, shY, VW, shH + 40, 34);
+        rc.fillStyle = 'rgba(20, 18, 24, 0.96)'; rc.fill();
+        rc.strokeStyle = 'rgba(255,255,255,0.18)'; rc.lineWidth = 1.5; rc.stroke();
+
+        // Handle
+        roundRectPath(rc, 242, shY + 14, 56, 5, 3);
+        rc.fillStyle = 'rgba(255,255,255,0.28)'; rc.fill();
+
+        rc.textAlign = 'left'; rc.fillStyle = '#FFF8F0';
+        rc.font = '600 28px "Cormorant Garamond", Georgia, serif';
+        rc.fillText('Crimson Oud', 32, shY + 56);
+
+        // Size Row
+        rc.fillStyle = 'rgba(255,255,255,0.55)'; rc.font = '600 10.5px "JetBrains Mono", monospace';
+        rc.fillText('VESSEL VOLUME', 32, shY + 92);
+        ['15 ML', '50 ML', '100 ML'].forEach((sz, i) => {
+          const bx = 32 + i * 162;
+          const act = sizeLbl === sz;
+          roundRectPath(rc, bx, shY + 104, 152, 56, 16);
+          rc.fillStyle = act ? accent : 'rgba(255,255,255,0.06)'; rc.fill();
+          rc.fillStyle = act ? activeScent.colors.accentInk : '#FFF8F0';
+          rc.font = '700 14px "Plus Jakarta Sans", sans-serif'; rc.textAlign = 'center';
+          rc.fillText(sz, bx + 76, shY + 137);
+        });
+
+        // Cap Row
+        rc.textAlign = 'left'; rc.fillStyle = 'rgba(255,255,255,0.55)'; rc.font = '600 10.5px "JetBrains Mono", monospace';
+        rc.fillText('CAP HARDWARE FINISH', 32, shY + 194);
+        ['Brushed Gold', 'Smoked Obsidian', 'Liquid Chrome'].forEach((ck, i) => {
+          const bx = 32 + i * 162;
+          const act = capKey === ck;
+          roundRectPath(rc, bx, shY + 206, 152, 56, 16);
+          rc.fillStyle = act ? accent : 'rgba(255,255,255,0.06)'; rc.fill();
+          rc.fillStyle = act ? activeScent.colors.accentInk : '#FFF8F0';
+          rc.font = '700 13px "Plus Jakarta Sans", sans-serif'; rc.textAlign = 'center';
+          rc.fillText(ck.split(' ')[1], bx + 76, shY + 239);
+        });
+
+        // Live Engraving Box
+        rc.textAlign = 'left'; rc.fillStyle = 'rgba(255,255,255,0.55)'; rc.font = '600 10.5px "JetBrains Mono", monospace';
+        rc.fillText('LIVE LABEL ENGRAVING', 32, shY + 296);
+        roundRectPath(rc, 32, shY + 308, 476, 54, 16);
+        rc.fillStyle = 'rgba(255,255,255,0.07)'; rc.fill();
+        rc.strokeStyle = engraveStr ? accent : 'rgba(255,255,255,0.16)'; rc.lineWidth = 1.4; rc.stroke();
+        rc.fillStyle = '#FFF8F0'; rc.font = '600 16px "JetBrains Mono", monospace';
+        rc.fillText(engraveStr || 'INITIALS OR DATE...', 52, shY + 341);
+
+        // Add to Vault Button
+        roundRectPath(rc, 32, shY + 394, 476, 60, 18);
+        rc.fillStyle = accent; rc.fill();
+        rc.fillStyle = activeScent.colors.accentInk; rc.font = '700 14px "JetBrains Mono", monospace';
+        rc.textAlign = 'left'; rc.fillText('ADD TO VAULT', 56, shY + 429);
+        rc.textAlign = 'right'; rc.fillText(priceStr, 484, shY + 429);
+      }
+
+      // =====================================
+      // TOAST NOTIFICATION
+      // =====================================
+      if (toastProg > 0.02) {
+        rc.save();
+        rc.globalAlpha = toastProg;
+        const ty = lerp(64, 92, toastProg);
+        roundRectPath(rc, 74, ty, 392, 42, 21);
+        rc.fillStyle = 'rgba(18, 16, 22, 0.94)'; rc.fill();
+        rc.strokeStyle = 'rgba(255,255,255,0.22)'; rc.lineWidth = 1.2; rc.stroke();
+        rc.fillStyle = '#FFF8F0'; rc.font = '600 12px "JetBrains Mono", monospace'; rc.textAlign = 'center';
+        rc.fillText(toastTxt, 270, ty + 25);
+        rc.restore();
+      }
+
+      // =====================================
+      // ANIMATED TOUCH-RIPPLE CURSOR
+      // =====================================
+      if (curVis > 0.02) {
+        rc.save();
+        rc.globalAlpha = curVis;
+        const cr = curPress ? 15 : 21;
+        if (curPress) {
+          rc.strokeStyle = 'rgba(255,255,255,0.55)'; rc.lineWidth = 2;
+          rc.beginPath(); rc.arc(curX, curY, 34, 0, Math.PI * 2); rc.stroke();
+        }
+        rc.fillStyle = curPress ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.22)';
+        rc.beginPath(); rc.arc(curX, curY, cr, 0, Math.PI * 2); rc.fill();
+        rc.strokeStyle = 'rgba(255,255,255,0.92)'; rc.lineWidth = 2.4; rc.stroke();
+        rc.restore();
+      }
+
+      // =====================================
+      // OUTRO BRAND CARD FADE (17.1s..18.0s)
+      // =====================================
+      if (t > 17.05) {
+        const outP = smoothstep(17.05, 17.7, t);
+        rc.fillStyle = `rgba(9, 7, 11, ${outP * 0.92})`;
+        rc.fillRect(0, 0, VW, VH);
+        rc.save();
+        rc.globalAlpha = outP;
+        rc.textAlign = 'center';
+        rc.fillStyle = '#FFF8F0';
+        rc.font = '800 72px "Syne", sans-serif';
+        rc.fillText('KŌRA', 270, 470);
+        rc.fillStyle = '#FFB55A';
+        rc.font = '500 13px "JetBrains Mono", monospace';
+        rc.fillText('SCULPTURAL BOTANICAL EXTRAIT ATELIER', 270, 512);
+        rc.restore();
+      }
+
+      rc.restore(); // end scale
+
+      if (renderEngine.isRecording) {
+        renderStepText.textContent = stepDesc;
+        renderTimerText.textContent = `${t.toFixed(1).padStart(4, '0')} / ${DEMO_DURATION.toFixed(1)}s`;
+        renderFill.style.width = `${clamp((t / DEMO_DURATION) * 100, 0, 100)}%`;
+      }
+    }
+
+    function pickBestMime() {
+      const candidates = [
+        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+        { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+        { mime: 'video/mp4', ext: 'mp4' },
+        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+        { mime: 'video/webm', ext: 'webm' }
+      ];
+      if (typeof MediaRecorder === 'undefined') return null;
+      for (const c of candidates) {
+        if (MediaRecorder.isTypeSupported(c.mime)) return c;
+      }
+      return { mime: '', ext: 'webm' };
+    }
+
+    async function startDirectReelRender() {
+      if (renderEngine.isRecording) {
+        stopDirectReelRender();
+        return;
+      }
+      const best = pickBestMime();
+      if (!best) {
+        showToast('MediaRecorder not supported in this browser');
+        return;
+      }
+
+      // Prepare fonts & audio inside click gesture
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const ctx = getAudio(true);
+
+      // Reset UI & buffers
+      previewVideo.classList.remove('show');
+      previewVideo.pause();
+      downloadRow.classList.remove('show');
+      renderEngine.mist = [];
+      renderEngine.sparks = [];
+      renderEngine.firedEvents.clear();
+      renderEngine.chunks = [];
+      renderEngine.ext = best.ext;
+
+      renderCanvas.width = state.renderW;
+      renderCanvas.height = state.renderH;
+
+      // Silent keep-alive carrier so MediaRecorder audio track never stalls
+      if (ctx && recAudioDest) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        g.gain.value = 0.0001;
+        osc.connect(g).connect(recAudioDest);
+        osc.start();
+        renderEngine.keepAliveOsc = osc;
+      }
+
+      const fps = state.renderW >= 1080 ? 30 : 60;
+      const canvasStream = renderCanvas.captureStream(fps);
+      const tracks = [...canvasStream.getVideoTracks()];
+      if (recAudioDest && recAudioDest.stream.getAudioTracks().length) {
+        tracks.push(...recAudioDest.stream.getAudioTracks());
+      }
+      const combined = new MediaStream(tracks);
+
+      const options = { videoBitsPerSecond: state.renderW >= 1080 ? 8_000_000 : 5_000_000 };
+      if (best.mime) options.mimeType = best.mime;
+
+      try {
+        renderEngine.recorder = new MediaRecorder(combined, options);
+      } catch (e) {
+        // Video-only fallback if browser rejects combined audio+video codec
+        renderEngine.recorder = new MediaRecorder(canvasStream);
+      }
+
+      renderEngine.recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) renderEngine.chunks.push(e.data);
+      };
+
+      renderEngine.recorder.onstop = () => {
+        if (renderEngine.keepAliveOsc) {
+          try { renderEngine.keepAliveOsc.stop(); } catch (e) {}
+          renderEngine.keepAliveOsc = null;
+        }
+        const blobType = best.mime || 'video/webm';
+        const blob = new Blob(renderEngine.chunks, { type: blobType });
+        renderEngine.blob = blob;
+        renderEngine.hasOutput = true;
+        const url = URL.createObjectURL(blob);
+
+        previewVideo.src = url;
+        previewVideo.classList.add('show');
+        previewVideo.play().catch(() => {});
+
+        downloadLink.href = url;
+        downloadLink.download = `kora-ui-demo.${renderEngine.ext}`;
+        downloadBtnText.textContent = `DOWNLOAD .${renderEngine.ext.toUpperCase()} (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
+        downloadRow.classList.add('show');
+
+        monitorState.textContent = `RENDERED .${renderEngine.ext.toUpperCase()}`;
+        renderStepText.textContent = 'Demo video ready — preview or download!';
+        startRenderLabel.textContent = 'RENDER AGAIN';
+        showToast('Rendered demo video ready to download!');
+      };
+
+      renderEngine.isRecording = true;
+      renderEngine.startTime = performance.now();
+      monitorState.textContent = 'RECORDING...';
+      startRenderLabel.textContent = 'STOP & SAVE NOW';
+
+      renderEngine.recorder.start(100);
+
+      const loop = now => {
+        if (!renderEngine.isRecording) return;
+        const elapsed = (now - renderEngine.startTime) / 1000;
+        drawDemoFrame(Math.min(elapsed, DEMO_DURATION));
+        if (elapsed >= DEMO_DURATION) {
+          stopDirectReelRender();
+        } else {
+          renderEngine.raf = requestAnimationFrame(loop);
+        }
+      };
+      renderEngine.raf = requestAnimationFrame(loop);
+    }
+
+    function stopDirectReelRender() {
+      if (!renderEngine.isRecording) return;
+      renderEngine.isRecording = false;
+      cancelAnimationFrame(renderEngine.raf);
+      if (renderEngine.recorder && renderEngine.recorder.state !== 'inactive') {
+        renderEngine.recorder.stop();
+      }
+    }
+
+    startRenderBtn.addEventListener('click', startDirectReelRender);
+
+    // Native Mobile Share button
+    document.getElementById('shareVideoBtn').addEventListener('click', async () => {
+      if (!renderEngine.blob) return;
+      const file = new File([renderEngine.blob], `kora-ui-demo.${renderEngine.ext}`, { type: renderEngine.blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: 'KŌRA Interactive UI Demo', files: [file] });
+        } catch (e) {}
+      } else {
+        downloadLink.click();
+      }
+    });
+
+    /* ============================================================
+       ============================================================
+       BUILT-IN DEMO ENGINE #2:
+       LIVE DOM AUTO-PILOT + OPTIONAL TAB CAPTURE (FOR DESKTOP PC)
+       ============================================================
+       ============================================================ */
+    const demoCursor = document.getElementById('demoCursor');
+    const liveRecHud = document.getElementById('liveRecHud');
+    const liveRecLabel = document.getElementById('liveRecLabel');
+    let liveDemoAbort = false;
+    let liveTabRecorder = null;
+    let liveTabStream = null;
+
+    const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+    async function moveDemoCursorTo(el, click = false) {
+      if (liveDemoAbort || !el) return;
+      const rect = el.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      demoCursor.style.transition = 'left 0.55s cubic-bezier(0.16,1,0.3,1), top 0.55s cubic-bezier(0.16,1,0.3,1), transform 0.2s ease, opacity 0.2s ease';
+      demoCursor.style.left = x + 'px';
+      demoCursor.style.top = y + 'px';
+      demoCursor.classList.add('visible');
+      await sleep(580);
+      if (click && !liveDemoAbort) {
+        demoCursor.classList.add('pressed', 'ripple');
+        el.click();
+        await sleep(220);
+        demoCursor.classList.remove('pressed');
+        await sleep(260);
+        demoCursor.classList.remove('ripple');
+      }
+    }
+
+    async function runLiveDomChoreography(isRecordingTab = false) {
+      liveDemoAbort = false;
+      closeSheets();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      liveRecHud.classList.add('show');
+
+      const t0 = performance.now();
+      const timerInt = setInterval(() => {
+        const s = ((performance.now() - t0) / 1000).toFixed(1).padStart(4, '0');
+        liveRecLabel.textContent = `${isRecordingTab ? 'REC LIVE TAB' : 'AUTO-PILOT'} · ${s}s`;
+      }, 100);
+
+      try {
+        await sleep(600);
+        selectScent(0, false, 1);
+        // 1. Tap Mist
+        await moveDemoCursorTo(document.getElementById('mistBtn'), true);
+        await sleep(900);
+        // 2. Next Scents
+        await moveDemoCursorTo(document.getElementById('nextBtn'), true);
+        await sleep(900);
+        await moveDemoCursorTo(document.getElementById('flaconRig'), true); // tap bottle to mist
+        await sleep(900);
+        await moveDemoCursorTo(railDots.children[4], true); // jump to Crimson Oud
+        await sleep(950);
+        // 3. Open Customizer Sheet
+        await moveDemoCursorTo(document.getElementById('openBuilderBtn'), true);
+        await sleep(550);
+        const size100 = document.querySelector('[data-cfg="size"] [data-val="100 ML"]');
+        await moveDemoCursorTo(size100, true);
+        await sleep(350);
+        const capObs = document.querySelector('[data-cfg="cap"] [data-val="Smoked Obsidian"]');
+        await moveDemoCursorTo(capObs, true);
+        await sleep(350);
+        const engInp = document.getElementById('engraveInput');
+        await moveDemoCursorTo(engInp, false);
+        engInp.value = '';
+        for (const ch of 'A.M. 26') {
+          if (liveDemoAbort) break;
+          engInp.value += ch;
+          engInp.dispatchEvent(new Event('input'));
+          await sleep(110);
+        }
+        await sleep(350);
+        await moveDemoCursorTo(document.getElementById('commitToVaultBtn'), true);
+        await sleep(1000);
+        // 4. Scroll to Anatomy Radar
+        if (!liveDemoAbort) document.getElementById('anatomy').scrollIntoView({ behavior: 'smooth' });
+        await sleep(1200);
+        const heartTier = document.querySelectorAll('.accord-tier')[1];
+        await moveDemoCursorTo(heartTier, true);
+        await sleep(900);
+        // 5. Scroll to Collection & horizontal sweep
+        if (!liveDemoAbort) document.getElementById('collection').scrollIntoView({ behavior: 'smooth' });
+        await sleep(900);
+        const deck = document.getElementById('snapDeck');
+        if (!liveDemoAbort) deck.scrollTo({ left: 320, behavior: 'smooth' });
+        await sleep(900);
+        // 6. Scroll to Alchemy Studio
+        if (!liveDemoAbort) document.getElementById('alchemy').scrollIntoView({ behavior: 'smooth' });
+        await sleep(900);
+        const mixBtn = document.querySelector('[data-mb="1"]');
+        await moveDemoCursorTo(mixBtn, true);
+        await sleep(750);
+        await moveDemoCursorTo(document.getElementById('addDuoBtn'), true);
+        await sleep(950);
+        // Back to top
+        if (!liveDemoAbort) window.scrollTo({ top: 0, behavior: 'smooth' });
+        await sleep(700);
+      } finally {
+        clearInterval(timerInt);
+        demoCursor.classList.remove('visible', 'pressed', 'ripple');
+        liveRecHud.classList.remove('show');
+        if (liveTabRecorder && liveTabRecorder.state !== 'inactive') {
+          liveTabRecorder.stop();
+        }
+        if (liveTabStream) {
+          liveTabStream.getTracks().forEach(tr => tr.stop());
+          liveTabStream = null;
+        }
+      }
+    }
+
+    document.getElementById('runLiveDomBtn').addEventListener('click', () => {
+      runLiveDomChoreography(false);
+    });
+
+    document.getElementById('stopLiveBtn').addEventListener('click', () => {
+      liveDemoAbort = true;
+    });
+
+    document.getElementById('recordTabBtn').addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        showToast('Tab capture is desktop-only. Use "Render 18s Demo Video" above!');
+        return;
+      }
+      try {
+        liveTabStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 60 },
+          audio: true,
+          preferCurrentTab: true
+        });
+        const best = pickBestMime();
+        const chunks = [];
+        liveTabRecorder = new MediaRecorder(liveTabStream, best && best.mime ? { mimeType: best.mime } : {});
+        liveTabRecorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        liveTabRecorder.onstop = () => {
+          const ext = best ? best.ext : 'webm';
+          const blob = new Blob(chunks, { type: best && best.mime ? best.mime : 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          renderEngine.blob = blob;
+          renderEngine.ext = ext;
+          renderEngine.hasOutput = true;
+          previewVideo.src = url;
+          previewVideo.classList.add('show');
+          downloadLink.href = url;
+          downloadLink.download = `kora-live-tab-demo.${ext}`;
+          downloadBtnText.textContent = `DOWNLOAD LIVE .${ext.toUpperCase()} (${(blob.size / (1024*1024)).toFixed(1)} MB)`;
+          downloadRow.classList.add('show');
+          monitorState.textContent = 'LIVE TAB CAPTURED';
+          openSheet(studioSheet);
+          previewVideo.play().catch(() => {});
+        };
+        liveTabRecorder.start(150);
+        runLiveDomChoreography(true);
+      } catch (err) {
+        showToast('Tab capture cancelled — try Direct Render above!');
+      }
+    });
+
+    /* ============================================================
+       BOOT
+       ============================================================ */
+    initRailAndCollection();
+    renderAlchemy();
+    selectScent(0, false, 1);
+    drawDemoFrame(0.6);
+  </script>
+</body>
+</html>

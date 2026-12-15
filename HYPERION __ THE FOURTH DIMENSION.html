@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HYPERION // THE FOURTH DIMENSION — 4K HDR Visual Documentary &amp; 4D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #02040a;
+      --gold: #e0b86a;
+      --cyan: #38d9f5;
+      --violet: #b56cff;
+      --emerald: #34d399;
+      --glass: rgba(6, 10, 20, 0.76);
+      --glass-strong: rgba(5, 8, 17, 0.94);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --muted: rgba(214, 224, 240, 0.66);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: none;
+    }
+    #stage-wrap canvas#gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    #overlay-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 84px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-el { transition: opacity 0.28s ease, transform 0.28s ease; }
+    .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: translateY(-10px); }
+    .hud-hidden-b { opacity: 0 !important; pointer-events: none !important; transform: translate(-50%, 16px) !important; }
+    .hud-hidden-r { opacity: 0 !important; pointer-events: none !important; transform: translateX(18px) !important; }
+
+    /* =========================================================================
+       TOP BAR
+       ========================================================================= */
+    #top-bar {
+      position: fixed;
+      top: calc(10px + var(--safe-t));
+      left: calc(10px + var(--safe-l));
+      right: calc(10px + var(--safe-r));
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 0 0 10px rgba(181, 108, 255, 0.9);
+    }
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--gold); }
+
+    .exp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .exp-pill b { color: var(--gold); min-width: 28px; text-align: right; }
+    .exp-pill input { width: 60px; }
+
+    .pill-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn:hover { border-color: rgba(224, 184, 106, 0.55); }
+    .pill-btn.active {
+      background: rgba(181, 108, 255, 0.24);
+      border-color: var(--violet);
+      color: #fff;
+    }
+    .pill-export {
+      background: linear-gradient(135deg, #e0b86a, #38d9f5);
+      color: #02040a;
+      border: none;
+      font-weight: 800;
+    }
+
+    @media (max-width: 720px) {
+      .hide-sm { display: none !important; }
+      .brand-title { font-size: 10px; letter-spacing: 0.11em; }
+      .pill-btn { padding: 6px 8px; font-size: 9.5px; }
+      .exp-pill { padding: 4px 8px; font-size: 9.5px; }
+      .exp-pill input { width: 48px; }
+    }
+
+    /* =========================================================================
+       4D LAB INTERACTIVE DRAWER
+       ========================================================================= */
+    #lab-drawer {
+      position: fixed;
+      top: calc(58px + var(--safe-t));
+      right: calc(10px + var(--safe-r));
+      z-index: 26;
+      width: min(315px, calc(100vw - 20px));
+      max-height: calc(100dvh - 80px);
+      overflow-y: auto;
+      touch-action: pan-y;
+      border-radius: 18px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .sec-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+
+    .opt-btn {
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.85);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .opt-btn.active {
+      background: rgba(181, 108, 255, 0.24);
+      border-color: var(--violet);
+      color: #fff;
+    }
+    .opt-btn .sub {
+      display: block;
+      font-size: 8.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .slider-row span.lbl { min-width: 34px; color: #fff; font-weight: 700; }
+    .slider-row span.val { min-width: 38px; text-align: right; color: var(--cyan); }
+
+    /* =========================================================================
+       BOTTOM CINEMA TIMELINE DOCK
+       ========================================================================= */
+    #bottom-dock {
+      position: fixed;
+      bottom: calc(10px + var(--safe-b));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(880px, calc(100vw - 16px));
+      border-radius: 18px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .scrub-row { display: flex; align-items: center; gap: 7px; }
+    .ctrl-sm {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(224, 184, 106, 0.42);
+      background: rgba(224, 184, 106, 0.14);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .time-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    .stage-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stage-pills::-webkit-scrollbar { display: none; }
+    .st-pill {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .st-pill.active {
+      background: rgba(224, 184, 106, 0.24);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       DETERMINISTIC 4K MP4 EXPORT STUDIO MODAL
+       ========================================================================= */
+    #export-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 4, 10, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #export-backdrop.open { display: flex; }
+    .export-modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+    .export-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); }
+    .export-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .close-x { width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #fff; cursor: pointer; font-size: 14px; }
+
+    .warn-box {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      border: 1px solid rgba(255, 80, 90, 0.5);
+      background: rgba(255, 80, 90, 0.14);
+      color: #fecdd3;
+    }
+    .warn-box.show { display: block; }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .toggle-pill input { width: 17px; height: 17px; accent-color: var(--gold); cursor: pointer; flex-shrink: 0; }
+
+    .cta-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #e0b86a, #38d9f5);
+      color: #02040a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .cta-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .prog-track { width: 100%; height: 11px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--cyan)); transition: width 0.12s linear; }
+    .video-box { width: 100%; max-height: 38dvh; border-radius: 13px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,0.14); display: flex; justify-content: center; align-items: center; }
+    .video-box video { max-width: 100%; max-height: 38dvh; object-fit: contain; }
+
+    #toast {
+      position: fixed;
+      top: calc(58px + var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #fff;
+      border-color: rgba(224, 184, 106, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+  </style>
+
+  <!-- Three.js 0.170.0 ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- WebGL 3D/4D Stage + Synchronized 2D 4K Caption Overlay -->
+  <div id="stage-wrap"></div>
+  <canvas id="overlay-canvas"></canvas>
+
+  <!-- Top Minimalist Obsidian Bar -->
+  <header id="top-bar" class="hud-el">
+    <div class="top-left">
+      <div class="glass brand-pill">
+        <span class="brand-dot"></span>
+        <span class="brand-title">HYPERION // <span>4D</span></span>
+      </div>
+      <div class="glass exp-pill" title="Calibrated HDR Exposure (Default 0.88)">
+        <span>EXPOSURE</span>
+        <input type="range" id="rng-exp" min="0.55" max="1.25" step="0.01" value="0.88" />
+        <b id="val-exp">0.88</b>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button class="glass pill-btn active" id="btn-mode">CINEMA FILM</button>
+      <button class="glass pill-btn active" id="btn-captions" title="Toggle 4K Captions &amp; Math Telemetry">CC</button>
+      <button class="glass pill-btn" id="btn-audio" title="Toggle Ambient Mathematical Score">🔇 <span class="hide-sm">SOUND</span></button>
+      <button class="glass pill-btn" id="btn-hide" title="Hide HUD (H) — Double-tap canvas to restore">👁</button>
+      <button class="pill-btn pill-export" id="btn-export">EXPORT 4K MP4</button>
+    </div>
+  </header>
+
+  <!-- 4D LAB Interactive Drawer (Shown in 4D LAB Mode) -->
+  <aside id="lab-drawer" class="glass hud-el hud-hidden-r">
+    <div>
+      <div class="sec-title">4D Object / Experiment</div>
+      <div class="grid-2" id="lab-shapes">
+        <button class="opt-btn active" data-ls="tesseract">Tesseract</button>
+        <button class="opt-btn" data-ls="cell16">16-Cell</button>
+        <button class="opt-btn" data-ls="cell24">24-Cell</button>
+        <button class="opt-btn" data-ls="slicer">4D Slicer</button>
+        <button class="opt-btn" data-ls="dali">Dalí Unfold</button>
+        <button class="opt-btn" data-ls="hopf">Hopf Fibration</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">4D Rotation Planes</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div class="slider-row"><span class="lbl">XW</span><input type="range" id="sl-xw" min="0" max="6.28" step="0.01" value="0.4" /><span class="val" id="v-xw">0.40</span></div>
+        <div class="slider-row"><span class="lbl">YW</span><input type="range" id="sl-yw" min="0" max="6.28" step="0.01" value="0.2" /><span class="val" id="v-yw">0.20</span></div>
+        <div class="slider-row"><span class="lbl">ZW</span><input type="range" id="sl-zw" min="0" max="6.28" step="0.01" value="0.0" /><span class="val" id="v-zw">0.00</span></div>
+        <div class="slider-row"><span class="lbl">XY</span><input type="range" id="sl-xy" min="0" max="6.28" step="0.01" value="0.3" /><span class="val" id="v-xy">0.30</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">W-Hyperplane Slice / Fold</div>
+      <div class="slider-row">
+        <span class="lbl" style="color:var(--violet);">W</span>
+        <input type="range" id="sl-wslice" min="-1.70" max="1.70" step="0.01" value="0.0" />
+        <span class="val" id="v-wslice">0.00</span>
+      </div>
+    </div>
+
+    <label class="toggle-pill" style="padding:7px 10px;">
+      <span style="font-weight:600;">Auto-Spin in 4D</span>
+      <input type="checkbox" id="chk-lab-spin" checked />
+    </label>
+  </aside>
+
+  <!-- Bottom Cinema Timeline & 8 Chapter Pills -->
+  <footer id="bottom-dock" class="glass hud-el">
+    <div class="scrub-row">
+      <button class="ctrl-sm" id="btn-play" title="Play / Pause (Space)">⏸</button>
+      <button class="ctrl-sm" id="btn-restart" title="Restart Documentary">↺</button>
+      <input type="range" id="rng-scrub" min="0" max="96" step="0.05" value="0" />
+      <span class="time-txt" id="time-txt">00:00 / 01:36</span>
+    </div>
+    <div class="stage-pills" id="stage-pills">
+      <button class="st-pill active" data-st="0">1. LADDER</button>
+      <button class="st-pill" data-st="12">2. FLATLAND</button>
+      <button class="st-pill" data-st="24">3. TESSERACT</button>
+      <button class="st-pill" data-st="36">4. ROTATION</button>
+      <button class="st-pill" data-st="50">5. SLICING</button>
+      <button class="st-pill" data-st="63">6. DALÍ NET</button>
+      <button class="st-pill" data-st="74">7. VAULT &amp; KNOT</button>
+      <button class="st-pill" data-st="85">8. HOPF ∞</button>
+    </div>
+  </footer>
+
+  <!-- Deterministic 4K MP4 Export Studio Modal -->
+  <div id="export-backdrop">
+    <div class="glass-strong export-modal">
+      <div class="export-header">
+        <div>
+          <div class="export-title">4K MP4 EXPORT STUDIO</div>
+          <div class="export-sub">DETERMINISTIC ZERO-DROP CAPTURE · WEBCODECS H.264 MP4</div>
+        </div>
+        <button class="close-x" id="btn-close-export">✕</button>
+      </div>
+
+      <!-- VIEW 1: CONFIG -->
+      <div id="exp-cfg" style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);">
+          <span id="cap-eng" style="color:#34d399;">Checking encoder...</span>
+          <span id="cap-gpu" style="color:var(--muted);">Max GL: --</span>
+        </div>
+
+        <div>
+          <div class="sec-title">Aspect &amp; Resolution</div>
+          <div class="grid-2">
+            <button class="opt-btn" data-ep="uhd_169" style="text-align:left;">4K UHD Cinema<span class="sub">3840×2160 · 16:9</span></button>
+            <button class="opt-btn" data-ep="fhd_169" style="text-align:left;">Full HD Cinema<span class="sub">1920×1080 · 16:9</span></button>
+            <button class="opt-btn" data-ep="reels_916" style="text-align:left;">9:16 Reels / Shorts<span class="sub">1080×1920 · 9:16</span></button>
+            <button class="opt-btn" data-ep="uhd_916" style="text-align:left;">4K Vertical<span class="sub">2160×3840 · 9:16</span></button>
+          </div>
+        </div>
+
+        <div id="exp-warn" class="warn-box"></div>
+
+        <div>
+          <div class="sec-title">Clip Scope</div>
+          <div class="grid-3">
+            <button class="opt-btn active" data-escope="full">Full 96s<span class="sub">1× Pace</span></button>
+            <button class="opt-btn" data-escope="fast">48s Cut<span class="sub">2× Pace</span></button>
+            <button class="opt-btn" data-escope="chapter">Chapter<span class="sub">12s Clip</span></button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="sec-title">Frame Rate</div>
+            <div class="grid-2">
+              <button class="opt-btn" data-efps="30">30 fps</button>
+              <button class="opt-btn active" data-efps="60">60 fps</button>
+            </div>
+          </div>
+          <label class="toggle-pill" style="margin-top:14px;">
+            <div>
+              <div style="font-weight:700;color:#fff;font-size:10.5px;">Burn 4K Captions</div>
+              <div style="font-size:8.5px;color:var(--muted);">Titles, math &amp; subtitles</div>
+            </div>
+            <input type="checkbox" id="chk-burn-cc" checked />
+          </label>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);">
+          <span id="exp-sum-f">5760 frames · Exposure 0.88</span>
+          <span id="exp-sum-mb">Est. ~120–180 MB</span>
+        </div>
+
+        <button class="cta-btn" id="btn-start-export">Start Deterministic Export</button>
+      </div>
+
+      <!-- VIEW 2: PROGRESS -->
+      <div id="exp-prog" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Rendering Hyperion 4D...</span>
+          <span id="exp-eng-tag" class="font-mono" style="font-size:10px;color:var(--gold);">WebCodecs H.264 MP4</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="exp-bar"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;">
+          <span id="exp-f-txt">Frame 0 / 5760</span>
+          <span id="exp-pct-txt" style="color:var(--gold);font-weight:700;">0%</span>
+          <span id="exp-eta-txt" style="color:var(--muted);">ETA --</span>
+        </div>
+        <div id="exp-sub-txt" class="font-mono" style="font-size:10px;color:var(--muted);text-align:center;">Encoding frames deterministically...</div>
+        <button class="opt-btn" id="btn-cancel-exp" style="border-color:rgba(255,80,90,0.5);color:#fecdd3;">Cancel Export &amp; Restore</button>
+      </div>
+
+      <!-- VIEW 3: RESULT -->
+      <div id="exp-res" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;color:#34d399;">Render Complete</span>
+          <span id="exp-res-meta" class="font-mono" style="font-size:10px;color:var(--muted);">-- MB</span>
+        </div>
+        <div class="video-box"><video id="exp-video" controls playsinline muted autoplay loop></video></div>
+        <div class="grid-2">
+          <button class="cta-btn" id="btn-dl-mp4">Download MP4</button>
+          <button class="opt-btn" id="btn-sh-mp4" style="display:none;border-color:var(--gold);color:#fff;">Share / Save</button>
+        </div>
+        <button class="opt-btn" id="btn-exp-again">← Render Another Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="glass">Ready</div>
+
+  <!-- =========================================================================
+       THREE.JS 0.170.0 — HYPERION // THE FOURTH DIMENSION ENGINE
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. RENDERER, CALIBRATED STUDIO LIGHTING & VOLUMETRIC SPACE
+    // =========================================================================
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const TOTAL_DUR = 96.0;
+
+    const stageWrap = document.getElementById('stage-wrap');
+    const overlayCanvas = document.getElementById('overlay-canvas');
+    const overlayCtx = overlayCanvas.getContext('2d');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#02040a');
+
+    function computeFov(aspect) {
+      return aspect < 0.85 ? 56 : 44;
+    }
+
+    const camera = new THREE.PerspectiveCamera(computeFov(window.innerWidth / window.innerHeight), window.innerWidth / window.innerHeight, 0.08, 200);
+    camera.position.set(0, 1.8, 7.2);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.domElement.id = 'gl-canvas';
+    const liveDpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(liveDpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.88;
+    stageWrap.appendChild(renderer.domElement);
+
+    const glCtx = renderer.getContext();
+    const MAX_SAFE_W = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[0],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+    const MAX_SAFE_H = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[1],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.6;
+    controls.maxDistance = 18;
+    controls.enabled = false;
+
+    // Calibrated Multi-Light Studio Setup (Gold Key, Cyan Rim, Amethyst W-Axis Fill)
+    scene.add(new THREE.AmbientLight('#7a8fb5', 0.36));
+    const keyLight = new THREE.DirectionalLight('#ffefd4', 1.45);
+    keyLight.position.set(7, 9, 8);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight('#38d9f5', 0.92);
+    rimLight.position.set(-8, 4, -6);
+    scene.add(rimLight);
+
+    const wFillLight = new THREE.PointLight('#b56cff', 1.5, 28);
+    wFillLight.position.set(0, -5, 4);
+    scene.add(wFillLight);
+
+    // Subtle Volumetric Obsidian-Indigo Sky Dome + Drifting Stardust Motes
+    {
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vD;
+          void main() {
+            float y = vD.y * 0.5 + 0.5;
+            vec3 c = mix(vec3(0.008, 0.014, 0.036), vec3(0.015, 0.025, 0.062), smoothstep(0.15, 0.85, y));
+            float radial = exp(-pow(length(vD.xy) * 1.4, 2.0));
+            c += vec3(0.032, 0.018, 0.055) * radial * 0.55;
+            gl_FragColor = vec4(c, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(85, 24, 18), skyMat));
+
+      const starN = isMobile ? 600 : 1200;
+      const sPos = new Float32Array(starN * 3), sCol = new Float32Array(starN * 3);
+      for (let i = 0; i < starN; i++) {
+        const r = 14 + Math.random() * 48;
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        sPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        sPos[i * 3 + 1] = r * Math.cos(ph);
+        sPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        const lum = 0.2 + Math.random() * 0.45;
+        sCol[i * 3] = lum * 0.85; sCol[i * 3 + 1] = lum * 0.92; sCol[i * 3 + 2] = lum;
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+      const dustPoints = new THREE.Points(sGeo, new THREE.PointsMaterial({
+        size: 0.075, vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false
+      }));
+      scene.add(dustPoints);
+      scene.userData.dustPoints = dustPoints;
+    }
+
+    // Shared Architectural Materials
+    const MAT = {
+      gold: new THREE.MeshStandardMaterial({ color: '#e0b86a', metalness: 0.86, roughness: 0.24 }),
+      cyan: new THREE.MeshStandardMaterial({ color: '#38d9f5', metalness: 0.72, roughness: 0.22 }),
+      violet: new THREE.MeshStandardMaterial({ color: '#b56cff', metalness: 0.65, roughness: 0.25 }),
+      emerald: new THREE.MeshStandardMaterial({ color: '#34d399', metalness: 0.65, roughness: 0.26 }),
+      obsidian: new THREE.MeshStandardMaterial({ color: '#0c1324', metalness: 0.75, roughness: 0.32 }),
+      glassCyan: new THREE.MeshPhysicalMaterial({ color: '#38d9f5', metalness: 0.1, roughness: 0.12, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
+      glassGold: new THREE.MeshPhysicalMaterial({ color: '#e0b86a', metalness: 0.15, roughness: 0.14, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false }),
+      glassViolet: new THREE.MeshPhysicalMaterial({ color: '#b56cff', metalness: 0.12, roughness: 0.14, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false }),
+      sapphire: new THREE.MeshPhysicalMaterial({ color: '#1b6ca8', metalness: 0.35, roughness: 0.16, clearcoat: 1.0, clearcoatRoughness: 0.08 })
+    };
+
+    // =========================================================================
+    // 2. EXACT 4D MATHEMATICS ENGINE & POLYCHORA DEFINITIONS
+    // =========================================================================
+    function rot4D(v, aXY, aXZ, aYZ, aXW, aYW, aZW) {
+      let x = v[0], y = v[1], z = v[2], w = v[3], c, s, t;
+      if (aXY) { c = Math.cos(aXY); s = Math.sin(aXY); t = x * c - y * s; y = x * s + y * c; x = t; }
+      if (aXZ) { c = Math.cos(aXZ); s = Math.sin(aXZ); t = x * c - z * s; z = x * s + z * c; x = t; }
+      if (aYZ) { c = Math.cos(aYZ); s = Math.sin(aYZ); t = y * c - z * s; z = y * s + z * c; y = t; }
+      if (aXW) { c = Math.cos(aXW); s = Math.sin(aXW); t = x * c - w * s; w = x * s + w * c; x = t; }
+      if (aYW) { c = Math.cos(aYW); s = Math.sin(aYW); t = y * c - w * s; w = y * s + w * c; y = t; }
+      if (aZW) { c = Math.cos(aZW); s = Math.sin(aZW); t = z * c - w * s; w = z * s + w * c; z = t; }
+      return [x, y, z, w];
+    }
+
+    function project4D(v, d4 = 3.2, scaleMul = 1.35) {
+      const denom = Math.max(0.45, d4 - v[3]);
+      const sc = (d4 / denom) * scaleMul;
+      return new THREE.Vector3(v[0] * sc, v[1] * sc, v[2] * sc);
+    }
+
+    // Exact 4D Polychora Definitions
+    const POLY = (() => {
+      // 1. Tesseract (8-Cell): 16 vertices, 32 edges, 8 cubic cells
+      const tVerts = [];
+      for (let i = 0; i < 16; i++) {
+        tVerts.push([(i & 1) ? 1 : -1, (i & 2) ? 1 : -1, (i & 4) ? 1 : -1, (i & 8) ? 1 : -1]);
+      }
+      const tEdges = [];
+      for (let i = 0; i < 16; i++) {
+        for (let j = i + 1; j < 16; j++) {
+          const diff = i ^ j;
+          if (diff === 1 || diff === 2 || diff === 4 || diff === 8) tEdges.push([i, j]);
+        }
+      }
+      // 8 Cubic Cells: each fixes one coordinate axis (0..3) to -1 or +1; store its 6 square quad faces
+      const tCells = [];
+      for (let axis = 0; axis < 4; axis++) {
+        for (const sign of [-1, 1]) {
+          const cellVerts = [];
+          for (let i = 0; i < 16; i++) if (tVerts[i][axis] === sign) cellVerts.push(i);
+          // Build the 6 square faces of this 3D cell
+          const otherAxes = [0, 1, 2, 3].filter(a => a !== axis);
+          const faces = [];
+          for (const fAxis of otherAxes) {
+            const rem = otherAxes.filter(a => a !== fAxis);
+            for (const fSign of [-1, 1]) {
+              const quad = [];
+              const order = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+              for (const [s0, s1] of order) {
+                const idx = cellVerts.find(vi => tVerts[vi][fAxis] === fSign && tVerts[vi][rem[0]] === s0 && tVerts[vi][rem[1]] === s1);
+                if (idx !== undefined) quad.push(idx);
+              }
+              if (quad.length === 4) faces.push(quad);
+            }
+          }
+          tCells.push({ axis, sign, faces });
+        }
+      }
+
+      // 2. 16-Cell (4D Cross-Polytope): 8 vertices, 24 edges
+      const c16Verts = [
+        [1,0,0,0], [-1,0,0,0], [0,1,0,0], [0,-1,0,0],
+        [0,0,1,0], [0,0,-1,0], [0,0,0,1], [0,0,0,-1]
+      ].map(v => v.map(x => x * 1.45));
+      const c16Edges = [];
+      for (let i = 0; i < 8; i++) {
+        for (let j = i + 1; j < 8; j++) {
+          if (Math.floor(i / 2) !== Math.floor(j / 2)) c16Edges.push([i, j]);
+        }
+      }
+
+      // 3. 24-Cell (Self-Dual, Unique to 4D!): 24 vertices, 96 edges
+      const c24Verts = [];
+      const invS2 = 1.38 / Math.SQRT2;
+      for (let a = 0; a < 4; a++) {
+        for (let b = a + 1; b < 4; b++) {
+          for (const sa of [-1, 1]) {
+            for (const sb of [-1, 1]) {
+              const v = [0, 0, 0, 0];
+              v[a] = sa * invS2; v[b] = sb * invS2;
+              c24Verts.push(v);
+            }
+          }
+        }
+      }
+      const c24Edges = [];
+      const targetD2 = 1.38 * 1.38;
+      for (let i = 0; i < c24Verts.length; i++) {
+        for (let j = i + 1; j < c24Verts.length; j++) {
+          let d2 = 0;
+          for (let k = 0; k < 4; k++) d2 += (c24Verts[i][k] - c24Verts[j][k]) ** 2;
+          if (Math.abs(d2 - targetD2) < 0.05) c24Edges.push([i, j]);
+        }
+      }
+
+      return {
+        tesseract: { verts: tVerts, edges: tEdges, cells: tCells },
+        cell16: { verts: c16Verts, edges: c16Edges },
+        cell24: { verts: c24Verts, edges: c24Edges }
+      };
+    })();
+
+    // =========================================================================
+    // 3. ANALYTICAL 4D → 3D HYPERPLANE SLICER (EXACT CONVEX HULL FACES & EDGES)
+    // =========================================================================
+    function slice4DPolytope(verts4D, edges, wSlice) {
+      const pts = [];
+      const eps = 1e-4;
+      for (let i = 0; i < edges.length; i++) {
+        const a = verts4D[edges[i][0]], b = verts4D[edges[i][1]];
+        const da = a[3] - wSlice, db = b[3] - wSlice;
+        if ((da > eps && db > eps) || (da < -eps && db < -eps)) continue;
+        if (Math.abs(da - db) < 1e-6) continue;
+        const t = da / (da - db);
+        if (t < -eps || t > 1 + eps) continue;
+        const p = new THREE.Vector3(
+          a[0] + (b[0] - a[0]) * t,
+          a[1] + (b[1] - a[1]) * t,
+          a[2] + (b[2] - a[2]) * t
+        );
+        // Deduplicate near-identical points
+        let dup = false;
+        for (let k = 0; k < pts.length; k++) {
+          if (pts[k].distanceToSquared(p) < 1e-4) { dup = true; break; }
+        }
+        if (!dup) pts.push(p);
+      }
+
+      const triPos = [];
+      const edgePos = [];
+      if (pts.length < 4) return { pts, triPos, edgePos };
+
+      // Compute centroid
+      const cent = new THREE.Vector3();
+      pts.forEach(p => cent.add(p));
+      cent.divideScalar(pts.length);
+
+      // Identify unique convex hull planes from point triplets
+      const planes = [];
+      const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), n = new THREE.Vector3();
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          for (let k = j + 1; k < pts.length; k++) {
+            v1.subVectors(pts[j], pts[i]);
+            v2.subVectors(pts[k], pts[i]);
+            n.crossVectors(v1, v2);
+            const len = n.length();
+            if (len < 1e-5) continue;
+            n.divideScalar(len);
+            if (n.dot(v1.subVectors(pts[i], cent)) < 0) n.negate();
+            const d = n.dot(pts[i]);
+
+            // Check if all points are <= d + eps
+            let valid = true;
+            for (let m = 0; m < pts.length; m++) {
+              if (n.dot(pts[m]) > d + 2e-3) { valid = false; break; }
+            }
+            if (!valid) continue;
+
+            // Check duplicate plane
+            let dupP = false;
+            for (let p = 0; p < planes.length; p++) {
+              if (planes[p].n.dot(n) > 0.999 && Math.abs(planes[p].d - d) < 5e-3) { dupP = true; break; }
+            }
+            if (!dupP) planes.push({ n: n.clone(), d });
+          }
+        }
+      }
+
+      // Build ordered polygon fan + boundary edges for each hull face
+      const refU = new THREE.Vector3(), refV = new THREE.Vector3();
+      for (const pl of planes) {
+        const facePts = [];
+        for (let i = 0; i < pts.length; i++) {
+          if (Math.abs(pl.n.dot(pts[i]) - pl.d) < 6e-3) facePts.push(pts[i]);
+        }
+        if (facePts.length < 3) continue;
+
+        const fc = new THREE.Vector3();
+        facePts.forEach(p => fc.add(p));
+        fc.divideScalar(facePts.length);
+
+        const up = Math.abs(pl.n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+        refU.crossVectors(up, pl.n).normalize();
+        refV.crossVectors(pl.n, refU).normalize();
+
+        facePts.sort((a, b) => {
+          const da = v1.subVectors(a, fc);
+          const angA = Math.atan2(da.dot(refV), da.dot(refU));
+          const db = v2.subVectors(b, fc);
+          const angB = Math.atan2(db.dot(refV), db.dot(refU));
+          return angA - angB;
+        });
+
+        for (let i = 1; i < facePts.length - 1; i++) {
+          triPos.push(
+            facePts[0].x, facePts[0].y, facePts[0].z,
+            facePts[i].x, facePts[i].y, facePts[i].z,
+            facePts[i + 1].x, facePts[i + 1].y, facePts[i + 1].z
+          );
+        }
+        for (let i = 0; i < facePts.length; i++) {
+          const a = facePts[i], b = facePts[(i + 1) % facePts.length];
+          edgePos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        }
+      }
+
+      return { pts, triPos, edgePos };
+    }
+
+    // =========================================================================
+    // 4. REUSABLE 4D WIREFRAME + VERTEX NODE RENDERER (ZERO ALLOCATION PER FRAME)
+    // =========================================================================
+    function createPolychoronMesh(maxVerts, maxEdges, nodeRadius = 0.068) {
+      const group = new THREE.Group();
+      const edgePos = new Float32Array(maxEdges * 2 * 3);
+      const edgeCol = new Float32Array(maxEdges * 2 * 3);
+      const edgeGeo = new THREE.BufferGeometry();
+      const posAttr = new THREE.BufferAttribute(edgePos, 3);
+      const colAttr = new THREE.BufferAttribute(edgeCol, 3);
+      edgeGeo.setAttribute('position', posAttr);
+      edgeGeo.setAttribute('color', colAttr);
+      const lines = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }));
+      group.add(lines);
+
+      const nodeMesh = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(nodeRadius, 14, 12),
+        new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.72, roughness: 0.2 }),
+        maxVerts
+      );
+      group.add(nodeMesh);
+
+      const dummy = new THREE.Object3D();
+      const cGold = new THREE.Color('#f0c878');
+      const cCyan = new THREE.Color('#38d9f5');
+      const cViolet = new THREE.Color('#b56cff');
+      const cTmp = new THREE.Color();
+
+      function update(verts4D, edges, d4 = 3.2, scaleMul = 1.35, colorMode = 'wdepth', opacity = 1.0) {
+        const proj = new Array(verts4D.length);
+        const wVals = new Array(verts4D.length);
+        for (let i = 0; i < verts4D.length; i++) {
+          proj[i] = project4D(verts4D[i], d4, scaleMul);
+          wVals[i] = verts4D[i][3];
+          dummy.position.copy(proj[i]);
+          const wNorm = THREE.MathUtils.clamp((wVals[i] + 1.5) / 3.0, 0, 1);
+          dummy.scale.setScalar(0.65 + wNorm * 0.65);
+          dummy.updateMatrix();
+          nodeMesh.setMatrixAt(i, dummy.matrix);
+          if (colorMode === 'cyan') cTmp.copy(cCyan);
+          else cTmp.lerpColors(cViolet, cGold, wNorm);
+          nodeMesh.setColorAt(i, cTmp);
+        }
+        nodeMesh.count = verts4D.length;
+        nodeMesh.instanceMatrix.needsUpdate = true;
+        if (nodeMesh.instanceColor) nodeMesh.instanceColor.needsUpdate = true;
+
+        for (let e = 0; e < edges.length; e++) {
+          const iA = edges[e][0], iB = edges[e][1];
+          const pA = proj[iA], pB = proj[iB];
+          const base = e * 6;
+          edgePos[base] = pA.x; edgePos[base + 1] = pA.y; edgePos[base + 2] = pA.z;
+          edgePos[base + 3] = pB.x; edgePos[base + 4] = pB.y; edgePos[base + 5] = pB.z;
+
+          const wA = THREE.MathUtils.clamp((wVals[iA] + 1.5) / 3.0, 0, 1);
+          const wB = THREE.MathUtils.clamp((wVals[iB] + 1.5) / 3.0, 0, 1);
+          if (colorMode === 'cyan') {
+            edgeCol[base] = cCyan.r; edgeCol[base + 1] = cCyan.g; edgeCol[base + 2] = cCyan.b;
+            edgeCol[base + 3] = cCyan.r; edgeCol[base + 4] = cCyan.g; edgeCol[base + 5] = cCyan.b;
+          } else {
+            cTmp.lerpColors(cViolet, cGold, wA);
+            edgeCol[base] = cTmp.r; edgeCol[base + 1] = cTmp.g; edgeCol[base + 2] = cTmp.b;
+            cTmp.lerpColors(cViolet, cGold, wB);
+            edgeCol[base + 3] = cTmp.r; edgeCol[base + 4] = cTmp.g; edgeCol[base + 5] = cTmp.b;
+          }
+        }
+        edgeGeo.setDrawRange(0, edges.length * 2);
+        posAttr.needsUpdate = true;
+        colAttr.needsUpdate = true;
+        lines.material.opacity = opacity;
+        return proj;
+      }
+
+      return { group, update };
+    }
+
+    // =========================================================================
+    // 5. BUILD ALL 8 DOCUMENTARY STAGE GROUPS
+    // =========================================================================
+
+    // --- CHAPTER 1: THE LADDER OF DIMENSIONS (0D -> 1D -> 2D -> 3D) ---
+    const ch1Group = new THREE.Group();
+    scene.add(ch1Group);
+    const ch1Mesh = createPolychoronMesh(8, 12, 0.09);
+    ch1Group.add(ch1Mesh.group);
+
+    // Translucent crystal 2D square & 3D cube faces
+    const ch1Box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), MAT.glassCyan);
+    ch1Group.add(ch1Box);
+
+    // Subtle XYZ Axis Triad
+    const triad = new THREE.Group();
+    const makeAxis = (dir, col) => {
+      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), dir]);
+      return new THREE.Line(g, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.55 }));
+    };
+    triad.add(makeAxis(new THREE.Vector3(2.8, 0, 0), '#e0b86a'));
+    triad.add(makeAxis(new THREE.Vector3(0, 2.8, 0), '#38d9f5'));
+    triad.add(makeAxis(new THREE.Vector3(0, 0, 2.8), '#34d399'));
+    ch1Group.add(triad);
+
+    // --- CHAPTER 2: FLATLAND (2D PLANE + OBSERVER + DESCENDING 3D SPHERE) ---
+    const ch2Group = new THREE.Group();
+    ch2Group.visible = false;
+    scene.add(ch2Group);
+
+    const flatPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(11, 11, 1, 1),
+      new THREE.MeshPhysicalMaterial({ color: '#0d2238', metalness: 0.25, roughness: 0.18, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+    );
+    flatPlane.rotation.x = -Math.PI / 2;
+    ch2Group.add(flatPlane);
+    ch2Group.add(new THREE.GridHelper(11, 22, '#38d9f5', '#152942'));
+
+    // Flatland 2D Observer (Triangle + Eye locked on y = 0.04)
+    const flatObs = new THREE.Group();
+    const obsCone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.72, 3), MAT.cyan);
+    obsCone.rotation.x = -Math.PI / 2;
+    obsCone.scale.set(1, 1, 0.12);
+    flatObs.add(obsCone);
+    flatObs.position.set(-2.9, 0.05, 1.4);
+    flatObs.lookAt(0, 0.05, 0);
+    ch2Group.add(flatObs);
+
+    // Descending Photorealistic Metallic-Sapphire 3D Sphere
+    const flatSphere = new THREE.Mesh(new THREE.SphereGeometry(1.65, 48, 36), MAT.sapphire);
+    ch2Group.add(flatSphere);
+
+    // Blazing Golden 2D Cross-Section Ring + Ripple
+    const flatSliceRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.0, 0.042, 14, 64),
+      new THREE.MeshBasicMaterial({ color: '#f5cc74' })
+    );
+    flatSliceRing.rotation.x = Math.PI / 2;
+    flatSliceRing.position.y = 0.04;
+    ch2Group.add(flatSliceRing);
+
+    const flatRipple = new THREE.Mesh(
+      new THREE.RingGeometry(0.95, 1.02, 64),
+      new THREE.MeshBasicMaterial({ color: '#38d9f5', transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    flatRipple.rotation.x = -Math.PI / 2;
+    flatRipple.position.y = 0.03;
+    ch2Group.add(flatRipple);
+
+    // --- CHAPTER 3 & 4: TESSERACT (8-CELL) + CELL HIGHLIGHTER + 4D ORBIT TRAILS ---
+    const ch34Group = new THREE.Group();
+    ch34Group.visible = false;
+    scene.add(ch34Group);
+    const tessWire = createPolychoronMesh(16, 32, 0.068);
+    ch34Group.add(tessWire.group);
+
+    // Amethyst-Violet 4th Axis (W-Axis) Beam
+    const wAxisBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.025, 6.2, 12),
+      new THREE.MeshBasicMaterial({ color: '#b56cff', transparent: true, opacity: 0.75 })
+    );
+    wAxisBeam.rotation.z = Math.PI / 4;
+    wAxisBeam.rotation.x = Math.PI / 5;
+    ch34Group.add(wAxisBeam);
+
+    // Highlighted Cubic Cell Mesh (6 quads = 12 triangles = 36 verts)
+    const cellFacePos = new Float32Array(12 * 3 * 3);
+    const cellFaceGeo = new THREE.BufferGeometry();
+    const cellFaceAttr = new THREE.BufferAttribute(cellFacePos, 3);
+    cellFaceGeo.setAttribute('position', cellFaceAttr);
+    const cellFaceMesh = new THREE.Mesh(cellFaceGeo, new THREE.MeshPhysicalMaterial({
+      color: '#b56cff', metalness: 0.15, roughness: 0.15, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false
+    }));
+    ch34Group.add(cellFaceMesh);
+
+    // 4D Circular Orbit Particle Trails for Chapter 4
+    const trailPts = new Float32Array(240 * 3);
+    const trailGeo = new THREE.BufferGeometry();
+    const trailAttr = new THREE.BufferAttribute(trailPts, 3);
+    trailGeo.setAttribute('position', trailAttr);
+    const trailMesh = new THREE.Points(trailGeo, new THREE.PointsMaterial({
+      color: '#38d9f5', size: 0.06, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    ch34Group.add(trailMesh);
+
+    // --- CHAPTER 5: HYPER-SLICING CHAMBER (HYPERSPHERE + ANALYTICAL TESSERACT SLICER) ---
+    const ch5Group = new THREE.Group();
+    ch5Group.visible = false;
+    scene.add(ch5Group);
+
+    // Sleek Glowing 3D Hyperplane Chamber Frame (W = 0)
+    const chamberEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(5.2, 4.0, 5.2)),
+      new THREE.LineBasicMaterial({ color: '#38d9f5', transparent: true, opacity: 0.35 })
+    );
+    ch5Group.add(chamberEdges);
+
+    // Hypersphere S3 Cross-Section
+    const hyperSphere = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.0, 3),
+      new THREE.MeshPhysicalMaterial({ color: '#38d9f5', metalness: 0.25, roughness: 0.14, transparent: true, opacity: 0.78, clearcoat: 1.0 })
+    );
+    const hyperSphereWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.01, 2),
+      new THREE.MeshBasicMaterial({ color: '#e0b86a', wireframe: true, transparent: true, opacity: 0.32 })
+    );
+    hyperSphere.add(hyperSphereWire);
+    ch5Group.add(hyperSphere);
+
+    // Analytical Tesseract Slice Mesh (Pre-allocated buffers for zero GC)
+    const MAX_SLICE_FLOATS = 360 * 3;
+    const sliceTriBuf = new Float32Array(MAX_SLICE_FLOATS);
+    const sliceTriGeo = new THREE.BufferGeometry();
+    const sliceTriAttr = new THREE.BufferAttribute(sliceTriBuf, 3);
+    sliceTriGeo.setAttribute('position', sliceTriAttr);
+    const sliceFaceMesh = new THREE.Mesh(sliceTriGeo, new THREE.MeshPhysicalMaterial({
+      color: '#b56cff', metalness: 0.2, roughness: 0.16, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false
+    }));
+    ch5Group.add(sliceFaceMesh);
+
+    const sliceEdgeBuf = new Float32Array(MAX_SLICE_FLOATS);
+    const sliceEdgeGeo = new THREE.BufferGeometry();
+    const sliceEdgeAttr = new THREE.BufferAttribute(sliceEdgeBuf, 3);
+    sliceEdgeGeo.setAttribute('position', sliceEdgeAttr);
+    const sliceEdgeMesh = new THREE.LineSegments(sliceEdgeGeo, new THREE.LineBasicMaterial({ color: '#f0c878' }));
+    ch5Group.add(sliceEdgeMesh);
+
+    function updateAnalyticalSlice(wSlice, rotAngle = 0.0) {
+      // Orient Tesseract vertex-first along W: rotate by (pi/4) in XW, YW, ZW
+      const rotated = POLY.tesseract.verts.map(v => {
+        const a = rot4D(v, rotAngle, rotAngle * 0.6, 0, Math.PI / 4, Math.PI / 4, Math.PI / 4);
+        return a;
+      });
+      const res = slice4DPolytope(rotated, POLY.tesseract.edges, wSlice);
+      const tLen = Math.min(res.triPos.length, MAX_SLICE_FLOATS);
+      for (let i = 0; i < tLen; i++) sliceTriBuf[i] = res.triPos[i] * 1.18;
+      sliceTriGeo.setDrawRange(0, tLen / 3);
+      sliceTriAttr.needsUpdate = true;
+      sliceTriGeo.computeVertexNormals();
+
+      const eLen = Math.min(res.edgePos.length, MAX_SLICE_FLOATS);
+      for (let i = 0; i < eLen; i++) sliceEdgeBuf[i] = res.edgePos[i] * 1.18;
+      sliceEdgeGeo.setDrawRange(0, eLen / 3);
+      sliceEdgeAttr.needsUpdate = true;
+      return res.pts.length;
+    }
+
+    // --- CHAPTER 6: THE DALÍ CROSS (8-CUBE 3D NET FOLDING INTO 4D) ---
+    const ch6Group = new THREE.Group();
+    ch6Group.visible = false;
+    scene.add(ch6Group);
+
+    const DALI_OFFSETS = [
+      [0, 0, 0],   // Center core cube
+      [1, 0, 0], [-1, 0, 0],
+      [0, 1, 0], [0, -1, 0], [0, -2, 0],
+      [0, 0, 1], [0, 0, -1]
+    ];
+    const daliCubes = [];
+    const daliCubeGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
+    const daliEdgeGeo = new THREE.EdgesGeometry(daliCubeGeo);
+
+    DALI_OFFSETS.forEach((off, idx) => {
+      const cg = new THREE.Group();
+      const fill = new THREE.Mesh(daliCubeGeo, idx === 0 ? MAT.glassGold : MAT.glassCyan);
+      const wire = new THREE.LineSegments(daliEdgeGeo, new THREE.LineBasicMaterial({ color: idx === 0 ? '#e0b86a' : '#38d9f5' }));
+      cg.add(fill, wire);
+      ch6Group.add(cg);
+      daliCubes.push({ group: cg, off });
+    });
+
+    // --- CHAPTER 7: 4D SUPERPOWERS (SEALED VAULT + TREFOIL KNOT UNTYING) ---
+    const ch7Group = new THREE.Group();
+    ch7Group.visible = false;
+    scene.add(ch7Group);
+
+    // Proof A: Sealed 3D Obsidian-Glass Vault + Escaping Golden/Violet Orb
+    const vaultGroup = new THREE.Group();
+    const vaultBox = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 2.2, 2.2),
+      new THREE.MeshPhysicalMaterial({ color: '#0f1b33', metalness: 0.25, roughness: 0.14, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+    );
+    const vaultEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.22, 2.22, 2.22)), new THREE.LineBasicMaterial({ color: '#38d9f5' }));
+    vaultGroup.add(vaultBox, vaultEdges);
+
+    const escapeOrbMat = new THREE.MeshStandardMaterial({ color: '#e0b86a', emissive: '#5a3808', metalness: 0.7, roughness: 0.2 });
+    const escapeOrb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 28, 22), escapeOrbMat);
+    vaultGroup.add(escapeOrb);
+
+    // Subtle Violet W-Displacement Arc
+    const wArcCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(1.4, 1.9, 0), new THREE.Vector3(2.8, 0, 0));
+    const wArcMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(wArcCurve, 32, 0.025, 8, false),
+      new THREE.MeshBasicMaterial({ color: '#b56cff', transparent: true, opacity: 0.65 })
+    );
+    vaultGroup.add(wArcMesh);
+    ch7Group.add(vaultGroup);
+
+    // Proof B: Dynamic 3D Trefoil Knot -> Unknotted Golden Ring
+    const knotGroup = new THREE.Group();
+    const KNOT_SEGS = 96;
+    const knotPts = new Array(KNOT_SEGS + 1).fill(0).map(() => new THREE.Vector3());
+    const knotMat = new THREE.MeshStandardMaterial({ color: '#38d9f5', metalness: 0.78, roughness: 0.22 });
+    let knotMesh = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.12, 12, 64), knotMat);
+    knotGroup.add(knotMesh);
+    ch7Group.add(knotGroup);
+
+    function updateTrefoilKnot(untieFrac) {
+      // Smoothly morph from Trefoil Knot (untieFrac=0) -> lifted crossing (+W violet) -> pure unknotted circle (untieFrac=1)
+      const ease = THREE.MathUtils.smoothstep(untieFrac, 0, 1);
+      for (let i = 0; i <= KNOT_SEGS; i++) {
+        const u = (i / KNOT_SEGS) * Math.PI * 2;
+        const kx = (Math.sin(u) + 2 * Math.sin(2 * u)) * 0.56;
+        const ky = (Math.cos(u) - 2 * Math.cos(2 * u)) * 0.56;
+        const kz = -Math.sin(3 * u) * 0.62;
+        const cx = Math.cos(u) * 1.55;
+        const cy = Math.sin(u) * 1.55;
+        const cz = 0;
+        knotPts[i].set(
+          THREE.MathUtils.lerp(kx, cx, ease),
+          THREE.MathUtils.lerp(ky, cy, ease),
+          THREE.MathUtils.lerp(kz, cz, ease)
+        );
+      }
+      const curve = new THREE.CatmullRomCurve3(knotPts, true);
+      const newGeo = new THREE.TubeGeometry(curve, 96, 0.11, 10, true);
+      knotMesh.geometry.dispose();
+      knotMesh.geometry = newGeo;
+      // Shift color: cyan -> violet during W-lift -> gold when unknotted
+      if (ease < 0.5) knotMat.color.lerpColors(new THREE.Color('#38d9f5'), new THREE.Color('#b56cff'), ease * 2);
+      else knotMat.color.lerpColors(new THREE.Color('#b56cff'), new THREE.Color('#e0b86a'), (ease - 0.5) * 2);
+    }
+
+    // --- CHAPTER 8: THE 4D PANTHEON (16-CELL, 24-CELL & HOPF FIBRATION) ---
+    const ch8Group = new THREE.Group();
+    ch8Group.visible = false;
+    scene.add(ch8Group);
+
+    const pantheonGroup = new THREE.Group();
+    ch8Group.add(pantheonGroup);
+    const cell16Wire = createPolychoronMesh(8, 24, 0.075);
+    cell16Wire.group.position.x = -2.6;
+    const cell24Wire = createPolychoronMesh(24, 96, 0.058);
+    cell24Wire.group.position.x = 1.0;
+    pantheonGroup.add(cell16Wire.group, cell24Wire.group);
+
+    // Exact Analytical Hopf Fibration Generator (Nested Villarceau Torus Rings)
+    const hopfGroup = new THREE.Group();
+    ch8Group.add(hopfGroup);
+    {
+      const latitudes = [
+        { eta: 0.35, count: 10, col: '#e0b86a' },
+        { eta: 0.68, count: 14, col: '#38d9f5' },
+        { eta: 1.02, count: 16, col: '#b56cff' }
+      ];
+      latitudes.forEach(lat => {
+        const mat = new THREE.MeshStandardMaterial({ color: lat.col, metalness: 0.82, roughness: 0.22 });
+        const cosE = Math.cos(lat.eta), sinE = Math.sin(lat.eta);
+        for (let k = 0; k < lat.count; k++) {
+          const phi = (k / lat.count) * Math.PI * 2;
+          const pts = [];
+          const N = 44;
+          for (let i = 0; i <= N; i++) {
+            const xi = (i / N) * Math.PI * 2;
+            const x1 = cosE * Math.cos(xi);
+            const x2 = cosE * Math.sin(xi);
+            const x3 = sinE * Math.cos(xi + phi);
+            const x4 = sinE * Math.sin(xi + phi);
+            // Stereographic projection from S3 -> R3
+            const denom = Math.max(0.28, 1.0 - x4);
+            pts.push(new THREE.Vector3((x1 / denom) * 1.15, (x2 / denom) * 1.15, (x3 / denom) * 1.15));
+          }
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 44, 0.032, 7, true),
+            mat
+          );
+          hopfGroup.add(tube);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. 8-CHAPTER METADATA, CAPTIONS & SYNCHRONIZED 4K 2D OVERLAY ENGINE
+    // =========================================================================
+    const CHAPTERS = [
+      {
+        start: 0, end: 12,
+        tag: '01 // THE LADDER OF DIMENSIONS',
+        math: '0D: 2⁰=1v  →  1D: 2¹=2v  →  2D: 2²=4v  →  3D: 2³=8v',
+        subs: [
+          [0.0, 4.0, 'A 0D point has no size. Drag it in one direction—and you create a 1D line.'],
+          [4.0, 8.0, 'Drag that line at 90° to get a 2D square. Drag the square at 90° into space—a 3D cube.'],
+          [8.0, 12.0, 'Every new dimension adds one fresh direction at 90° to every axis before it.']
+        ]
+      },
+      {
+        start: 12, end: 24,
+        tag: '02 // FLATLAND: SHADOWS FROM ABOVE',
+        math: '2D SLICE: x² + y² = R² − z²',
+        subs: [
+          [12.0, 16.0, "Imagine living on a flat 2D plane. You can see left and right—never 'up'."],
+          [16.0, 20.0, 'When a 3D sphere passes through your plane, you only see a 2D circle appear, grow, and vanish.'],
+          [20.0, 24.0, 'Higher dimensions reveal themselves to lower worlds as shapeshifting cross-sections.']
+        ]
+      },
+      {
+        start: 24, end: 36,
+        tag: '03 // THE W-AXIS: BIRTH OF THE TESSERACT',
+        math: '4D HYPERCUBE: 16 Vertices · 32 Edges · 24 Faces · 8 Cubic Cells',
+        subs: [
+          [24.0, 28.0, 'Now apply the exact same rule to our 3D cube: extrude it at 90° along a 4th axis—W.'],
+          [28.0, 32.0, 'Connect every matching corner across W. The result is a 4D Tesseract: 16 vertices, 32 edges.'],
+          [32.0, 36.0, "Those warped outer shapes aren't pyramids—they are 6 more identical 3D cubes seen in 4D perspective."]
+        ]
+      },
+      {
+        start: 36, end: 50,
+        tag: '04 // 4D ROTATION: TURNING INSIDE-OUT',
+        math: 'R_XW(θ) · R_YZ(θ)  |  6 Rotation Planes in 4D',
+        subs: [
+          [36.0, 40.5, 'In 3D, objects spin around a line. In 4D, they rotate around an entire 2D plane.'],
+          [40.5, 45.5, 'Rotating through XW turns the Tesseract inside-out—yet in 4D, not a single edge bends or stretches.'],
+          [45.5, 50.0, 'With 6 independent rotation planes, a 4D object can spin in two perpendicular directions at once.']
+        ]
+      },
+      {
+        start: 50, end: 63,
+        tag: '05 // HYPER-SLICING: VISITORS IN OUR 3D SPACE',
+        math: 'S³ SLICE: x²+y²+z² = R²−w²  |  TESSERACT SLICE: W = [-1.7 → +1.7]',
+        subs: [
+          [50.0, 54.0, 'What if a 4D hypersphere passed straight through our 3D room?'],
+          [54.0, 58.0, 'You would watch a 3D sphere materialize from nothing, swell in mid-air, and vanish.'],
+          [58.0, 63.0, 'Slice a corner-first 4D Tesseract through 3D space—and it morphs from a pyramid into an octahedron.']
+        ]
+      },
+      {
+        start: 63, end: 74,
+        tag: '06 // THE DALÍ CROSS: UNFOLDING THE 4TH DIMENSION',
+        math: '3D CUBE → 6-Square 2D Net  |  4D TESSERACT → 8-Cube 3D Net',
+        subs: [
+          [63.0, 66.5, 'Unfold a 3D cube and you get a flat 2D cross made of 6 squares.'],
+          [66.5, 70.2, 'Unfold a 4D Tesseract into our world—and you get a 3D cross made of 8 solid cubes.'],
+          [70.2, 74.0, 'Fold those 8 cubes along the W-axis, and every outer face snaps shut into 4D space.']
+        ]
+      },
+      {
+        start: 74, end: 85,
+        tag: '07 // 4D SUPERPOWERS: LOCKED VAULTS & IMPOSSIBLE KNOTS',
+        math: 'LOCKED 3D VAULT: BYPASS VIA W ≠ 0  |  ALL 1D KNOTS UNKNOT IN ℝ⁴',
+        subs: [
+          [74.0, 77.5, 'No 3D vault can trap a 4D being—just step slightly into W and walk around the solid walls.'],
+          [77.5, 81.0, 'From the 4th dimension, you could see every inside corner of a sealed room at once.'],
+          [81.0, 85.0, 'Even a tied 3D knot falls apart effortlessly in 4D—one strand simply lifts through W.']
+        ]
+      },
+      {
+        start: 85, end: 96,
+        tag: '08 // THE 4D PANTHEON: 24-CELL & THE HOPF FIBRATION',
+        math: '24-CELL (UNIQUE TO 4D)  ·  HOPF FIBRATION: S¹ → S³ → S²',
+        subs: [
+          [85.0, 88.8, 'The 4th dimension holds symmetries our 3D world can never build—like the self-dual 24-Cell.'],
+          [88.8, 92.4, 'This is the Hopf Fibration: concentric 4D circles weaving together to form a 4D sphere.'],
+          [92.4, 96.0, 'We may live in 3D—but mathematics lets our minds walk freely through higher space.']
+        ]
+      }
+    ];
+
+    let liveWDepth = 0;
+
+    function drawCinemaOverlay(ctx, w, h, t, isExport = false) {
+      ctx.clearRect(0, 0, w, h);
+      if (!showCaptions && !isExport) return;
+      if (appMode === 'lab' && !isExport) return;
+
+      const ct = ((t % TOTAL_DUR) + TOTAL_DUR) % TOTAL_DUR;
+      let ch = CHAPTERS[0];
+      for (let i = 0; i < CHAPTERS.length; i++) {
+        if (ct >= CHAPTERS[i].start && ct < CHAPTERS[i].end) { ch = CHAPTERS[i]; break; }
+      }
+
+      const minDim = Math.min(w, h);
+      const padX = Math.round(w * 0.042);
+      const topY = isExport ? Math.round(h * 0.048) : Math.round(Math.max(66, h * 0.085));
+
+      // 1. Top-Left Subtle Chapter Tag + Thin Gold Accent Bar
+      const tagFs = Math.max(12, Math.round(minDim * 0.017));
+      ctx.font = `700 ${tagFs}px "Space Grotesk", sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#e0b86a';
+      ctx.fillRect(padX, topY + 2, Math.max(3, tagFs * 0.16), tagFs * 1.15);
+      ctx.fillStyle = '#e8edf5';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 10;
+      ctx.fillText(ch.tag, padX + Math.max(10, tagFs * 0.65), topY);
+
+      // 2. Top-Right Math Telemetry
+      const mathFs = Math.max(10, Math.round(minDim * 0.0135));
+      ctx.font = `600 ${mathFs}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(56, 217, 245, 0.90)';
+      ctx.fillText(ch.math, w - padX, topY + 2);
+
+      // 3. Subtle W-Depth Gauge Bar during Chapter 5 (Hyper-Slicing)
+      if (ct >= 50 && ct < 63) {
+        const barH = Math.round(h * 0.28);
+        const barX = w - padX - 10;
+        const barY = Math.round((h - barH) * 0.5);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fillRect(barX, barY, 4, barH);
+        const normW = THREE.MathUtils.clamp((liveWDepth + 1.7) / 3.4, 0, 1);
+        const dotY = barY + (1 - normW) * barH;
+        ctx.fillStyle = '#b56cff';
+        ctx.beginPath();
+        ctx.arc(barX + 2, dotY, Math.max(5, minDim * 0.006), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = `700 ${mathFs}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#e0b86a';
+        ctx.fillText(`W = ${liveWDepth >= 0 ? '+' : ''}${liveWDepth.toFixed(2)}`, barX - 12, dotY - mathFs * 0.5);
+      }
+
+      // 4. Bottom-Center Cinema Subtitle with Dark Feather Scrim
+      let activeSub = null, alpha = 0;
+      for (const [s0, s1, txt] of ch.subs) {
+        if (ct >= s0 && ct < s1) {
+          activeSub = txt;
+          const fadeIn = THREE.MathUtils.smoothstep(ct, s0, s0 + 0.45);
+          const fadeOut = 1.0 - THREE.MathUtils.smoothstep(ct, s1 - 0.45, s1);
+          alpha = fadeIn * fadeOut;
+          break;
+        }
+      }
+      if (activeSub && alpha > 0.01) {
+        const scrimH = Math.round(h * 0.20);
+        const grad = ctx.createLinearGradient(0, h - scrimH, 0, h);
+        grad.addColorStop(0, 'rgba(2, 4, 10, 0)');
+        grad.addColorStop(1, `rgba(2, 4, 10, ${(0.82 * alpha).toFixed(3)})`);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, h - scrimH, w, scrimH);
+
+        const subFs = Math.max(15, Math.round(minDim * 0.025));
+        ctx.font = `500 ${subFs}px "Inter", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = `rgba(241, 245, 249, ${alpha.toFixed(3)})`;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+        ctx.shadowBlur = 12;
+
+        // Word-wrap cleanly for both 16:9 and 9:16
+        const maxW = w * 0.84;
+        const words = activeSub.split(' ');
+        const lines = [];
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = word; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+
+        const baseBottom = isExport ? h - Math.round(h * 0.055) : h - Math.round(Math.max(96, h * 0.13));
+        const lh = subFs * 1.32;
+        for (let i = 0; i < lines.length; i++) {
+          ctx.fillText(lines[i], w * 0.5, baseBottom - (lines.length - 1 - i) * lh);
+        }
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    // =========================================================================
+    // 7. PROCEDURAL WEB AUDIO AMBIENT-MATHEMATICAL SCORE
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null, master = null, padGain = null, o1 = null, o2 = null, o3 = null, filter = null;
+      let enabled = false, lastCh = -1;
+      const CHORDS = [
+        [110.0, 164.8, 220.0],
+        [123.5, 185.0, 246.9],
+        [130.8, 196.0, 261.6],
+        [146.8, 220.0, 293.7],
+        [110.0, 164.8, 261.6],
+        [164.8, 246.9, 329.6],
+        [146.8, 220.0, 329.6],
+        [130.8, 196.0, 392.0]
+      ];
+      function ensure() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0.25; master.connect(ctx.destination);
+          filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 460;
+          padGain = ctx.createGain(); padGain.gain.value = 0;
+          o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = 110;
+          o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 164.8;
+          o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = 220;
+          o1.connect(filter); o2.connect(filter); o3.connect(filter);
+          filter.connect(padGain); padGain.connect(master);
+          o1.start(); o2.start(); o3.start();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      }
+      function chime(freq) {
+        if (!enabled || !ctx) return;
+        try {
+          const t = ctx.currentTime;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.08, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+          o.connect(g); g.connect(master);
+          o.start(t); o.stop(t + 1.15);
+        } catch (_) {}
+      }
+      return {
+        toggle() {
+          if (!enabled) { if (!ensure()) return; enabled = true; padGain.gain.setTargetAtTime(0.20, ctx.currentTime, 0.5); chime(523.25); }
+          else { enabled = false; if (padGain) padGain.gain.setTargetAtTime(0, ctx.currentTime, 0.25); }
+          document.getElementById('btn-audio').innerHTML = enabled ? '🔊 <span class="hide-sm">SOUND</span>' : '🔇 <span class="hide-sm">SOUND</span>';
+        },
+        setChapter(idx) {
+          if (!enabled || !ctx || idx === lastCh) return;
+          lastCh = idx;
+          const c = CHORDS[idx % CHORDS.length], t = ctx.currentTime;
+          o1.frequency.setTargetAtTime(c[0], t, 0.5);
+          o2.frequency.setTargetAtTime(c[1], t, 0.5);
+          o3.frequency.setTargetAtTime(c[2], t, 0.5);
+          chime(c[2] * 2);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 8. DETERMINISTIC SCENE CHOREOGRAPHY (CINEMA FILM + 4D LAB MODES)
+    // =========================================================================
+    let appMode = 'cinema'; // 'cinema' | 'lab'
+    let showCaptions = true;
+    let timelineTime = 0;
+    let isPlaying = true;
+    let isExporting = false;
+    let currentChapterIdx = 0;
+
+    // 4D Lab State
+    const lab = { shape: 'tesseract', xw: 0.4, yw: 0.2, zw: 0.0, xy: 0.3, wSlice: 0.0, autoSpin: true };
+
+    function hideAllGroups() {
+      ch1Group.visible = false;
+      ch2Group.visible = false;
+      ch34Group.visible = false;
+      ch5Group.visible = false;
+      ch6Group.visible = false;
+      ch7Group.visible = false;
+      ch8Group.visible = false;
+    }
+
+    function updateSceneAtTime(t, dt = 0) {
+      const ct = ((t % TOTAL_DUR) + TOTAL_DUR) % TOTAL_DUR;
+      scene.userData.dustPoints.rotation.y = ct * 0.015;
+      hideAllGroups();
+
+      // --- 4D LAB INTERACTIVE MODE ---
+      if (appMode === 'lab' && !isExporting) {
+        if (lab.autoSpin) {
+          lab.xw = (lab.xw + dt * 0.45) % 6.283;
+          lab.yw = (lab.yw + dt * 0.28) % 6.283;
+          document.getElementById('sl-xw').value = lab.xw.toFixed(2);
+          document.getElementById('v-xw').textContent = lab.xw.toFixed(2);
+          document.getElementById('sl-yw').value = lab.yw.toFixed(2);
+          document.getElementById('v-yw').textContent = lab.yw.toFixed(2);
+        }
+        if (lab.shape === 'tesseract') {
+          ch34Group.visible = true;
+          wAxisBeam.visible = true; cellFaceMesh.visible = false; trailMesh.visible = false;
+          const rot = POLY.tesseract.verts.map(v => rot4D(v, lab.xy, 0, 0, lab.xw, lab.yw, lab.zw));
+          tessWire.update(rot, POLY.tesseract.edges, 3.2, 1.35);
+        } else if (lab.shape === 'cell16') {
+          ch8Group.visible = true; pantheonGroup.visible = true; hopfGroup.visible = false;
+          cell16Wire.group.visible = true; cell24Wire.group.visible = false;
+          cell16Wire.group.position.x = 0;
+          const rot = POLY.cell16.verts.map(v => rot4D(v, lab.xy, 0, 0, lab.xw, lab.yw, lab.zw));
+          cell16Wire.update(rot, POLY.cell16.edges, 3.2, 1.45, 'cyan');
+        } else if (lab.shape === 'cell24') {
+          ch8Group.visible = true; pantheonGroup.visible = true; hopfGroup.visible = false;
+          cell16Wire.group.visible = false; cell24Wire.group.visible = true;
+          cell24Wire.group.position.x = 0;
+          const rot = POLY.cell24.verts.map(v => rot4D(v, lab.xy, 0, 0, lab.xw, lab.yw, lab.zw));
+          cell24Wire.update(rot, POLY.cell24.edges, 3.2, 1.45);
+        } else if (lab.shape === 'slicer') {
+          ch5Group.visible = true; hyperSphere.visible = false;
+          sliceFaceMesh.visible = true; sliceEdgeMesh.visible = true;
+          updateAnalyticalSlice(lab.wSlice, lab.xy);
+        } else if (lab.shape === 'dali') {
+          ch6Group.visible = true;
+          const fold = THREE.MathUtils.clamp((lab.wSlice + 1.7) / 3.4, 0, 1);
+          daliCubes.forEach((c, idx) => {
+            const sc = THREE.MathUtils.lerp(1.0, idx === 0 ? 0.65 : 0.78, fold);
+            c.group.position.set(c.off[0] * (1.0 - fold * 0.62), c.off[1] * (1.0 - fold * 0.62), c.off[2] * (1.0 - fold * 0.62));
+            c.group.scale.setScalar(sc);
+          });
+          ch6Group.rotation.y = lab.xw;
+        } else if (lab.shape === 'hopf') {
+          ch8Group.visible = true; pantheonGroup.visible = false; hopfGroup.visible = true;
+          hopfGroup.rotation.set(lab.yw, lab.xw, lab.zw);
+        }
+        controls.update();
+        renderer.render(scene, camera);
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        return;
+      }
+
+      // --- 96-SECOND CINEMA DOCUMENTARY MODE ---
+      let chIdx = 0;
+      for (let i = 0; i < CHAPTERS.length; i++) {
+        if (ct >= CHAPTERS[i].start && ct < CHAPTERS[i].end) { chIdx = i; break; }
+      }
+      currentChapterIdx = chIdx;
+      AudioEngine.setChapter(chIdx);
+
+      const pPull = camera.aspect < 0.85 ? 1.32 : 1.0;
+
+      if (chIdx === 0) {
+        // Chapter 1 (0–12s): 0D -> 1D -> 2D -> 3D Ladder
+        ch1Group.visible = true;
+        const lt = ct;
+        const exX = THREE.MathUtils.smoothstep(lt, 1.5, 3.8);
+        const exY = THREE.MathUtils.smoothstep(lt, 4.5, 6.8);
+        const exZ = THREE.MathUtils.smoothstep(lt, 7.6, 10.2);
+        const verts = [];
+        for (let i = 0; i < 8; i++) {
+          verts.push([
+            ((i & 1) ? 1 : -1) * exX,
+            ((i & 2) ? 1 : -1) * exY,
+            ((i & 4) ? 1 : -1) * exZ,
+            0
+          ]);
+        }
+        const edges = [];
+        for (let i = 0; i < 8; i++) {
+          for (let j = i + 1; j < 8; j++) {
+            const d = i ^ j;
+            if (d === 1 || d === 2 || d === 4) edges.push([i, j]);
+          }
+        }
+        ch1Mesh.update(verts, edges, 3.8, 1.05, 'cyan');
+        ch1Box.scale.set(Math.max(0.001, exX * 1.05), Math.max(0.001, exY * 1.05), Math.max(0.001, exZ * 1.05));
+        ch1Box.visible = exY > 0.05;
+        ch1Group.rotation.set(0.28 + lt * 0.04, lt * 0.28, 0);
+        camera.position.set(Math.sin(lt * 0.14) * 1.4, 1.4, 6.4 * pPull);
+        camera.lookAt(0, 0, 0);
+
+      } else if (chIdx === 1) {
+        // Chapter 2 (12–24s): Flatland 2D Observer + Descending 3D Sphere
+        ch2Group.visible = true;
+        const lt = ct - 12;
+        const zY = THREE.MathUtils.lerp(2.6, -2.6, THREE.MathUtils.smoothstep(lt, 1.0, 11.0));
+        flatSphere.position.set(0, zY, 0);
+        const r2 = 1.65 * 1.65 - zY * zY;
+        if (r2 > 0.005) {
+          const rad = Math.sqrt(r2);
+          flatSliceRing.visible = true;
+          flatSliceRing.scale.setScalar(rad);
+          flatRipple.visible = true;
+          flatRipple.scale.setScalar(rad + ((lt * 1.4) % 1.4));
+          flatRipple.material.opacity = Math.max(0, 0.55 - ((lt * 1.4) % 1.4) * 0.38);
+        } else {
+          flatSliceRing.visible = false;
+          flatRipple.visible = false;
+        }
+        const ang = 0.55 + lt * 0.08;
+        camera.position.set(Math.sin(ang) * 7.2 * pPull, 3.2, Math.cos(ang) * 7.2 * pPull);
+        camera.lookAt(0, 0.2, 0);
+
+      } else if (chIdx === 2) {
+        // Chapter 3 (24–36s): The W-Axis & Birth of the Tesseract + 8 Cubic Cells
+        ch34Group.visible = true;
+        wAxisBeam.visible = true;
+        trailMesh.visible = false;
+        const lt = ct - 24;
+        const exW = THREE.MathUtils.smoothstep(lt, 0.8, 4.2);
+        const verts = POLY.tesseract.verts.map(v => {
+          const vEx = [v[0], v[1], v[2], v[3] * exW];
+          return rot4D(vEx, 0.25, lt * 0.18, 0.15, exW * 0.35, 0, 0);
+        });
+        const proj = tessWire.update(verts, POLY.tesseract.edges, 3.2, 1.32);
+
+        // Sequentially highlight all 8 cubic cells (lt = 4.5 -> 11.8)
+        if (lt > 4.4) {
+          cellFaceMesh.visible = true;
+          const cellIdx = Math.floor((lt - 4.4) / 0.92) % 8;
+          const cell = POLY.tesseract.cells[cellIdx];
+          let ptr = 0;
+          for (const q of cell.faces) {
+            const p0 = proj[q[0]], p1 = proj[q[1]], p2 = proj[q[2]], p3 = proj[q[3]];
+            cellFacePos[ptr++] = p0.x; cellFacePos[ptr++] = p0.y; cellFacePos[ptr++] = p0.z;
+            cellFacePos[ptr++] = p1.x; cellFacePos[ptr++] = p1.y; cellFacePos[ptr++] = p1.z;
+            cellFacePos[ptr++] = p2.x; cellFacePos[ptr++] = p2.y; cellFacePos[ptr++] = p2.z;
+            cellFacePos[ptr++] = p0.x; cellFacePos[ptr++] = p0.y; cellFacePos[ptr++] = p0.z;
+            cellFacePos[ptr++] = p2.x; cellFacePos[ptr++] = p2.y; cellFacePos[ptr++] = p2.z;
+            cellFacePos[ptr++] = p3.x; cellFacePos[ptr++] = p3.y; cellFacePos[ptr++] = p3.z;
+          }
+          cellFaceAttr.needsUpdate = true;
+          cellFaceGeo.computeVertexNormals();
+          cellFaceMesh.material.color.set(cellIdx % 2 === 0 ? '#b56cff' : '#38d9f5');
+        } else {
+          cellFaceMesh.visible = false;
+        }
+        camera.position.set(Math.sin(lt * 0.12) * 2.4, 1.5, 6.8 * pPull);
+        camera.lookAt(0, 0, 0);
+
+      } else if (chIdx === 3) {
+        // Chapter 4 (36–50s): Simple XW Rotation -> Clifford Double Rotation (XW + YZ)
+        ch34Group.visible = true;
+        wAxisBeam.visible = false;
+        cellFaceMesh.visible = false;
+        trailMesh.visible = true;
+        const lt = ct - 36;
+        const aXW = lt * 0.72;
+        const cliffBlend = THREE.MathUtils.smoothstep(lt, 6.5, 9.0);
+        const aYZ = cliffBlend * (lt - 6.5) * 0.65;
+        const verts = POLY.tesseract.verts.map(v => rot4D(v, 0.2, 0.35, aYZ, aXW, 0, 0));
+        tessWire.update(verts, POLY.tesseract.edges, 3.2, 1.36);
+
+        // Luminous 4D circular orbit trails
+        for (let i = 0; i < 240; i++) {
+          const th = (i / 240) * Math.PI * 2 + lt * 0.6;
+          const v4 = rot4D([Math.cos(th) * 1.35, Math.sin(th) * 0.5, 0.5, Math.sin(th) * 1.35], 0.2, 0.35, aYZ, aXW * 0.5, 0, 0);
+          const p = project4D(v4, 3.2, 1.36);
+          trailPts[i * 3] = p.x; trailPts[i * 3 + 1] = p.y; trailPts[i * 3 + 2] = p.z;
+        }
+        trailAttr.needsUpdate = true;
+        camera.position.set(Math.sin(lt * 0.16) * 2.8, 1.2, 6.9 * pPull);
+        camera.lookAt(0, 0, 0);
+
+      } else if (chIdx === 4) {
+        // Chapter 5 (50–63s): Hyper-Slicing Visitors (S3 Hypersphere -> Analytical Tesseract Slice)
+        ch5Group.visible = true;
+        const lt = ct - 50;
+        if (lt < 6.0) {
+          // 4D Hypersphere passing through W = 0
+          hyperSphere.visible = true;
+          sliceFaceMesh.visible = false; sliceEdgeMesh.visible = false;
+          liveWDepth = THREE.MathUtils.lerp(-1.7, 1.7, lt / 6.0);
+          const r2 = 1.68 * 1.68 - liveWDepth * liveWDepth;
+          const r = r2 > 0.002 ? Math.sqrt(r2) : 0.001;
+          hyperSphere.scale.setScalar(r);
+          hyperSphere.rotation.y = lt * 0.45;
+        } else {
+          // Analytical Vertex-First Tesseract Slicer
+          hyperSphere.visible = false;
+          sliceFaceMesh.visible = true; sliceEdgeMesh.visible = true;
+          const sFrac = (lt - 6.0) / 7.0;
+          liveWDepth = THREE.MathUtils.lerp(-1.68, 1.68, sFrac);
+          updateAnalyticalSlice(liveWDepth, lt * 0.25);
+        }
+        const ang = 0.4 + lt * 0.12;
+        camera.position.set(Math.sin(ang) * 7.4 * pPull, 2.3, Math.cos(ang) * 7.4 * pPull);
+        camera.lookAt(0, 0, 0);
+
+      } else if (chIdx === 5) {
+        // Chapter 6 (63–74s): The Dalí Cross Net Folding into 4D
+        ch6Group.visible = true;
+        const lt = ct - 63;
+        // Smooth fold in (3->7s) and unfold back (7->10.5s)
+        const fold = Math.sin(THREE.MathUtils.clamp((lt - 1.5) / 8.5, 0, 1) * Math.PI);
+        daliCubes.forEach((c, idx) => {
+          const sc = THREE.MathUtils.lerp(1.0, idx === 0 ? 0.62 : 0.78, fold);
+          c.group.position.set(
+            c.off[0] * (1.0 - fold * 0.64),
+            c.off[1] * (1.0 - fold * 0.64) + 0.4,
+            c.off[2] * (1.0 - fold * 0.64)
+          );
+          c.group.scale.setScalar(sc);
+        });
+        ch6Group.rotation.y = lt * 0.35;
+        ch6Group.rotation.x = 0.22;
+        camera.position.set(0, 1.5, 7.2 * pPull);
+        camera.lookAt(0, 0.2, 0);
+
+      } else if (chIdx === 6) {
+        // Chapter 7 (74–85s): 4D Superpowers — Sealed 3D Vault & Unknotting Trefoil
+        ch7Group.visible = true;
+        const lt = ct - 74;
+        if (lt < 5.8) {
+          vaultGroup.visible = true; knotGroup.visible = false;
+          const p = THREE.MathUtils.smoothstep(lt, 0.6, 5.2);
+          const arcPt = wArcCurve.getPoint(p);
+          escapeOrb.position.copy(arcPt);
+          const inW = Math.sin(p * Math.PI);
+          escapeOrbMat.color.lerpColors(new THREE.Color('#e0b86a'), new THREE.Color('#b56cff'), inW);
+          vaultGroup.position.x = -0.8;
+          camera.position.set(0.5, 2.0, 6.8 * pPull);
+          camera.lookAt(0.4, 0.3, 0);
+        } else {
+          vaultGroup.visible = false; knotGroup.visible = true;
+          const u = THREE.MathUtils.clamp((lt - 6.2) / 4.2, 0, 1);
+          updateTrefoilKnot(u);
+          knotGroup.rotation.set(0.3, lt * 0.45, 0);
+          camera.position.set(0, 1.2, 6.2 * pPull);
+          camera.lookAt(0, 0, 0);
+        }
+
+      } else {
+        // Chapter 8 (85–96s): 4D Pantheon (16-Cell + 24-Cell -> Hopf Fibration Finale)
+        ch8Group.visible = true;
+        const lt = ct - 85;
+        if (lt < 5.2) {
+          pantheonGroup.visible = true; hopfGroup.visible = false;
+          cell16Wire.group.visible = true; cell24Wire.group.visible = true;
+          cell16Wire.group.position.x = -2.4;
+          cell24Wire.group.position.x = 1.2;
+          const r16 = POLY.cell16.verts.map(v => rot4D(v, lt * 0.4, 0.3, 0, lt * 0.65, lt * 0.35, 0));
+          const r24 = POLY.cell24.verts.map(v => rot4D(v, lt * 0.25, 0.2, 0, lt * 0.55, 0, lt * 0.4));
+          cell16Wire.update(r16, POLY.cell16.edges, 3.2, 1.18, 'cyan');
+          cell24Wire.update(r24, POLY.cell24.edges, 3.2, 1.45);
+          camera.position.set(0, 1.2, 7.6 * pPull);
+          camera.lookAt(-0.3, 0, 0);
+        } else {
+          pantheonGroup.visible = false; hopfGroup.visible = true;
+          const hLt = lt - 5.2;
+          hopfGroup.rotation.set(0.45 + hLt * 0.14, hLt * 0.35, hLt * 0.1);
+          const zoom = THREE.MathUtils.lerp(7.8, 3.8, THREE.MathUtils.smoothstep(hLt, 0, 5.6));
+          camera.position.set(0, 1.2, zoom * pPull);
+          camera.lookAt(0, 0, 0);
+        }
+      }
+
+      // Sync UI Timeline
+      if (!isExporting) {
+        const m = Math.floor(ct / 60), s = Math.floor(ct % 60);
+        document.getElementById('time-txt').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} / 01:36`;
+        document.getElementById('rng-scrub').value = ct.toFixed(2);
+        document.querySelectorAll('.st-pill').forEach((b, idx) => b.classList.toggle('active', idx === chIdx));
+      }
+
+      renderer.render(scene, camera);
+      if (!isExporting) {
+        drawCinemaOverlay(overlayCtx, overlayCanvas.width, overlayCanvas.height, ct, false);
+      }
+    }
+
+    // =========================================================================
+    // 9. UI CONTROLS, 4D LAB WIRING & DOUBLE-TAP HUD RESTORE
+    // =========================================================================
+    let toastT = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.opacity = '1';
+      clearTimeout(toastT); toastT = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    let hudVisible = true, lastTapT = 0, lastTapX = 0, lastTapY = 0;
+    function setHudVisible(v) {
+      hudVisible = v;
+      document.getElementById('top-bar').classList.toggle('hud-hidden', !v);
+      document.getElementById('bottom-dock').classList.toggle('hud-hidden-b', !v || appMode === 'lab');
+      document.getElementById('lab-drawer').classList.toggle('hud-hidden-r', !v || appMode !== 'lab');
+      if (!v) showToast('HUD Hidden — double-tap canvas (or press H) to restore');
+    }
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!hudVisible) {
+        const now = performance.now();
+        if (now - lastTapT < 340 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 38) {
+          setHudVisible(true); lastTapT = 0; return;
+        }
+        lastTapT = now; lastTapX = e.clientX; lastTapY = e.clientY;
+      }
+    });
+
+    document.getElementById('rng-exp').oninput = (e) => {
+      const v = parseFloat(e.target.value);
+      renderer.toneMappingExposure = v;
+      document.getElementById('val-exp').textContent = v.toFixed(2);
+    };
+
+    document.getElementById('btn-mode').onclick = (e) => {
+      appMode = appMode === 'cinema' ? 'lab' : 'cinema';
+      controls.enabled = (appMode === 'lab');
+      e.target.textContent = appMode === 'cinema' ? 'CINEMA FILM' : '4D LAB';
+      if (appMode === 'lab') {
+        camera.position.set(0, 1.8, 6.8);
+        controls.target.set(0, 0, 0);
+        controls.update();
+        document.getElementById('bottom-dock').classList.add('hud-hidden-b');
+        document.getElementById('lab-drawer').classList.remove('hud-hidden-r');
+        showToast('4D Lab Active — Drag to orbit, use sliders to rotate in 4D');
+      } else {
+        document.getElementById('lab-drawer').classList.add('hud-hidden-r');
+        if (hudVisible) document.getElementById('bottom-dock').classList.remove('hud-hidden-b');
+        showToast('Cinema Documentary Mode');
+      }
+    };
+
+    document.getElementById('btn-captions').onclick = (e) => {
+      showCaptions = !showCaptions;
+      e.target.classList.toggle('active', showCaptions);
+      if (!showCaptions) overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    };
+    document.getElementById('btn-audio').onclick = () => AudioEngine.toggle();
+    document.getElementById('btn-hide').onclick = () => setHudVisible(false);
+
+    document.getElementById('btn-play').onclick = () => {
+      isPlaying = !isPlaying;
+      document.getElementById('btn-play').textContent = isPlaying ? '⏸' : '▶';
+    };
+    document.getElementById('btn-restart').onclick = () => { timelineTime = 0; updateSceneAtTime(0, 0); };
+    document.getElementById('rng-scrub').oninput = (e) => {
+      timelineTime = parseFloat(e.target.value);
+      updateSceneAtTime(timelineTime, 0);
+    };
+    document.querySelectorAll('.st-pill').forEach(b => b.onclick = () => {
+      if (appMode === 'lab') document.getElementById('btn-mode').click();
+      timelineTime = parseFloat(b.dataset.st);
+      updateSceneAtTime(timelineTime, 0);
+    });
+
+    // 4D Lab Controls
+    document.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => {
+      lab.shape = b.dataset.ls;
+      document.querySelectorAll('[data-ls]').forEach(x => x.classList.toggle('active', x === b));
+    });
+    ['xw', 'yw', 'zw', 'xy', 'wslice'].forEach(k => {
+      const sl = document.getElementById(`sl-${k}`);
+      sl.oninput = () => {
+        const val = parseFloat(sl.value);
+        if (k === 'wslice') lab.wSlice = val; else lab[k] = val;
+        document.getElementById(`v-${k}`).textContent = val.toFixed(2);
+      };
+    });
+    document.getElementById('chk-lab-spin').onchange = e => { lab.autoSpin = e.target.checked; };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'h') setHudVisible(!hudVisible);
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-play').click(); }
+    });
+
+    // =========================================================================
+    // 10. DETERMINISTIC 4K MP4 EXPORT STUDIO (WEBCODECS + MP4-MUXER)
+    // =========================================================================
+    const EXP_PRESETS = {
+      uhd_169:   { w: 3840, h: 2160, tag: '4K-16x9',    bps: 36000000 },
+      fhd_169:   { w: 1920, h: 1080, tag: '1080p-16x9', bps: 18000000 },
+      reels_916: { w: 1080, h: 1920, tag: '1080p-9x16', bps: 18000000 },
+      uhd_916:   { w: 2160, h: 3840, tag: '4K-9x16',    bps: 36000000 }
+    };
+
+    const exp = { preset: isMobile ? 'reels_916' : 'fhd_169', scope: 'full', fps: 60, burnCC: true, cancelled: false, blobUrl: null, blob: null, filename: '' };
+    const expBg = document.getElementById('export-backdrop');
+    const vCfg = document.getElementById('exp-cfg');
+    const vProg = document.getElementById('exp-prog');
+    const vRes = document.getElementById('exp-res');
+    const expWarn = document.getElementById('exp-warn');
+    const btnStartExp = document.getElementById('btn-start-export');
+
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    document.getElementById('cap-eng').textContent = hasWebCodecs ? 'WebCodecs H.264 MP4 Ready' : 'MediaRecorder Fallback';
+    document.getElementById('cap-gpu').textContent = `Max GL: ${MAX_SAFE_W}×${MAX_SAFE_H}`;
+
+    function getScopeTiming() {
+      if (exp.scope === 'fast') return { startT: 0, dur: 48, tScale: 2.0 };
+      if (exp.scope === 'chapter') {
+        const ch = CHAPTERS[currentChapterIdx];
+        return { startT: ch.start, dur: 12, tScale: (ch.end - ch.start) / 12.0 };
+      }
+      return { startT: 0, dur: 96, tScale: 1.0 };
+    }
+
+    function setExpView(v) {
+      vCfg.style.display = v === 'cfg' ? 'flex' : 'none';
+      vProg.style.display = v === 'prog' ? 'flex' : 'none';
+      vRes.style.display = v === 'res' ? 'flex' : 'none';
+    }
+    function syncExpUI() {
+      const p = EXP_PRESETS[exp.preset];
+      const { dur } = getScopeTiming();
+      document.querySelectorAll('[data-ep]').forEach(b => b.classList.toggle('active', b.dataset.ep === exp.preset));
+      document.querySelectorAll('[data-escope]').forEach(b => b.classList.toggle('active', b.dataset.escope === exp.scope));
+      document.querySelectorAll('[data-efps]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.efps, 10) === exp.fps));
+      const mb = ((p.bps / 8) * dur) / (1024 * 1024);
+      document.getElementById('exp-sum-f').textContent = `${exp.fps * dur} frames · Exposure ${renderer.toneMappingExposure.toFixed(2)}`;
+      document.getElementById('exp-sum-mb').textContent = `Est. ~${Math.max(1, Math.round(mb * 0.65))}–${Math.round(mb)} MB`;
+
+      const exceeds = p.w > MAX_SAFE_W || p.h > MAX_SAFE_H;
+      expWarn.classList.toggle('show', exceeds);
+      if (exceeds) expWarn.innerHTML = `<strong>Hardware Limit Exceeded:</strong> Max WebGL buffer is <strong>${MAX_SAFE_W}×${MAX_SAFE_H}</strong>. Pick 1080p.`;
+      btnStartExp.disabled = exceeds;
+    }
+
+    document.getElementById('btn-export').onclick = () => { expBg.classList.add('open'); setExpView('cfg'); syncExpUI(); };
+    document.getElementById('btn-close-export').onclick = () => { if (isExporting) exp.cancelled = true; expBg.classList.remove('open'); document.getElementById('exp-video').pause(); };
+    document.getElementById('btn-exp-again').onclick = () => { document.getElementById('exp-video').pause(); setExpView('cfg'); syncExpUI(); };
+    document.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { exp.preset = b.dataset.ep; syncExpUI(); });
+    document.querySelectorAll('[data-escope]').forEach(b => b.onclick = () => { exp.scope = b.dataset.escope; syncExpUI(); });
+    document.querySelectorAll('[data-efps]').forEach(b => b.onclick = () => { exp.fps = parseInt(b.dataset.efps, 10); syncExpUI(); });
+    document.getElementById('chk-burn-cc').onchange = e => { exp.burnCC = e.target.checked; };
+
+    const compCanvas = document.createElement('canvas');
+    const compCtx = compCanvas.getContext('2d');
+    function getExportFrameSource(w, h, t) {
+      if (!exp.burnCC) return renderer.domElement;
+      if (compCanvas.width !== w || compCanvas.height !== h) { compCanvas.width = w; compCanvas.height = h; }
+      compCtx.drawImage(renderer.domElement, 0, 0, w, h);
+      drawCinemaOverlay(compCtx, w, h, t, true);
+      return compCanvas;
+    }
+
+    async function probeH264(w, h, fps, bps) {
+      if (!hasWebCodecs) return null;
+      const codecs = ['avc1.640034', 'avc1.640033', 'avc1.64002a', 'avc1.4d002a', 'avc1.42001f'];
+      const accels = ['prefer-hardware', 'no-preference', 'prefer-software'];
+      for (const hardwareAcceleration of accels) {
+        for (const codec of codecs) {
+          const cfg = { codec, width: w, height: h, bitrate: bps, framerate: fps, hardwareAcceleration, avc: { format: 'avc' } };
+          try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return s.config || cfg; } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function setExpProg(i, total, startMs, sub) {
+      const pct = Math.min(100, Math.round((i / total) * 100));
+      document.getElementById('exp-bar').style.width = `${pct}%`;
+      document.getElementById('exp-f-txt').textContent = `Frame ${i} / ${total}`;
+      document.getElementById('exp-pct-txt').textContent = `${pct}%`;
+      if (i > 2) {
+        const el = (performance.now() - startMs) / 1000;
+        const rem = Math.max(0, Math.ceil((total - i) / (i / Math.max(el, 0.01))));
+        document.getElementById('exp-eta-txt').textContent = rem >= 60 ? `ETA ${Math.floor(rem / 60)}m ${rem % 60}s` : `ETA ${rem}s`;
+      } else document.getElementById('exp-eta-txt').textContent = 'ETA --';
+      if (sub) document.getElementById('exp-sub-txt').textContent = sub;
+    }
+
+    async function runWebCodecs(w, h, fps, bps) {
+      const cfg = await probeH264(w, h, fps, bps);
+      if (!cfg) throw new Error('No supported H.264 config');
+      const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs');
+      document.getElementById('exp-eng-tag').textContent = 'WebCodecs H.264 MP4';
+
+      const target = new ArrayBufferTarget();
+      const muxer = new Muxer({ target, video: { codec: 'avc', width: w, height: h }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      let encErr = null;
+      const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
+      encoder.configure(cfg);
+
+      const { startT, dur, tScale } = getScopeTiming();
+      const totalF = fps * dur, dt = 1 / fps, durUs = Math.round(1_000_000 / fps), startMs = performance.now();
+      try {
+        for (let i = 0; i < totalF; i++) {
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+          while (encoder.encodeQueueSize > 4 && !exp.cancelled && !encErr) await new Promise(r => setTimeout(r, 12));
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+
+          const curT = startT + i * dt * tScale;
+          updateSceneAtTime(curT, dt * tScale);
+          const src = getExportFrameSource(w, h, curT);
+          const frame = new VideoFrame(src, { timestamp: Math.round((i * 1_000_000) / fps), duration: durUs });
+          try { encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 }); } finally { frame.close(); }
+
+          setExpProg(i + 1, totalF, startMs, `Encoding ${cfg.codec} (${w}×${h} @ ${fps}fps)...`);
+          if (i % 2 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+        document.getElementById('exp-sub-txt').textContent = 'Flushing H.264 stream & muxing MP4...';
+        await encoder.flush(); encoder.close(); muxer.finalize();
+        return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', engine: 'WebCodecs MP4' };
+      } catch (err) {
+        try { if (encoder.state !== 'closed') encoder.close(); } catch (_) {}
+        throw err;
+      }
+    }
+
+    async function runMediaRec(w, h, fps, bps) {
+      if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder unsupported');
+      document.getElementById('exp-eng-tag').textContent = 'MediaRecorder Fallback';
+      const srcCanvas = exp.burnCC ? compCanvas : renderer.domElement;
+      if (exp.burnCC) { compCanvas.width = w; compCanvas.height = h; }
+      const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      const mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const stream = srcCanvas.captureStream(fps);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      const stopped = new Promise((res, rej) => { rec.onstop = res; rec.onerror = e => rej(e.error); });
+      rec.start(250);
+
+      const { startT, dur, tScale } = getScopeTiming();
+      const totalF = fps * dur, startMs = performance.now(), targetMs = dur * 1000;
+      while (!exp.cancelled && (performance.now() - startMs) < targetMs) {
+        const elSec = (performance.now() - startMs) / 1000;
+        const curT = startT + elSec * tScale;
+        updateSceneAtTime(curT, 0.016);
+        if (exp.burnCC) getExportFrameSource(w, h, curT);
+        setExpProg(Math.min(totalF, Math.floor((elSec / dur) * totalF)), totalF, startMs, `Recording fallback (${mime || 'default'})...`);
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      if (rec.state !== 'inactive') rec.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await stopped;
+      if (exp.cancelled) throw new Error('CANCELLED');
+      const finalMime = mime || rec.mimeType || 'video/webm';
+      return { blob: new Blob(chunks, { type: finalMime }), ext: finalMime.includes('mp4') ? 'mp4' : 'webm', engine: 'MediaRecorder' };
+    }
+
+    btnStartExp.onclick = async () => {
+      if (isExporting) return;
+      const p = EXP_PRESETS[exp.preset];
+      const tw = p.w - (p.w % 2), th = p.h - (p.h % 2);
+      if (tw > MAX_SAFE_W || th > MAX_SAFE_H) return;
+
+      isExporting = true; exp.cancelled = false;
+      setExpView('prog');
+      setExpProg(0, exp.fps * getScopeTiming().dur, performance.now(), 'Preparing 4K WYSIWYG WebGL buffer...');
+
+      const oW = window.innerWidth, oH = window.innerHeight, oPR = renderer.getPixelRatio(), oFov = camera.fov;
+      try {
+        renderer.setPixelRatio(1); renderer.setSize(tw, th, false);
+        camera.aspect = tw / th; camera.fov = computeFov(camera.aspect); camera.updateProjectionMatrix();
+
+        let res = null;
+        try { res = await runWebCodecs(tw, th, exp.fps, p.bps); }
+        catch (err) {
+          if (err && err.message === 'CANCELLED') throw err;
+          showToast('Switching to MediaRecorder fallback...');
+          res = await runMediaRec(tw, th, exp.fps, p.bps);
+        }
+
+        if (exp.blobUrl) URL.revokeObjectURL(exp.blobUrl);
+        exp.blobUrl = URL.createObjectURL(res.blob); exp.blob = res.blob;
+        exp.filename = `hyperion-4d-${p.tag}-${exp.fps}fps-${Date.now()}.${res.ext}`;
+
+        const mb = (res.blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('exp-res-meta').textContent = `${mb} MB · ${tw}×${th} · ${exp.fps}fps · ${res.ext.toUpperCase()}`;
+        const vid = document.getElementById('exp-video'); vid.src = exp.blobUrl; vid.load(); vid.play().catch(() => {});
+
+        const shBtn = document.getElementById('btn-sh-mp4');
+        let canSh = false;
+        try {
+          const f = new File([res.blob], exp.filename, { type: res.blob.type });
+          canSh = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] });
+        } catch (_) {}
+        shBtn.style.display = canSh ? 'block' : 'none';
+
+        setExpView('res');
+        showToast(`Export ready (${mb} MB via ${res.engine})`);
+      } catch (err) {
+        showToast(err && err.message === 'CANCELLED' ? 'Export cancelled' : `Export error: ${err?.message || 'Failed'}`);
+        setExpView('cfg');
+      } finally {
+        renderer.setPixelRatio(oPR); renderer.setSize(oW, oH, false);
+        camera.aspect = oW / oH; camera.fov = oFov; camera.updateProjectionMatrix();
+        isExporting = false; lastTime = performance.now();
+      }
+    };
+
+    document.getElementById('btn-cancel-exp').onclick = () => { exp.cancelled = true; };
+    document.getElementById('btn-dl-mp4').onclick = () => {
+      if (!exp.blobUrl) return;
+      const a = document.createElement('a'); a.href = exp.blobUrl; a.download = exp.filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    };
+    document.getElementById('btn-sh-mp4').onclick = async () => {
+      if (!exp.blob) return;
+      try { const f = new File([exp.blob], exp.filename, { type: exp.blob.type }); await navigator.share({ files: [f], title: 'HYPERION // THE FOURTH DIMENSION' }); } catch (_) {}
+    };
+
+    // =========================================================================
+    // 11. RESIZE & MAIN 60FPS ANIMATION LOOP
+    // =========================================================================
+    function syncOverlaySize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      overlayCanvas.width = Math.round(window.innerWidth * dpr);
+      overlayCanvas.height = Math.round(window.innerHeight * dpr);
+    }
+    syncOverlaySize();
+
+    window.addEventListener('resize', () => {
+      if (isExporting) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h; camera.fov = computeFov(camera.aspect); camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      syncOverlaySize();
+    });
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (isExporting) return;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (appMode === 'cinema' && isPlaying) {
+        timelineTime = (timelineTime + dt) % TOTAL_DUR;
+      }
+      updateSceneAtTime(timelineTime, isPlaying ? dt : 0);
+    }
+
+    window.onload = () => {
+      lastTime = performance.now();
+      updateSceneAtTime(0, 0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

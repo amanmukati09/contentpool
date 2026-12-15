@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MILLION DOLLAR NOIR — 1960s Hollywood 3D Cinema &amp; Reels Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #060408;
+      --gold: #c9a45c;
+      --gold-hi: #e8cc8c;
+      --crimson: #8c1424;
+      --amber: #d6843c;
+      --glass: rgba(10, 7, 13, 0.78);
+      --glass-strong: rgba(8, 5, 11, 0.94);
+      --border: rgba(201, 164, 92, 0.22);
+      --border-hi: rgba(232, 204, 140, 0.55);
+      --text: #f3ede2;
+      --muted: rgba(235, 224, 206, 0.64);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: none;
+    }
+    #stage-wrap canvas#gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    #overlay-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .font-serif { font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif; }
+    input[type="text"] { user-select: text; -webkit-user-select: text; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(125%);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(232, 204, 140, 0.08);
+    }
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(26px) saturate(140%);
+      -webkit-backdrop-filter: blur(26px) saturate(140%);
+      border: 1px solid rgba(201, 164, 92, 0.28);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(232, 204, 140, 0.1);
+    }
+
+    .hud-el { transition: opacity 0.28s ease, transform 0.28s ease; }
+    .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: translateY(-10px); }
+    .hud-hidden-b { opacity: 0 !important; pointer-events: none !important; transform: translate(-50%, 16px) !important; }
+    .hud-hidden-r { opacity: 0 !important; pointer-events: none !important; transform: translateX(18px) !important; }
+
+    /* =========================================================================
+       TOP BAR
+       ========================================================================= */
+    #top-bar {
+      position: fixed;
+      top: calc(10px + var(--safe-t));
+      left: calc(10px + var(--safe-l));
+      right: calc(10px + var(--safe-r));
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .beat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px rgba(214, 132, 60, 0.7);
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .beat-dot.pulse {
+      transform: scale(1.45);
+      background: var(--gold-hi);
+      box-shadow: 0 0 14px rgba(232, 204, 140, 0.95);
+    }
+    .brand-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--gold); font-style: italic; }
+
+    .beat-badge {
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .beat-badge b { color: var(--gold-hi); }
+
+    .bpm-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--muted);
+    }
+    .bpm-ctrl button {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(201, 164, 92, 0.3);
+      background: rgba(201, 164, 92, 0.1);
+      color: var(--gold-hi);
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .bpm-ctrl b { color: var(--gold-hi); min-width: 42px; text-align: center; }
+
+    .bright-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--muted);
+    }
+    .bright-pill b { color: var(--gold-hi); min-width: 28px; text-align: right; }
+    .bright-pill input { width: 58px; }
+
+    .pill-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn:hover { border-color: var(--border-hi); }
+    .pill-btn.active {
+      background: rgba(140, 20, 36, 0.42);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .pill-export {
+      background: linear-gradient(135deg, #c9a45c, #8c1424);
+      color: #fff8ec;
+      border: 1px solid rgba(232, 204, 140, 0.45);
+      font-weight: 800;
+    }
+
+    @media (max-width: 780px) {
+      .hide-sm { display: none !important; }
+      .brand-title { font-size: 10.5px; letter-spacing: 0.1em; }
+      .pill-btn { padding: 6px 8px; font-size: 9px; }
+      .bright-pill input { width: 46px; }
+    }
+
+    /* =========================================================================
+       TITLES EDITOR DRAWER
+       ========================================================================= */
+    #titles-drawer {
+      position: fixed;
+      top: calc(58px + var(--safe-t));
+      right: calc(10px + var(--safe-r));
+      z-index: 28;
+      width: min(320px, calc(100vw - 20px));
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sec-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(201, 164, 92, 0.25);
+      background: rgba(4, 3, 6, 0.72);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 14px;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--gold-hi); }
+
+    /* =========================================================================
+       BOTTOM CINEMA TIMELINE DOCK
+       ========================================================================= */
+    #bottom-dock {
+      position: fixed;
+      bottom: calc(10px + var(--safe-b));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(820px, calc(100vw - 16px));
+      border-radius: 18px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .scrub-row { display: flex; align-items: center; gap: 7px; }
+    .ctrl-sm {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(201, 164, 92, 0.38);
+      background: rgba(201, 164, 92, 0.12);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ctrl-sm.active {
+      background: rgba(140, 20, 36, 0.55);
+      border-color: var(--gold-hi);
+    }
+    .scrub-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .chorus-pin {
+      position: absolute;
+      left: 48%;
+      top: -11px;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.06em;
+      color: var(--gold-hi);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .time-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold-hi);
+      box-shadow: 0 0 10px rgba(201, 164, 92, 0.7);
+      cursor: pointer;
+    }
+
+    .act-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .act-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .act-pills::-webkit-scrollbar { display: none; }
+    .act-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .act-pill.active {
+      background: rgba(140, 20, 36, 0.45);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       DETERMINISTIC REELS / 4K MP4 EXPORT STUDIO MODAL
+       ========================================================================= */
+    #export-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(5, 3, 7, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #export-backdrop.open { display: flex; }
+    .export-modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(201, 164, 92, 0.18);
+      padding-bottom: 10px;
+    }
+    .export-title { font-family: 'Playfair Display', Georgia, serif; font-size: 16px; font-weight: 600; letter-spacing: 0.12em; color: var(--gold-hi); }
+    .export-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted); margin-top: 3px; }
+    .close-x { width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(201, 164, 92, 0.25); background: rgba(255,255,255,0.04); color: #fff; cursor: pointer; font-size: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .opt-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(243, 237, 226, 0.85);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .opt-btn.active { background: rgba(140, 20, 36, 0.42); border-color: var(--gold); color: #fff; }
+    .opt-btn .sub { display: block; font-size: 8.5px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+
+    .warn-box {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      border: 1px solid rgba(220, 50, 70, 0.55);
+      background: rgba(140, 20, 36, 0.22);
+      color: #fecdd3;
+    }
+    .warn-box.show { display: block; }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .toggle-pill input { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; flex-shrink: 0; }
+
+    .cta-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1px solid rgba(232, 204, 140, 0.45);
+      background: linear-gradient(135deg, #c9a45c, #8c1424);
+      color: #fff8ec;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .cta-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .prog-track { width: 100%; height: 11px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--crimson), var(--gold-hi)); transition: width 0.12s linear; }
+    .video-box { width: 100%; max-height: 38dvh; border-radius: 13px; overflow: hidden; background: #000; border: 1px solid rgba(201, 164, 92, 0.25); display: flex; justify-content: center; align-items: center; }
+    .video-box video { max-width: 100%; max-height: 38dvh; object-fit: contain; }
+
+    #toast {
+      position: fixed;
+      top: calc(58px + var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text);
+      border-color: rgba(201, 164, 92, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+  </style>
+
+  <!-- Three.js 0.170.0 ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D Noir Stage + Synchronized 35mm Grain & Cinema Title Overlay -->
+  <div id="stage-wrap"></div>
+  <canvas id="overlay-canvas"></canvas>
+
+  <!-- Top Minimal Obsidian-Gold HUD -->
+  <header id="top-bar" class="hud-el">
+    <div class="top-left">
+      <div class="glass brand-pill">
+        <span class="beat-dot" id="beat-dot"></span>
+        <span class="brand-title">MILLION DOLLAR <span>NOIR</span></span>
+      </div>
+      <div class="glass beat-badge hide-sm">
+        <span id="hud-act">ACT I</span> · <b id="hud-beat">BEAT 1/4</b>
+      </div>
+      <div class="glass bpm-ctrl" title="Adjust Musical Sync Tempo (Default 68 BPM)">
+        <button id="bpm-dec">−</button>
+        <b id="bpm-val">68 BPM</b>
+        <button id="bpm-inc">+</button>
+      </div>
+      <div class="glass bright-pill" title="Calibrated Low-Glare Exposure (Default 80% = 0.78)">
+        <span>BRIGHT</span>
+        <input type="range" id="rng-bright" min="45" max="115" step="1" value="80" />
+        <b id="val-bright">80%</b>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button class="glass pill-btn active" id="btn-titles">TITLES: ON</button>
+      <button class="glass pill-btn" id="btn-edit-titles" title="Edit Noir Intertitles">✎</button>
+      <button class="glass pill-btn active" id="btn-mode">CINEMA</button>
+      <button class="glass pill-btn" id="btn-audio" title="Toggle 68 BPM Lounge Preview Audio (Export is silent for IG Music)">🔇 <span class="hide-sm">AUDIO</span></button>
+      <button class="glass pill-btn" id="btn-hide" title="Hide HUD (H) — Double-tap canvas to restore">👁</button>
+      <button class="pill-btn pill-export" id="btn-export">EXPORT REEL / 4K</button>
+    </div>
+  </header>
+
+  <!-- Editable Noir Intertitles Drawer -->
+  <aside id="titles-drawer" class="glass hud-el hud-hidden-r">
+    <div class="sec-title">Edit Poetic Noir Intertitles</div>
+    <div><div class="sec-title">Act I — Intro</div><input class="field-input" id="in-t1" type="text" value="MIDNIGHT IN HOLLYWOOD" /></div>
+    <div><div class="sec-title">Act II — Verse Build</div><input class="field-input" id="in-t2" type="text" value="RAIN ON VELVET GLASS" /></div>
+    <div><div class="sec-title">Act III — Chorus Drop</div><input class="field-input" id="in-t3" type="text" value="ALL THAT GLITTERS" /></div>
+    <div><div class="sec-title">Act IV — Outro</div><input class="field-input" id="in-t4" type="text" value="VELVET & RUIN" /></div>
+    <button class="cta-btn" id="btn-save-titles" style="padding:9px;">Apply Intertitles</button>
+  </aside>
+
+  <!-- Bottom Cinema Timeline Dock -->
+  <footer id="bottom-dock" class="glass hud-el">
+    <div class="scrub-row">
+      <button class="ctrl-sm" id="btn-play" title="Play / Pause (Space)">⏸</button>
+      <div class="scrub-wrap">
+        <span class="chorus-pin" id="chorus-pin">▼ CHORUS DROP (14.4s)</span>
+        <input type="range" id="rng-scrub" min="0" max="30" step="0.05" value="0" />
+      </div>
+      <span class="time-txt" id="time-txt">00:00 / 00:30</span>
+    </div>
+
+    <div class="act-row">
+      <div class="act-pills" id="act-pills">
+        <button class="act-pill active" data-act="0">I. SMOKE &amp; VELVET</button>
+        <button class="act-pill" data-act="0.22">II. RAIN &amp; BOULEVARD</button>
+        <button class="act-pill" data-act="0.48">III. ONE FOR THE GOLD</button>
+        <button class="act-pill" data-act="0.78">IV. BROKEN GLAMOUR</button>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button class="ctrl-sm" data-dur="15">15s</button>
+        <button class="ctrl-sm active" data-dur="30">30s</button>
+        <button class="ctrl-sm" data-dur="45">45s</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Deterministic 1:1 WYSIWYG Instagram Reels / 4K MP4 Export Studio -->
+  <div id="export-backdrop">
+    <div class="glass-strong export-modal">
+      <div class="export-header">
+        <div>
+          <div class="export-title">REELS &amp; 4K EXPORT STUDIO</div>
+          <div class="export-sub">1:1 EXPOSURE LOCK · SILENT MP4 READY FOR INSTAGRAM AUDIO</div>
+        </div>
+        <button class="close-x" id="btn-close-export">✕</button>
+      </div>
+
+      <!-- VIEW 1: CONFIG -->
+      <div id="exp-cfg" style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(201,164,92,0.18);">
+          <span id="cap-eng" style="color:#34d399;">Checking encoder...</span>
+          <span id="cap-gpu" style="color:var(--muted);">Max GL: --</span>
+        </div>
+
+        <div>
+          <div class="sec-title">Aspect &amp; Resolution</div>
+          <div class="grid-2">
+            <button class="opt-btn active" data-ep="ig_reels">9:16 IG Reels<span class="sub">1080×1920 · Recommended</span></button>
+            <button class="opt-btn" data-ep="ig_4k">4K Vertical Reels<span class="sub">2160×3840 · Ultra HD</span></button>
+            <button class="opt-btn" data-ep="cine_1080">16:9 Cinema HD<span class="sub">1920×1080 · Widescreen</span></button>
+            <button class="opt-btn" data-ep="cine_4k">4K UHD Cinema<span class="sub">3840×2160 · Master</span></button>
+          </div>
+        </div>
+
+        <div id="exp-warn" class="warn-box"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="sec-title">Frame Rate</div>
+            <div class="grid-2">
+              <button class="opt-btn" data-efps="30" style="text-align:center;">30 fps</button>
+              <button class="opt-btn active" data-efps="60" style="text-align:center;">60 fps</button>
+            </div>
+          </div>
+          <div>
+            <div class="sec-title">Cut Length</div>
+            <div class="grid-3">
+              <button class="opt-btn" data-edur="15" style="text-align:center;">15s</button>
+              <button class="opt-btn active" data-edur="30" style="text-align:center;">30s</button>
+              <button class="opt-btn" data-edur="45" style="text-align:center;">45s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <label class="toggle-pill">
+            <span style="font-weight:600;font-size:10.5px;">35mm Film Grain</span>
+            <input type="checkbox" id="chk-exp-grain" checked />
+          </label>
+          <label class="toggle-pill">
+            <span style="font-weight:600;font-size:10.5px;">Burn Noir Titles</span>
+            <input type="checkbox" id="chk-exp-titles" checked />
+          </label>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);">
+          <span id="exp-sum-f">1800 frames · Exposure 80%</span>
+          <span id="exp-sum-mb">Est. ~42–65 MB</span>
+        </div>
+
+        <button class="cta-btn" id="btn-start-export">Start Deterministic MP4 Export</button>
+      </div>
+
+      <!-- VIEW 2: PROGRESS -->
+      <div id="exp-prog" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Rendering Million Dollar Noir...</span>
+          <span id="exp-eng-tag" class="font-mono" style="font-size:10px;color:var(--gold-hi);">WebCodecs H.264 MP4</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="exp-bar"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;">
+          <span id="exp-f-txt">Frame 0 / 1800</span>
+          <span id="exp-pct-txt" style="color:var(--gold-hi);font-weight:700;">0%</span>
+          <span id="exp-eta-txt" style="color:var(--muted);">ETA --</span>
+        </div>
+        <div id="exp-sub-txt" class="font-mono" style="font-size:10px;color:var(--muted);text-align:center;">Encoding frames deterministically...</div>
+        <button class="opt-btn" id="btn-cancel-exp" style="text-align:center;border-color:rgba(220,50,70,0.55);color:#fecdd3;">Cancel Export &amp; Restore</button>
+      </div>
+
+      <!-- VIEW 3: RESULT -->
+      <div id="exp-res" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;color:#34d399;">Render Complete</span>
+          <span id="exp-res-meta" class="font-mono" style="font-size:10px;color:var(--muted);">-- MB</span>
+        </div>
+        <div class="video-box"><video id="exp-video" controls playsinline muted autoplay loop></video></div>
+        <div class="grid-2">
+          <button class="cta-btn" id="btn-dl-mp4">Download MP4</button>
+          <button class="opt-btn" id="btn-sh-mp4" style="display:none;text-align:center;border-color:var(--gold);color:#fff;">Share / Save</button>
+        </div>
+        <button class="opt-btn" id="btn-exp-again" style="text-align:center;">← Render Another Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="glass">Ready</div>
+
+  <!-- =========================================================================
+       THREE.JS 0.170.0 — MILLION DOLLAR NOIR (1960s HOLLYWOOD VELVET NOIR)
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. RENDERER, CALIBRATED LOW-GLARE CINEMA EXPOSURE & SCENE
+    // =========================================================================
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    const stageWrap = document.getElementById('stage-wrap');
+    const overlayCanvas = document.getElementById('overlay-canvas');
+    const overlayCtx = overlayCanvas.getContext('2d');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#060408');
+    scene.fog = new THREE.FogExp2('#07050b', 0.032);
+
+    function computeFov(aspect) {
+      return aspect < 0.85 ? 54 : 42;
+    }
+
+    const camera = new THREE.PerspectiveCamera(computeFov(window.innerWidth / window.innerHeight), window.innerWidth / window.innerHeight, 0.08, 120);
+    camera.position.set(0, 2.2, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.domElement.id = 'gl-canvas';
+    const liveDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
+    renderer.setPixelRatio(liveDpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+    let brightnessPct = 80; // Default 80% -> 0.78 calibrated low-glare cinema exposure
+    function applyExposure() {
+      renderer.toneMappingExposure = 0.78 * (brightnessPct / 80);
+    }
+    applyExposure();
+    stageWrap.appendChild(renderer.domElement);
+
+    const MAX_ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+    const glCtx = renderer.getContext();
+    const MAX_SAFE_W = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[0],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+    const MAX_SAFE_H = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[1],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.6;
+    controls.maxDistance = 16;
+    controls.target.set(0, 1.8, 0);
+    controls.enabled = false;
+
+    // Calibrated 1960s Hollywood Practical Lighting
+    const ambLight = new THREE.HemisphereLight('#2a3556', '#0e070b', 0.42);
+    scene.add(ambLight);
+
+    // Overhead Chandelier Warm Tungsten Key
+    const keySpot = new THREE.SpotLight('#e8a256', 4.2, 26, Math.PI * 0.32, 0.72, 1.3);
+    keySpot.position.set(0, 8.6, 0.2);
+    keySpot.target.position.set(0, 1.2, 0);
+    scene.add(keySpot, keySpot.target);
+
+    // Moody Crimson Curtain Uplights (warm up during Chorus Swell)
+    const crimsonL = new THREE.PointLight('#8c1424', 1.8, 16);
+    crimsonL.position.set(-5.8, 2.2, -3.5);
+    const crimsonR = new THREE.PointLight('#8c1424', 1.8, 16);
+    crimsonR.position.set(5.8, 2.2, -3.5);
+    scene.add(crimsonL, crimsonR);
+
+    // Cool Midnight Indigo Rim from Rainy Arched Windows
+    const moonRim = new THREE.DirectionalLight('#4b669e', 0.75);
+    moonRim.position.set(0, 6, -14);
+    scene.add(moonRim);
+
+    // Subtle Cigarette Ember Point Light
+    const emberLight = new THREE.PointLight('#ff5a22', 0.55, 2.4);
+    emberLight.position.set(0.36, 1.38, 0.24);
+    scene.add(emberLight);
+
+    // =========================================================================
+    // 2. HIGH-DPI PROCEDURAL PBR TEXTURES (MARBLE, VELVET, CARDS, COINS)
+    // =========================================================================
+    function createArtDecoMarbleTextures() {
+      const S = isMobile ? 1024 : 2048;
+      const cAlb = document.createElement('canvas'); cAlb.width = cAlb.height = S;
+      const ctx = cAlb.getContext('2d');
+      const cRgh = document.createElement('canvas'); cRgh.width = cRgh.height = S / 2;
+      const rCtx = cRgh.getContext('2d');
+
+      // Deep polished obsidian marble base
+      ctx.fillStyle = '#09070d';
+      ctx.fillRect(0, 0, S, S);
+      rCtx.fillStyle = '#242424'; // Glossy wet-look marble
+      rCtx.fillRect(0, 0, S / 2, S / 2);
+
+      // Subtle smoky marble veins
+      for (let v = 0; v < 52; v++) {
+        ctx.strokeStyle = v % 3 === 0 ? 'rgba(201, 164, 92, 0.08)' : 'rgba(130, 140, 170, 0.06)';
+        ctx.lineWidth = (1 + (v % 4)) * (S / 1024);
+        ctx.beginPath();
+        let x = Math.random() * S, y = Math.random() * S;
+        ctx.moveTo(x, y);
+        for (let k = 0; k < 8; k++) {
+          x += (Math.random() - 0.45) * S * 0.22;
+          y += (Math.random() - 0.45) * S * 0.22;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Art Deco Tarnished Brass Geometric Sunburst & Chevron Inlays
+      const cx = S * 0.5, cy = S * 0.5;
+      ctx.strokeStyle = 'rgba(201, 164, 92, 0.55)';
+      ctx.lineWidth = 3 * (S / 1024);
+      [0.14, 0.26, 0.38, 0.48].forEach(rad => {
+        ctx.beginPath(); ctx.arc(cx, cy, S * rad, 0, Math.PI * 2); ctx.stroke();
+      });
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * S * 0.14, cy + Math.sin(a) * S * 0.14);
+        ctx.lineTo(cx + Math.cos(a) * S * 0.48, cy + Math.sin(a) * S * 0.48);
+        ctx.stroke();
+      }
+
+      // Subtle reflective water puddle variations on roughness map
+      for (let p = 0; p < 18; p++) {
+        const px = Math.random() * (S / 2), py = Math.random() * (S / 2), pr = 40 + Math.random() * 110;
+        const g = rCtx.createRadialGradient(px, py, 5, px, py, pr);
+        g.addColorStop(0, 'rgba(8, 8, 8, 0.85)');
+        g.addColorStop(1, 'rgba(42, 42, 42, 0)');
+        rCtx.fillStyle = g; rCtx.beginPath(); rCtx.arc(px, py, pr, 0, Math.PI * 2); rCtx.fill();
+      }
+
+      const map = new THREE.CanvasTexture(cAlb); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = MAX_ANISO;
+      const roughnessMap = new THREE.CanvasTexture(cRgh); roughnessMap.anisotropy = MAX_ANISO;
+      return { map, roughnessMap };
+    }
+
+    function createVelvetTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 512, 0);
+      for (let i = 0; i <= 16; i++) {
+        g.addColorStop(i / 16, i % 2 === 0 ? '#2b060d' : '#6e0e1d');
+      }
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+      // Fine velvet nap micro-texture
+      for (let i = 0; i < 4000; i++) {
+        ctx.fillStyle = 'rgba(255, 220, 210, 0.025)';
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 1, 4);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createPlayingCardTexture(rank, suit, isRed) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 384;
+      const ctx = c.getContext('2d');
+      // Aged ivory vintage casino stock
+      ctx.fillStyle = '#efe5d0';
+      ctx.fillRect(0, 0, 256, 384);
+      ctx.strokeStyle = '#b5924c';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(10, 10, 236, 364);
+      ctx.strokeStyle = 'rgba(20, 14, 18, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 20, 216, 344);
+
+      const ink = isRed ? '#8c1424' : '#16131c';
+      ctx.fillStyle = ink;
+      ctx.font = '700 44px "Playfair Display", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(rank, 48, 66);
+      ctx.font = '40px Georgia, serif';
+      ctx.fillText(suit, 48, 108);
+
+      // Center ornate suit emblem
+      ctx.font = '126px Georgia, serif';
+      ctx.fillText(suit, 128, 230);
+
+      // Inverted bottom-right corner
+      ctx.save();
+      ctx.translate(208, 318);
+      ctx.rotate(Math.PI);
+      ctx.font = '700 44px "Playfair Display", Georgia, serif';
+      ctx.fillText(rank, 0, 0);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = MAX_ANISO;
+      return tex;
+    }
+
+    function createCardBackTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 384;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#2d0810';
+      ctx.fillRect(0, 0, 256, 384);
+      ctx.strokeStyle = '#c9a45c';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(14, 14, 228, 356);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(26, 26, 204, 332);
+      // Art Deco diamond filigree
+      ctx.beginPath();
+      ctx.moveTo(128, 52); ctx.lineTo(206, 192); ctx.lineTo(128, 332); ctx.lineTo(50, 192); ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(128, 192, 42, 0, Math.PI * 2); ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const MAT = {
+      brass: new THREE.MeshStandardMaterial({ color: '#c9a45c', metalness: 0.88, roughness: 0.28 }),
+      darkBrass: new THREE.MeshStandardMaterial({ color: '#7a5f32', metalness: 0.84, roughness: 0.38 }),
+      chrome: new THREE.MeshStandardMaterial({ color: '#d8dde6', metalness: 0.94, roughness: 0.16 }),
+      obsidian: new THREE.MeshStandardMaterial({ color: '#0c0912', metalness: 0.45, roughness: 0.42 }),
+      velvet: new THREE.MeshStandardMaterial({ map: createVelvetTexture(), roughness: 0.92, metalness: 0.05, side: THREE.DoubleSide }),
+      crystal: new THREE.MeshPhysicalMaterial({ color: '#f5ece0', metalness: 0.08, roughness: 0.08, transparent: true, opacity: 0.42, clearcoat: 1.0 }),
+      champagne: new THREE.MeshPhysicalMaterial({ color: '#d6a44e', metalness: 0.05, roughness: 0.12, transparent: true, opacity: 0.72 }),
+      roseVelvet: new THREE.MeshStandardMaterial({ color: '#6b0c1a', roughness: 0.82, metalness: 0.06, side: THREE.DoubleSide })
+    };
+
+    // =========================================================================
+    // 3. ARCHITECTURAL PENTHOUSE: MARBLE FLOOR, CURTAINS, RAIN WINDOWS & VISTA
+    // =========================================================================
+    const marbleMaps = createArtDecoMarbleTextures();
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(28, 28),
+      new THREE.MeshStandardMaterial({
+        map: marbleMaps.map,
+        roughnessMap: marbleMaps.roughnessMap,
+        roughness: 0.24,
+        metalness: 0.35
+      })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    scene.add(floorMesh);
+
+    // Back Penthouse Wall with 3 Tall Art Deco Arched Rain-Streaked Windows
+    const rainUniforms = { uTime: { value: 0 }, uChorus: { value: 0 } };
+    const rainGlassMat = new THREE.ShaderMaterial({
+      uniforms: rainUniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uChorus;
+        varying vec2 vUv;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+        // Procedural sliding raindrop streaks on glass
+        float rainLayer(vec2 uv, float scale, float speed) {
+          vec2 st = uv * vec2(scale, scale * 0.28);
+          float colId = floor(st.x);
+          float h = hash(vec2(colId, scale));
+          st.y += uTime * speed * (0.65 + h * 0.7) + h * 12.0;
+          vec2 cell = fract(st) - 0.5;
+          float dropX = sin(st.y * 2.4 + h * 6.28) * 0.18;
+          float d = length((cell - vec2(dropX, 0.15)) * vec2(1.0, 2.4));
+          float drop = smoothstep(0.18, 0.02, d);
+          float trail = smoothstep(0.08, 0.0, abs(cell.x - dropX)) * smoothstep(0.15, -0.45, cell.y) * 0.42;
+          return drop + trail;
+        }
+
+        void main() {
+          // Arched window alpha mask
+          vec2 p = vUv - vec2(0.5, 0.72);
+          if (vUv.y > 0.72 && length(p * vec2(1.0, 1.78)) > 0.5) discard;
+
+          float r1 = rainLayer(vUv, 22.0, 0.35);
+          float r2 = rainLayer(vUv + 0.37, 36.0, 0.22);
+          float rain = clamp(r1 + r2 * 0.7, 0.0, 1.0);
+
+          // Blurred warm-amber & ruby Hollywood city bokeh through wet glass
+          vec3 nightTint = mix(vec3(0.04, 0.06, 0.12), vec3(0.14, 0.03, 0.06), uChorus * 0.55);
+          float bokeh1 = smoothstep(0.28, 0.0, length(vUv - vec2(0.28, 0.26)));
+          float bokeh2 = smoothstep(0.22, 0.0, length(vUv - vec2(0.74, 0.32)));
+          float bokeh3 = smoothstep(0.32, 0.0, length(vUv - vec2(0.50, 0.18)));
+          vec3 bokehCol = vec3(0.84, 0.52, 0.22) * bokeh1 * 0.32
+                        + vec3(0.68, 0.10, 0.18) * bokeh2 * 0.35
+                        + vec3(0.78, 0.62, 0.36) * bokeh3 * 0.22;
+
+          vec3 rainSpec = mix(vec3(0.65, 0.72, 0.85), vec3(0.92, 0.76, 0.48), 0.5 + 0.3 * uChorus) * rain * 0.58;
+          vec3 col = nightTint + bokehCol + rainSpec;
+          float alpha = 0.46 + rain * 0.38;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    // 3 Tall Arched Windows + Art Deco Brass Muntins & Obsidian Pillars
+    [-4.2, 0, 4.2].forEach(wx => {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 8.6), rainGlassMat);
+      win.position.set(wx, 4.5, -6.2);
+      scene.add(win);
+
+      // Vertical & horizontal brass Art Deco muntins
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 8.4, 0.08), MAT.darkBrass);
+      vBar.position.set(wx, 4.4, -6.15);
+      scene.add(vBar);
+      [2.2, 4.4, 6.4].forEach(hy => {
+        const hBar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 0.08), MAT.darkBrass);
+        hBar.position.set(wx, hy, -6.15);
+        scene.add(hBar);
+      });
+    });
+
+    [-6.4, -2.1, 2.1, 6.4].forEach(px => {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(1.0, 10.5, 0.6), MAT.obsidian);
+      pil.position.set(px, 5.25, -6.2);
+      scene.add(pil);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.08, 10.5, 0.64), MAT.darkBrass);
+      trim.position.set(px, 5.25, -6.18);
+      scene.add(trim);
+    });
+
+    // Midnight Hollywood Hills Exterior Vista (Outside Windows at z = -14..-22)
+    const palms = [];
+    {
+      // Crescent Moon
+      const moon = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), new THREE.MeshBasicMaterial({ color: '#e8dfc8' }));
+      moon.position.set(3.2, 7.6, -24);
+      scene.add(moon);
+      const moonMask = new THREE.Mesh(new THREE.CircleGeometry(1.28, 32), new THREE.MeshBasicMaterial({ color: '#060408' }));
+      moonMask.position.set(3.65, 7.85, -23.9);
+      scene.add(moonMask);
+
+      // Silhouetted California Palm Trees
+      const palmMat = new THREE.MeshBasicMaterial({ color: '#08060c' });
+      [-6.5, -2.8, 4.8, 7.4].forEach((px, idx) => {
+        const pg = new THREE.Group();
+        pg.position.set(px, 0, -13.5 - (idx % 2) * 3.5);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 7.8, 7), palmMat);
+        trunk.position.y = 3.9;
+        trunk.rotation.z = (idx % 2 === 0 ? 1 : -1) * 0.08;
+        pg.add(trunk);
+        for (let f = 0; f < 7; f++) {
+          const a = (f / 7) * Math.PI * 2;
+          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.8, 4), palmMat);
+          frond.position.set(Math.cos(a) * 1.1, 7.6, Math.sin(a) * 1.1);
+          frond.rotation.z = Math.cos(a) * 1.1;
+          frond.rotation.x = Math.sin(a) * 1.1;
+          pg.add(frond);
+        }
+        scene.add(pg);
+        palms.push({ group: pg, phase: idx * 1.4 });
+      });
+
+      // Distant Vintage Ruby-Tungsten Marquee Sign ("NOIR LOUNGE")
+      const mc = document.createElement('canvas'); mc.width = 512; mc.height = 160;
+      const mctx = mc.getContext('2d');
+      mctx.fillStyle = '#120508'; mctx.fillRect(0, 0, 512, 160);
+      mctx.strokeStyle = 'rgba(180, 42, 58, 0.72)'; mctx.lineWidth = 6; mctx.strokeRect(8, 8, 496, 144);
+      mctx.font = '600 62px "Playfair Display", Georgia, serif';
+      mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
+      mctx.fillStyle = 'rgba(218, 82, 92, 0.85)';
+      mctx.fillText('N O I R', 256, 84);
+      const mTex = new THREE.CanvasTexture(mc); mTex.colorSpace = THREE.SRGBColorSpace;
+      const marquee = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.35), new THREE.MeshBasicMaterial({ map: mTex, transparent: true, opacity: 0.78 }));
+      marquee.position.set(-4.6, 3.8, -16.5);
+      scene.add(marquee);
+    }
+
+    // Heavy Pleated Crimson Velvet Curtains (Vertex-Animated Gentle Wind Breathing)
+    const curtains = [];
+    function createVelvetCurtain(x, z, rotY) {
+      const geo = new THREE.PlaneGeometry(4.2, 10.6, 28, 22);
+      const pos = geo.attributes.position;
+      const baseZ = new Float32Array(pos.count);
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i);
+        const fold = Math.sin(px * 4.5) * 0.28 + Math.cos(px * 9.0) * 0.08;
+        pos.setZ(i, fold);
+        baseZ[i] = fold;
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, MAT.velvet);
+      mesh.position.set(x, 5.2, z);
+      mesh.rotation.y = rotY;
+      scene.add(mesh);
+      curtains.push({ mesh, pos, baseZ });
+    }
+    createVelvetCurtain(-6.6, -2.6, 0.42);
+    createVelvetCurtain(6.6, -2.6, -0.42);
+    createVelvetCurtain(-7.8, 2.2, 0.95);
+    createVelvetCurtain(7.8, 2.2, -0.95);
+
+    // =========================================================================
+    // 4. HERO SETPIECE 1: ORNATE ART DECO CRYSTAL CHANDELIER + VOLUMETRIC CONE
+    // =========================================================================
+    const chandelierPivot = new THREE.Group();
+    chandelierPivot.position.set(0, 9.6, 0);
+    scene.add(chandelierPivot);
+
+    // Brass suspension chain rod
+    const chainRod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 8), MAT.brass);
+    chainRod.position.y = -1.2;
+    chandelierPivot.add(chainRod);
+
+    const candleFlames = [];
+    const tierSpecs = [
+      { y: -2.4, r: 2.15, prisms: 28, candles: 12 },
+      { y: -3.2, r: 1.45, prisms: 20, candles: 8 },
+      { y: -3.9, r: 0.78, prisms: 12, candles: 4 }
+    ];
+    const prismGeo = new THREE.OctahedronGeometry(0.09, 0);
+    prismGeo.scale(0.55, 2.2, 0.55);
+
+    tierSpecs.forEach(tier => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(tier.r, 0.045, 10, 48), MAT.brass);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = tier.y;
+      chandelierPivot.add(ring);
+
+      for (let i = 0; i < tier.prisms; i++) {
+        const a = (i / tier.prisms) * Math.PI * 2;
+        const p = new THREE.Mesh(prismGeo, MAT.crystal);
+        p.position.set(Math.cos(a) * tier.r, tier.y - 0.26, Math.sin(a) * tier.r);
+        chandelierPivot.add(p);
+      }
+      for (let c = 0; c < tier.candles; c++) {
+        const a = (c / tier.candles) * Math.PI * 2;
+        const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.34, 8), MAT.brass);
+        holder.position.set(Math.cos(a) * tier.r, tier.y + 0.18, Math.sin(a) * tier.r);
+        chandelierPivot.add(holder);
+
+        const flame = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 8, 8),
+          new THREE.MeshBasicMaterial({ color: '#f0b25e' })
+        );
+        flame.scale.set(0.75, 1.5, 0.75);
+        flame.position.set(Math.cos(a) * tier.r, tier.y + 0.40, Math.sin(a) * tier.r);
+        chandelierPivot.add(flame);
+        candleFlames.push({ mesh: flame, phase: c * 1.7 + tier.r });
+      }
+    });
+
+    // Controlled Soft Fresnel-Fade GLSL Volumetric Spotlight Cone
+    const coneUniforms = { uChorus: { value: 0 } };
+    const spotCone = new THREE.Mesh(
+      new THREE.ConeGeometry(4.4, 8.8, 42, 1, true),
+      new THREE.ShaderMaterial({
+        uniforms: coneUniforms,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+          void main() {
+            vUv = uv;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vN = normalize(normalMatrix * normal);
+            vV = normalize(-mv.xyz);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uChorus;
+          varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+          void main() {
+            float fres = pow(abs(dot(normalize(vN), normalize(vV))), 1.75);
+            float vert = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.75, 1.0, vUv.y));
+            vec3 c1 = vec3(0.84, 0.56, 0.28);
+            vec3 c2 = vec3(0.76, 0.18, 0.24);
+            vec3 col = mix(c1, c2, uChorus * 0.45);
+            float alpha = fres * vert * (0.068 + uChorus * 0.032);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      })
+    );
+    spotCone.position.set(0, 4.3, 0);
+    scene.add(spotCone);
+
+    // =========================================================================
+    // 5. HERO SETPIECE 2: VINTAGE LOUNGE TABLE, MIC, CHAMPAGNE, CIGARETTE & SMOKE
+    // =========================================================================
+    const tableGroup = new THREE.Group();
+    scene.add(tableGroup);
+
+    // Pedestal Lounge Table (Dark Velvet Drape + Brass Rim + Obsidian Marble Top)
+    const tableCol = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.42, 1.15, 20), MAT.darkBrass);
+    tableCol.position.y = 0.58;
+    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.92, 0.08, 36), MAT.obsidian);
+    tableTop.position.y = 1.18;
+    const tableRim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.03, 10, 48), MAT.brass);
+    tableRim.rotation.x = Math.PI / 2; tableRim.position.y = 1.19;
+    tableGroup.add(tableCol, tableTop, tableRim);
+
+    // 1. Vintage 1950s/60s Chrome Ribbon Microphone (Shure 55-style)
+    const micGroup = new THREE.Group();
+    micGroup.position.set(-0.22, 0, -0.18);
+    const micBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.06, 24), MAT.darkBrass);
+    micBase.position.y = 0.03;
+    const micPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 2.05, 12), MAT.brass);
+    micPole.position.y = 1.05;
+    const micYoke = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 8, 20, Math.PI), MAT.chrome);
+    micYoke.rotation.z = Math.PI; micYoke.position.y = 2.18;
+    const micHead = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.14, 8, 16), MAT.chrome);
+    micHead.position.y = 2.24;
+    micGroup.add(micBase, micPole, micYoke, micHead);
+    // Ribbed chrome fins on microphone head
+    for (let r = -3; r <= 3; r++) {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.114, 0.006, 6, 20), MAT.darkBrass);
+      rib.rotation.x = Math.PI / 2; rib.position.y = 2.24 + r * 0.032;
+      micGroup.add(rib);
+    }
+    tableGroup.add(micGroup);
+
+    // 2. Crystal Champagne Coupe with Amber Liquid & Rising Bubbles
+    const coupeGroup = new THREE.Group();
+    coupeGroup.position.set(-0.36, 1.22, 0.32);
+    const cFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.018, 20), MAT.crystal);
+    const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.015, 0.24, 10), MAT.crystal);
+    cStem.position.y = 0.12;
+    const cBowl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 14, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), MAT.crystal);
+    cBowl.position.y = 0.36;
+    const cLiq = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.05, 0.075, 20), MAT.champagne);
+    cLiq.position.y = 0.28;
+    coupeGroup.add(cFoot, cStem, cBowl, cLiq);
+    tableGroup.add(coupeGroup);
+
+    // 3. Cut-Glass Ashtray, Smoldering Cigarette & Custom GLSL Curl-Noise Silver Smoke Ribbon
+    const ashGroup = new THREE.Group();
+    ashGroup.position.set(0.32, 1.22, 0.24);
+    const ashtray = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.07, 8), MAT.crystal);
+    ashtray.position.y = 0.035;
+    const cig = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 10), new THREE.MeshStandardMaterial({ color: '#ede7da', roughness: 0.85 }));
+    cig.rotation.z = Math.PI / 2 - 0.18;
+    cig.position.set(0.04, 0.09, 0);
+    const emberMat = new THREE.MeshBasicMaterial({ color: '#ff521b' });
+    const emberTip = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), emberMat);
+    emberTip.position.set(0.16, 0.11, 0);
+    ashGroup.add(ashtray, cig, emberTip);
+    tableGroup.add(ashGroup);
+
+    // Custom GLSL Multi-Layer Sinuous Silver Smoke Ribbon
+    const smokeUniforms = { uTime: { value: 0 }, uBeat: { value: 0 } };
+    const smokeMat = new THREE.ShaderMaterial({
+      uniforms: smokeUniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      vertexShader: `
+        uniform float uTime;
+        uniform float uBeat;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float h = vUv.y;
+          float curl1 = sin(h * 6.5 - uTime * 1.15) * (0.04 + h * 0.42);
+          float curl2 = cos(h * 4.2 - uTime * 0.85) * (0.03 + h * 0.34);
+          p.x += curl1 * (1.0 + uBeat * 0.12);
+          p.z += curl2;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float w = abs(vUv.x - 0.5) * 2.0;
+          float core = exp(-w * w * 4.5);
+          float wisp = sin(vUv.y * 16.0 - uTime * 1.8 + vUv.x * 5.0) * 0.5 + 0.5;
+          float fade = smoothstep(0.0, 0.12, vUv.y) * (1.0 - smoothstep(0.68, 1.0, vUv.y));
+          vec3 col = mix(vec3(0.76, 0.78, 0.84), vec3(0.92, 0.80, 0.62), vUv.y * 0.55);
+          float alpha = core * fade * (0.16 + wisp * 0.22);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const smokeRibbon1 = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 3.6, 8, 42), smokeMat);
+    smokeRibbon1.position.set(0.48, 3.12, 0.24);
+    const smokeRibbon2 = smokeRibbon1.clone();
+    smokeRibbon2.rotation.y = Math.PI / 2;
+    scene.add(smokeRibbon1, smokeRibbon2);
+
+    // 4. Sculpted Dark Crimson Velvet Roses resting on the table
+    function createVelvetRose(x, y, z, scale = 1.0) {
+      const rg = new THREE.Group();
+      rg.position.set(x, y, z);
+      rg.scale.setScalar(scale);
+      for (let ring = 0; ring < 3; ring++) {
+        const cnt = 5 + ring * 3;
+        for (let i = 0; i < cnt; i++) {
+          const a = (i / cnt) * Math.PI * 2 + ring * 0.5;
+          const pet = new THREE.Mesh(new THREE.SphereGeometry(0.055 + ring * 0.018, 8, 6, 0, Math.PI, 0, Math.PI * 0.7), MAT.roseVelvet);
+          pet.position.set(Math.cos(a) * (0.03 + ring * 0.032), ring * 0.015, Math.sin(a) * (0.03 + ring * 0.032));
+          pet.rotation.y = -a;
+          pet.rotation.x = 0.4 + ring * 0.28;
+          rg.add(pet);
+        }
+      }
+      tableGroup.add(rg);
+    }
+    createVelvetRose(0.12, 1.26, -0.45, 1.15);
+    createVelvetRose(-0.14, 1.25, -0.52, 0.92);
+
+    // =========================================================================
+    // 6. CHORUS SWELL SYSTEM: 64 GOLD COINS, 28 VINTAGE CARDS & 96 ROSE PETALS
+    // =========================================================================
+    const dummy = new THREE.Object3D();
+
+    // 64 Minted Antique Gold Coins (Instanced)
+    const COIN_N = 64;
+    const coinGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.022, 18);
+    const coinMesh = new THREE.InstancedMesh(coinGeo, MAT.brass, COIN_N);
+    scene.add(coinMesh);
+    const coinData = [];
+    for (let i = 0; i < COIN_N; i++) {
+      const a = (i / COIN_N) * Math.PI * 2 + Math.random() * 0.5;
+      const r = 1.2 + Math.random() * 3.4;
+      coinData.push({
+        baseX: Math.cos(a) * r,
+        baseZ: Math.sin(a) * r,
+        baseY: 0.02 + (i % 4) * 0.012,
+        liftY: 1.8 + Math.random() * 4.8,
+        rotSpd: 0.4 + Math.random() * 1.1,
+        phase: Math.random() * 6.28
+      });
+    }
+
+    // 28 Vintage Casino Playing Cards (A♠, Q♥, K♦, J♣)
+    const cardBackTex = createCardBackTexture();
+    const cardFaces = [
+      createPlayingCardTexture('A', '♠', false),
+      createPlayingCardTexture('Q', '♥', true),
+      createPlayingCardTexture('K', '♦', true),
+      createPlayingCardTexture('J', '♣', false)
+    ];
+    const cardGeo = new THREE.BoxGeometry(0.32, 0.46, 0.006);
+    const cards = [];
+    for (let i = 0; i < 28; i++) {
+      const mats = [
+        MAT.darkBrass, MAT.darkBrass, MAT.darkBrass, MAT.darkBrass,
+        new THREE.MeshStandardMaterial({ map: cardFaces[i % 4], roughness: 0.65 }),
+        new THREE.MeshStandardMaterial({ map: cardBackTex, roughness: 0.65 })
+      ];
+      const m = new THREE.Mesh(cardGeo, mats);
+      scene.add(m);
+      const a = (i / 28) * Math.PI * 2;
+      const r = 1.45 + (i % 4) * 0.78;
+      cards.push({
+        mesh: m,
+        baseX: Math.cos(a) * r,
+        baseZ: Math.sin(a) * r,
+        liftY: 1.5 + (i % 5) * 0.92,
+        phase: i * 0.65
+      });
+    }
+
+    // 96 Dark Velvet Rose Petals & Golden Dust Motes
+    const PETAL_N = 96;
+    const petalGeo = new THREE.CircleGeometry(0.08, 6);
+    petalGeo.scale(1.0, 1.45, 1.0);
+    const petalMesh = new THREE.InstancedMesh(petalGeo, MAT.roseVelvet, PETAL_N);
+    scene.add(petalMesh);
+    const petalData = [];
+    for (let i = 0; i < PETAL_N; i++) {
+      const a = Math.random() * 6.28, r = 0.6 + Math.random() * 4.6;
+      petalData.push({ x: Math.cos(a) * r, y: 0.5 + Math.random() * 7.5, z: Math.sin(a) * r, spd: 0.18 + Math.random() * 0.35, phase: Math.random() * 6.28 });
+    }
+
+    // Golden Dust Motes inside Spotlight Beam
+    const DUST_N = isMobile ? 160 : 320;
+    const dustPos = new Float32Array(DUST_N * 3);
+    for (let i = 0; i < DUST_N; i++) {
+      const a = Math.random() * 6.28, r = Math.random() * 3.8;
+      dustPos[i * 3] = Math.cos(a) * r;
+      dustPos[i * 3 + 1] = 0.4 + Math.random() * 7.6;
+      dustPos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    const dustAttr = new THREE.BufferAttribute(dustPos, 3);
+    dustGeo.setAttribute('position', dustAttr);
+    const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+      color: '#e8cc8c', size: 0.036, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    scene.add(dustPoints);
+
+    // =========================================================================
+    // 7. 4-ACT ONE-TAKE CINEMA SPLINES & 68 BPM MUSICAL SYNC
+    // =========================================================================
+    const camPosCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.4, 2.35, 5.4),  // 0.00: Act I Intro — past dark velvet curtains
+      new THREE.Vector3(0.45, 1.65, 2.25), // 0.16: Intimate close-up on cigarette ember, mic & coupe
+      new THREE.Vector3(2.85, 1.15, 2.65), // 0.30: Act II — Low sweep across glossy marble floor
+      new THREE.Vector3(1.80, 1.85, 4.40), // 0.44: Framing vintage mic against rain-streaked arched windows
+      new THREE.Vector3(-2.4, 2.35, 3.60), // 0.56: Act III CHORUS DROP — Orbiting through levitating coins & cards
+      new THREE.Vector3(-3.2, 4.65, 1.45), // 0.68: Rising majestically toward swaying crystal chandelier
+      new THREE.Vector3(1.90, 5.10, 3.80), // 0.80: Act IV Outro — Floating through crystal prisms & falling petals
+      new THREE.Vector3(-1.4, 2.35, 5.4)   // 1.00: Seamless loop back to start
+    ]);
+
+    const camLookCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.0, 1.80, 0.0),
+      new THREE.Vector3(0.18, 1.55, 0.12),
+      new THREE.Vector3(-0.2, 2.40, -4.5),
+      new THREE.Vector3(0.0, 2.65, -5.5),
+      new THREE.Vector3(0.0, 2.40, 0.0),
+      new THREE.Vector3(0.0, 5.60, 0.0),
+      new THREE.Vector3(0.0, 2.40, -1.0),
+      new THREE.Vector3(0.0, 1.80, 0.0)
+    ]);
+
+    // =========================================================================
+    // 8. 35MM FILM GRAIN + VIGNETTE + POETIC NOIR INTERTITLES OVERLAY
+    // =========================================================================
+    const noirTitles = [
+      'MIDNIGHT IN HOLLYWOOD',
+      'RAIN ON VELVET GLASS',
+      'ALL THAT GLITTERS',
+      'VELVET & RUIN'
+    ];
+
+    // Pre-generate tileable 35mm monochrome film grain pattern (fast & crisp)
+    const grainTile = document.createElement('canvas');
+    grainTile.width = grainTile.height = 128;
+    const gCtx = grainTile.getContext('2d');
+    const gImg = gCtx.createImageData(128, 128);
+    for (let i = 0; i < gImg.data.length; i += 4) {
+      const v = 128 + (Math.random() - 0.5) * 62;
+      gImg.data[i] = gImg.data[i + 1] = gImg.data[i + 2] = v;
+      gImg.data[i + 3] = 22;
+    }
+    gCtx.putImageData(gImg, 0, 0);
+
+    function drawNoirOverlay(ctx, w, h, normU, drawGrain, drawTitles, isExport = false) {
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Subtle 35mm Film Grain
+      if (drawGrain) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'overlay';
+        const ox = Math.floor(Math.random() * 64), oy = Math.floor(Math.random() * 64);
+        const pat = ctx.createPattern(grainTile, 'repeat');
+        ctx.translate(-ox, -oy);
+        ctx.fillStyle = pat;
+        ctx.fillRect(ox, oy, w + 64, h + 64);
+        ctx.restore();
+      }
+
+      // 2. Soft 35mm Cinema Vignette
+      const vGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.30, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      vGrad.addColorStop(0, 'rgba(6, 4, 8, 0)');
+      vGrad.addColorStop(1, 'rgba(4, 2, 6, 0.56)');
+      ctx.fillStyle = vGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 3. Poetic Noir Intertitles (Copyright-safe, elegant ivory-and-gold serif)
+      if (!drawTitles) return;
+      const windows = [
+        [0.03, 0.19, noirTitles[0]],
+        [0.25, 0.44, noirTitles[1]],
+        [0.51, 0.74, noirTitles[2]],
+        [0.81, 0.96, noirTitles[3]]
+      ];
+      let text = null, alpha = 0;
+      for (const [a, b, str] of windows) {
+        if (normU >= a && normU <= b) {
+          text = str;
+          const fi = THREE.MathUtils.smoothstep(normU, a, a + 0.045);
+          const fo = 1.0 - THREE.MathUtils.smoothstep(normU, b - 0.045, b);
+          alpha = fi * fo;
+          break;
+        }
+      }
+      if (text && alpha > 0.01) {
+        const minDim = Math.min(w, h);
+        const fs = Math.max(18, Math.round(minDim * 0.038));
+        ctx.save();
+        ctx.font = `italic 600 ${fs}px "Cormorant Garamond", "Playfair Display", Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = `rgba(243, 232, 210, ${(alpha * 0.94).toFixed(3)})`;
+        const yPos = isExport ? h * 0.84 : Math.min(h - 115, h * 0.82);
+        ctx.fillText(text, w * 0.5, yPos);
+
+        // Delicate gold hairline beneath title
+        const tw = Math.min(w * 0.36, ctx.measureText(text).width * 0.65);
+        ctx.fillStyle = `rgba(201, 164, 92, ${(alpha * 0.55).toFixed(3)})`;
+        ctx.fillRect(w * 0.5 - tw * 0.5, yPos + fs * 0.62, tw, Math.max(1, fs * 0.04));
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 9. OPTIONAL 68 BPM NOIR LOUNGE PREVIEW AUDIO (WEB AUDIO API)
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null, master = null, rainGain = null, enabled = false, lastBeatIdx = -1;
+      const CHORDS = [
+        [146.83, 174.61, 220.00, 261.63], // Dm7
+        [116.54, 146.83, 174.61, 220.00], // Bbmaj7
+        [130.81, 164.81, 196.00, 246.94], // Cmaj7
+        [110.00, 138.59, 164.81, 207.65]  // A7/E
+      ];
+
+      function ensure() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0.30; master.connect(ctx.destination);
+
+          // Soft Rain-on-Glass Pink-ish Noise Bed
+          const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.22;
+          const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 950; flt.Q.value = 0.7;
+          rainGain = ctx.createGain(); rainGain.gain.value = 0;
+          src.connect(flt); flt.connect(rainGain); rainGain.connect(master);
+          src.start();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      }
+
+      function triggerChord(barIdx) {
+        if (!enabled || !ctx) return;
+        const t = ctx.currentTime;
+        const chord = CHORDS[barIdx % CHORDS.length];
+        chord.forEach((f, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = idx === 0 ? 'sine' : 'triangle';
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.055, t + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+          o.connect(g); g.connect(master);
+          o.start(t); o.stop(t + 3.3);
+        });
+      }
+
+      function triggerSubPulse() {
+        if (!enabled || !ctx) return;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(62, t);
+        o.frequency.exponentialRampToValueAtTime(36, t + 0.25);
+        g.gain.setValueAtTime(0.18, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        o.connect(g); g.connect(master);
+        o.start(t); o.stop(t + 0.35);
+      }
+
+      return {
+        toggle() {
+          if (!enabled) {
+            if (!ensure()) return;
+            enabled = true;
+            rainGain.gain.setTargetAtTime(0.14, ctx.currentTime, 0.5);
+            triggerChord(0);
+          } else {
+            enabled = false;
+            if (rainGain) rainGain.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+          }
+          document.getElementById('btn-audio').innerHTML = enabled ? '🔊 <span class="hide-sm">AUDIO</span>' : '🔇 <span class="hide-sm">AUDIO</span>';
+        },
+        onBeat(beatIdx) {
+          if (!enabled || beatIdx === lastBeatIdx) return;
+          lastBeatIdx = beatIdx;
+          if (beatIdx % 4 === 0) triggerChord(Math.floor(beatIdx / 4));
+          if (beatIdx % 2 === 0) triggerSubPulse();
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 10. DETERMINISTIC SCENE UPDATE (LIVE + 1:1 WYSIWYG EXPORT)
+    // =========================================================================
+    let bpm = 68;
+    let totalDur = 30.0;
+    let timelineTime = 0;
+    let isPlaying = true;
+    let appMode = 'cinema'; // 'cinema' | 'orbit'
+    let showTitles = true;
+    let isExporting = false;
+    let lastHudBeat = -1;
+
+    function updateNoirAtTime(t, dt = 0) {
+      const ct = ((t % totalDur) + totalDur) % totalDur;
+      const u = ct / totalDur;
+
+      // Exact 68 BPM musical phase & smooth beat pulse
+      const beatsPerSec = bpm / 60.0;
+      const beatFloat = ct * beatsPerSec;
+      const beatIdx = Math.floor(beatFloat);
+      const beatFrac = beatFloat - beatIdx;
+      const beatPulse = Math.exp(-beatFrac * 5.2);
+
+      // Chorus Swell Weight (Act III: 48% -> 78% rises into levitation, eases down in Act IV)
+      const chorusIn = THREE.MathUtils.smoothstep(u, 0.46, 0.54);
+      const chorusOut = 1.0 - THREE.MathUtils.smoothstep(u, 0.78, 0.94);
+      const chorusW = chorusIn * chorusOut;
+
+      // Update Shaders & Practical Lights
+      rainUniforms.uTime.value = ct;
+      rainUniforms.uChorus.value = chorusW;
+      smokeUniforms.uTime.value = ct;
+      smokeUniforms.uBeat.value = beatPulse;
+      coneUniforms.uChorus.value = chorusW;
+
+      // Subtle crimson & tungsten swell during Chorus
+      keySpot.intensity = 3.8 + beatPulse * 0.45 + chorusW * 1.1;
+      crimsonL.intensity = 1.4 + chorusW * 2.2 + beatPulse * 0.35;
+      crimsonR.intensity = 1.4 + chorusW * 2.2 + beatPulse * 0.35;
+      emberLight.intensity = 0.45 + beatPulse * 0.55;
+      emberMat.color.setRGB(1.0, 0.25 + beatPulse * 0.28, 0.08);
+
+      // Chandelier Slow Hypnotic Pendulum Sway synced to BPM
+      chandelierPivot.rotation.z = Math.sin(beatFloat * Math.PI * 0.5) * 0.045;
+      chandelierPivot.rotation.x = Math.cos(beatFloat * Math.PI * 0.25) * 0.02;
+      candleFlames.forEach(cf => {
+        const fl = 0.9 + Math.sin(ct * 9.0 + cf.phase) * 0.14;
+        cf.mesh.scale.set(0.75 * fl, 1.5 * fl, 0.75 * fl);
+      });
+
+      // Gentle Curtain Wind Breathing
+      curtains.forEach((c, idx) => {
+        for (let i = 0; i < c.pos.count; i++) {
+          const y = c.pos.getY(i);
+          const sway = Math.sin(ct * 0.9 + y * 0.5 + idx) * 0.08 * (1.0 - (y + 5.3) / 10.6);
+          c.pos.setZ(i, c.baseZ[i] + sway);
+        }
+        c.pos.needsUpdate = true;
+      });
+
+      // Swaying California Palm Silhouettes outside
+      palms.forEach(p => {
+        p.group.rotation.z = Math.sin(ct * 0.7 + p.phase) * 0.045;
+      });
+
+      // Levitating Antique Gold Coins (Rest on marble floor in Acts I-II, rise in Chorus Act III)
+      for (let i = 0; i < COIN_N; i++) {
+        const d = coinData[i];
+        const y = THREE.MathUtils.lerp(d.baseY, d.liftY + Math.sin(ct * 1.2 + d.phase) * 0.35, chorusW);
+        const orbitA = chorusW * ct * 0.22;
+        const cosA = Math.cos(orbitA), sinA = Math.sin(orbitA);
+        const rx = d.baseX * cosA - d.baseZ * sinA;
+        const rz = d.baseX * sinA + d.baseZ * cosA;
+        dummy.position.set(rx, y, rz);
+        dummy.rotation.set(
+          chorusW * (ct * d.rotSpd + d.phase),
+          ct * 0.4 + d.phase,
+          chorusW * (ct * d.rotSpd * 0.7)
+        );
+        dummy.scale.setScalar(1.0);
+        dummy.updateMatrix();
+        coinMesh.setMatrixAt(i, dummy.matrix);
+      }
+      coinMesh.instanceMatrix.needsUpdate = true;
+
+      // Levitating Vintage Playing Cards
+      cards.forEach((c, idx) => {
+        const y = THREE.MathUtils.lerp(0.015, c.liftY + Math.cos(ct * 0.9 + c.phase) * 0.32, chorusW);
+        const ang = chorusW * ct * 0.16;
+        const rx = c.baseX * Math.cos(ang) - c.baseZ * Math.sin(ang);
+        const rz = c.baseX * Math.sin(ang) + c.baseZ * Math.cos(ang);
+        c.mesh.position.set(rx, y, rz);
+        c.mesh.rotation.set(
+          THREE.MathUtils.lerp(Math.PI / 2, ct * 0.45 + c.phase, chorusW),
+          c.phase + ct * 0.25 * chorusW,
+          chorusW * Math.sin(ct + idx) * 0.4
+        );
+      });
+
+      // Swirling Dark Velvet Rose Petals
+      for (let i = 0; i < PETAL_N; i++) {
+        const p = petalData[i];
+        const py = ((p.y - ct * (0.28 + chorusW * 0.35)) % 8.0 + 8.0) % 8.0 + 0.25;
+        dummy.position.set(
+          p.x + Math.sin(ct * 0.8 + p.phase) * 0.45,
+          py,
+          p.z + Math.cos(ct * 0.7 + p.phase) * 0.45
+        );
+        dummy.rotation.set(ct * 0.8 + p.phase, ct * 0.6, p.phase);
+        dummy.scale.setScalar(0.85 + chorusW * 0.35);
+        dummy.updateMatrix();
+        petalMesh.setMatrixAt(i, dummy.matrix);
+      }
+      petalMesh.instanceMatrix.needsUpdate = true;
+
+      // Drifting Golden Dust Motes
+      for (let i = 0; i < DUST_N; i++) {
+        dustPos[i * 3 + 1] += Math.max(dt, 0.016) * (0.12 + chorusW * 0.25);
+        if (dustPos[i * 3 + 1] > 8.2) dustPos[i * 3 + 1] = 0.4;
+      }
+      dustAttr.needsUpdate = true;
+
+      // Camera Choreography vs Free Orbit
+      if (appMode === 'cinema' || isExporting) {
+        camera.position.copy(camPosCurve.getPointAt(u));
+        camera.lookAt(camLookCurve.getPointAt(u));
+      } else {
+        controls.update();
+      }
+
+      // Live HUD Sync
+      if (!isExporting) {
+        const s = Math.floor(ct), ts = Math.floor(totalDur);
+        document.getElementById('time-txt').textContent = `00:${String(s).padStart(2, '0')} / 00:${String(ts).padStart(2, '0')}`;
+        document.getElementById('rng-scrub').value = ct.toFixed(2);
+
+        const actIdx = u < 0.22 ? 0 : (u < 0.48 ? 1 : (u < 0.78 ? 2 : 3));
+        document.getElementById('hud-act').textContent = `ACT ${['I', 'II', 'III', 'IV'][actIdx]}`;
+        document.getElementById('hud-beat').textContent = `BEAT ${(beatIdx % 4) + 1}/4`;
+        document.querySelectorAll('.act-pill').forEach((b, i) => b.classList.toggle('active', i === actIdx));
+
+        if (beatIdx !== lastHudBeat) {
+          lastHudBeat = beatIdx;
+          const dot = document.getElementById('beat-dot');
+          dot.classList.add('pulse');
+          setTimeout(() => dot.classList.remove('pulse'), 130);
+          AudioEngine.onBeat(beatIdx);
+        }
+      }
+
+      renderer.render(scene, camera);
+      if (!isExporting) {
+        drawNoirOverlay(overlayCtx, overlayCanvas.width, overlayCanvas.height, u, true, showTitles, false);
+      }
+    }
+
+    // =========================================================================
+    // 11. UI CONTROLS & DOUBLE-TAP HUD RESTORE
+    // =========================================================================
+    let toastT = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.opacity = '1';
+      clearTimeout(toastT); toastT = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    let hudVisible = true, lastTapT = 0, lastTapX = 0, lastTapY = 0;
+    function setHudVisible(v) {
+      hudVisible = v;
+      document.getElementById('top-bar').classList.toggle('hud-hidden', !v);
+      document.getElementById('bottom-dock').classList.toggle('hud-hidden-b', !v || appMode === 'orbit');
+      if (!v) {
+        document.getElementById('titles-drawer').classList.add('hud-hidden-r');
+        showToast('HUD Hidden — double-tap canvas (or press H) to restore');
+      }
+    }
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!hudVisible) {
+        const now = performance.now();
+        if (now - lastTapT < 340 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 38) {
+          setHudVisible(true); lastTapT = 0; return;
+        }
+        lastTapT = now; lastTapX = e.clientX; lastTapY = e.clientY;
+      }
+    });
+
+    document.getElementById('rng-bright').oninput = (e) => {
+      brightnessPct = parseInt(e.target.value, 10);
+      document.getElementById('val-bright').textContent = `${brightnessPct}%`;
+      applyExposure();
+    };
+    document.getElementById('bpm-dec').onclick = () => { bpm = Math.max(50, bpm - 1); document.getElementById('bpm-val').textContent = `${bpm} BPM`; };
+    document.getElementById('bpm-inc').onclick = () => { bpm = Math.min(96, bpm + 1); document.getElementById('bpm-val').textContent = `${bpm} BPM`; };
+
+    document.getElementById('btn-titles').onclick = (e) => {
+      showTitles = !showTitles;
+      e.target.classList.toggle('active', showTitles);
+      e.target.textContent = showTitles ? 'TITLES: ON' : 'TITLES: OFF';
+    };
+    let titlesOpen = false;
+    document.getElementById('btn-edit-titles').onclick = () => {
+      titlesOpen = !titlesOpen;
+      document.getElementById('titles-drawer').classList.toggle('hud-hidden-r', !titlesOpen);
+    };
+    document.getElementById('btn-save-titles').onclick = () => {
+      noirTitles[0] = document.getElementById('in-t1').value || noirTitles[0];
+      noirTitles[1] = document.getElementById('in-t2').value || noirTitles[1];
+      noirTitles[2] = document.getElementById('in-t3').value || noirTitles[2];
+      noirTitles[3] = document.getElementById('in-t4').value || noirTitles[3];
+      titlesOpen = false;
+      document.getElementById('titles-drawer').classList.add('hud-hidden-r');
+      showToast('Noir Intertitles Updated');
+    };
+
+    document.getElementById('btn-mode').onclick = (e) => {
+      appMode = appMode === 'cinema' ? 'orbit' : 'cinema';
+      controls.enabled = (appMode === 'orbit');
+      e.target.textContent = appMode === 'cinema' ? 'CINEMA' : 'FREE ORBIT';
+      document.getElementById('bottom-dock').classList.toggle('hud-hidden-b', appMode === 'orbit');
+      showToast(appMode === 'orbit' ? 'Free Orbit Mode — Drag to explore the penthouse' : 'Cinema Mode Resumed');
+    };
+    document.getElementById('btn-audio').onclick = () => AudioEngine.toggle();
+    document.getElementById('btn-hide').onclick = () => setHudVisible(false);
+
+    document.getElementById('btn-play').onclick = () => {
+      isPlaying = !isPlaying;
+      document.getElementById('btn-play').textContent = isPlaying ? '⏸' : '▶';
+    };
+    document.getElementById('rng-scrub').oninput = (e) => {
+      timelineTime = parseFloat(e.target.value);
+      updateNoirAtTime(timelineTime, 0);
+    };
+    document.querySelectorAll('.act-pill').forEach(b => b.onclick = () => {
+      timelineTime = parseFloat(b.dataset.act) * totalDur;
+      updateNoirAtTime(timelineTime, 0);
+    });
+    document.querySelectorAll('[data-dur]').forEach(b => b.onclick = () => {
+      totalDur = parseFloat(b.dataset.dur);
+      document.getElementById('rng-scrub').max = totalDur;
+      document.getElementById('chorus-pin').textContent = `▼ CHORUS DROP (${(totalDur * 0.48).toFixed(1)}s)`;
+      document.querySelectorAll('[data-dur]').forEach(x => x.classList.toggle('active', x === b));
+      timelineTime = Math.min(timelineTime, totalDur - 0.1);
+      showToast(`Cut Length: ${totalDur}s (Chorus Drop at ${(totalDur * 0.48).toFixed(1)}s)`);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key.toLowerCase() === 'h') setHudVisible(!hudVisible);
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-play').click(); }
+    });
+
+    // =========================================================================
+    // 12. DETERMINISTIC 1:1 WYSIWYG INSTAGRAM REELS / 4K MP4 EXPORT STUDIO
+    // =========================================================================
+    const EXP_PRESETS = {
+      ig_reels:  { w: 1080, h: 1920, tag: 'IG-Reels-9x16', bps: 18000000 },
+      ig_4k:     { w: 2160, h: 3840, tag: '4K-Vert-9x16',  bps: 36000000 },
+      cine_1080: { w: 1920, h: 1080, tag: 'Cinema-1080p',  bps: 18000000 },
+      cine_4k:   { w: 3840, h: 2160, tag: '4K-UHD-16x9',   bps: 36000000 }
+    };
+
+    const exp = { preset: 'ig_reels', fps: 60, dur: 30, grain: true, titles: true, cancelled: false, blobUrl: null, blob: null, filename: '' };
+    const expBg = document.getElementById('export-backdrop');
+    const vCfg = document.getElementById('exp-cfg');
+    const vProg = document.getElementById('exp-prog');
+    const vRes = document.getElementById('exp-res');
+    const expWarn = document.getElementById('exp-warn');
+    const btnStartExp = document.getElementById('btn-start-export');
+
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    document.getElementById('cap-eng').textContent = hasWebCodecs ? 'WebCodecs H.264 MP4 Ready' : 'MediaRecorder Fallback';
+    document.getElementById('cap-gpu').textContent = `Max GL: ${MAX_SAFE_W}×${MAX_SAFE_H}`;
+
+    function setExpView(v) {
+      vCfg.style.display = v === 'cfg' ? 'flex' : 'none';
+      vProg.style.display = v === 'prog' ? 'flex' : 'none';
+      vRes.style.display = v === 'res' ? 'flex' : 'none';
+    }
+    function syncExpUI() {
+      const p = EXP_PRESETS[exp.preset];
+      document.querySelectorAll('[data-ep]').forEach(b => b.classList.toggle('active', b.dataset.ep === exp.preset));
+      document.querySelectorAll('[data-efps]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.efps, 10) === exp.fps));
+      document.querySelectorAll('[data-edur]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.edur, 10) === exp.dur));
+      const mb = ((p.bps / 8) * exp.dur) / (1024 * 1024);
+      document.getElementById('exp-sum-f').textContent = `${exp.fps * exp.dur} frames · Exposure ${brightnessPct}%`;
+      document.getElementById('exp-sum-mb').textContent = `Est. ~${Math.max(1, Math.round(mb * 0.65))}–${Math.round(mb)} MB`;
+
+      const exceeds = p.w > MAX_SAFE_W || p.h > MAX_SAFE_H;
+      expWarn.classList.toggle('show', exceeds);
+      if (exceeds) expWarn.innerHTML = `<strong>Hardware Limit Exceeded:</strong> Max WebGL buffer is <strong>${MAX_SAFE_W}×${MAX_SAFE_H}</strong>. Pick 1080p.`;
+      btnStartExp.disabled = exceeds;
+    }
+
+    document.getElementById('btn-export').onclick = () => { expBg.classList.add('open'); setExpView('cfg'); syncExpUI(); };
+    document.getElementById('btn-close-export').onclick = () => { if (isExporting) exp.cancelled = true; expBg.classList.remove('open'); document.getElementById('exp-video').pause(); };
+    document.getElementById('btn-exp-again').onclick = () => { document.getElementById('exp-video').pause(); setExpView('cfg'); syncExpUI(); };
+    document.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { exp.preset = b.dataset.ep; syncExpUI(); });
+    document.querySelectorAll('[data-efps]').forEach(b => b.onclick = () => { exp.fps = parseInt(b.dataset.efps, 10); syncExpUI(); });
+    document.querySelectorAll('[data-edur]').forEach(b => b.onclick = () => { exp.dur = parseInt(b.dataset.edur, 10); syncExpUI(); });
+    document.getElementById('chk-exp-grain').onchange = e => { exp.grain = e.target.checked; };
+    document.getElementById('chk-exp-titles').onchange = e => { exp.titles = e.target.checked; };
+
+    const compCanvas = document.createElement('canvas');
+    const compCtx = compCanvas.getContext('2d');
+    function getExportFrameSource(w, h, normU) {
+      if (!exp.grain && !exp.titles) return renderer.domElement;
+      if (compCanvas.width !== w || compCanvas.height !== h) { compCanvas.width = w; compCanvas.height = h; }
+      compCtx.drawImage(renderer.domElement, 0, 0, w, h);
+      drawNoirOverlay(compCtx, w, h, normU, exp.grain, exp.titles, true);
+      return compCanvas;
+    }
+
+    async function probeH264(w, h, fps, bps) {
+      if (!hasWebCodecs) return null;
+      const codecs = ['avc1.640034', 'avc1.640033', 'avc1.64002a', 'avc1.4d002a', 'avc1.42001f'];
+      const accels = ['prefer-hardware', 'no-preference', 'prefer-software'];
+      for (const hardwareAcceleration of accels) {
+        for (const codec of codecs) {
+          const cfg = { codec, width: w, height: h, bitrate: bps, framerate: fps, hardwareAcceleration, avc: { format: 'avc' } };
+          try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return s.config || cfg; } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function setExpProg(i, total, startMs, sub) {
+      const pct = Math.min(100, Math.round((i / total) * 100));
+      document.getElementById('exp-bar').style.width = `${pct}%`;
+      document.getElementById('exp-f-txt').textContent = `Frame ${i} / ${total}`;
+      document.getElementById('exp-pct-txt').textContent = `${pct}%`;
+      if (i > 2) {
+        const el = (performance.now() - startMs) / 1000;
+        const rem = Math.max(0, Math.ceil((total - i) / (i / Math.max(el, 0.01))));
+        document.getElementById('exp-eta-txt').textContent = rem >= 60 ? `ETA ${Math.floor(rem / 60)}m ${rem % 60}s` : `ETA ${rem}s`;
+      } else document.getElementById('exp-eta-txt').textContent = 'ETA --';
+      if (sub) document.getElementById('exp-sub-txt').textContent = sub;
+    }
+
+    async function runWebCodecs(w, h, fps, dur, bps) {
+      const cfg = await probeH264(w, h, fps, bps);
+      if (!cfg) throw new Error('No supported H.264 config');
+      const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs');
+      document.getElementById('exp-eng-tag').textContent = 'WebCodecs H.264 MP4';
+
+      const target = new ArrayBufferTarget();
+      const muxer = new Muxer({ target, video: { codec: 'avc', width: w, height: h }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      let encErr = null;
+      const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
+      encoder.configure(cfg);
+
+      const totalF = fps * dur, dt = 1 / fps, durUs = Math.round(1_000_000 / fps), startMs = performance.now();
+      const prevDur = totalDur; totalDur = dur;
+      try {
+        for (let i = 0; i < totalF; i++) {
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+          while (encoder.encodeQueueSize > 4 && !exp.cancelled && !encErr) await new Promise(r => setTimeout(r, 12));
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+
+          const curT = i * dt;
+          updateNoirAtTime(curT, dt);
+          const src = getExportFrameSource(w, h, curT / dur);
+          const frame = new VideoFrame(src, { timestamp: Math.round((i * 1_000_000) / fps), duration: durUs });
+          try { encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 }); } finally { frame.close(); }
+
+          setExpProg(i + 1, totalF, startMs, `Encoding ${cfg.codec} (${w}×${h} @ ${fps}fps)...`);
+          if (i % 2 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+        document.getElementById('exp-sub-txt').textContent = 'Flushing H.264 stream & muxing MP4...';
+        await encoder.flush(); encoder.close(); muxer.finalize();
+        return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', engine: 'WebCodecs MP4' };
+      } catch (err) {
+        try { if (encoder.state !== 'closed') encoder.close(); } catch (_) {}
+        throw err;
+      } finally {
+        totalDur = prevDur;
+      }
+    }
+
+    async function runMediaRec(w, h, fps, dur, bps) {
+      if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder unsupported');
+      document.getElementById('exp-eng-tag').textContent = 'MediaRecorder Fallback';
+      const useComp = exp.grain || exp.titles;
+      const srcCanvas = useComp ? compCanvas : renderer.domElement;
+      if (useComp) { compCanvas.width = w; compCanvas.height = h; }
+      const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      const mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const stream = srcCanvas.captureStream(fps);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      const stopped = new Promise((res, rej) => { rec.onstop = res; rec.onerror = e => rej(e.error); });
+      rec.start(250);
+
+      const prevDur = totalDur; totalDur = dur;
+      const totalF = fps * dur, startMs = performance.now(), targetMs = dur * 1000;
+      try {
+        while (!exp.cancelled && (performance.now() - startMs) < targetMs) {
+          const elSec = (performance.now() - startMs) / 1000;
+          updateNoirAtTime(elSec, 0.016);
+          if (useComp) getExportFrameSource(w, h, elSec / dur);
+          setExpProg(Math.min(totalF, Math.floor((elSec / dur) * totalF)), totalF, startMs, `Recording fallback (${mime || 'default'})...`);
+          await new Promise(r => requestAnimationFrame(r));
+        }
+        if (rec.state !== 'inactive') rec.stop();
+        stream.getTracks().forEach(t => t.stop());
+        await stopped;
+        if (exp.cancelled) throw new Error('CANCELLED');
+        const finalMime = mime || rec.mimeType || 'video/webm';
+        return { blob: new Blob(chunks, { type: finalMime }), ext: finalMime.includes('mp4') ? 'mp4' : 'webm', engine: 'MediaRecorder' };
+      } finally {
+        totalDur = prevDur;
+      }
+    }
+
+    btnStartExp.onclick = async () => {
+      if (isExporting) return;
+      const p = EXP_PRESETS[exp.preset];
+      const tw = p.w - (p.w % 2), th = p.h - (p.h % 2);
+      if (tw > MAX_SAFE_W || th > MAX_SAFE_H) return;
+
+      isExporting = true; exp.cancelled = false;
+      setExpView('prog');
+      setExpProg(0, exp.fps * exp.dur, performance.now(), 'Preparing 1:1 WYSIWYG 35mm WebGL buffer...');
+
+      const oW = window.innerWidth, oH = window.innerHeight, oPR = renderer.getPixelRatio(), oFov = camera.fov;
+      try {
+        applyExposure();
+        renderer.setPixelRatio(1); renderer.setSize(tw, th, false);
+        camera.aspect = tw / th; camera.fov = computeFov(camera.aspect); camera.updateProjectionMatrix();
+
+        let res = null;
+        try { res = await runWebCodecs(tw, th, exp.fps, exp.dur, p.bps); }
+        catch (err) {
+          if (err && err.message === 'CANCELLED') throw err;
+          showToast('Switching to MediaRecorder fallback...');
+          res = await runMediaRec(tw, th, exp.fps, exp.dur, p.bps);
+        }
+
+        if (exp.blobUrl) URL.revokeObjectURL(exp.blobUrl);
+        exp.blobUrl = URL.createObjectURL(res.blob); exp.blob = res.blob;
+        exp.filename = `million-dollar-noir-${p.tag}-${exp.fps}fps-${Date.now()}.${res.ext}`;
+
+        const mb = (res.blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('exp-res-meta').textContent = `${mb} MB · ${tw}×${th} · ${exp.fps}fps · ${res.ext.toUpperCase()}`;
+        const vid = document.getElementById('exp-video'); vid.src = exp.blobUrl; vid.load(); vid.play().catch(() => {});
+
+        const shBtn = document.getElementById('btn-sh-mp4');
+        let canSh = false;
+        try {
+          const f = new File([res.blob], exp.filename, { type: res.blob.type });
+          canSh = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] });
+        } catch (_) {}
+        shBtn.style.display = canSh ? 'block' : 'none';
+
+        setExpView('res');
+        showToast(`Export ready (${mb} MB via ${res.engine})`);
+      } catch (err) {
+        showToast(err && err.message === 'CANCELLED' ? 'Export cancelled' : `Export error: ${err?.message || 'Failed'}`);
+        setExpView('cfg');
+      } finally {
+        renderer.setPixelRatio(oPR); renderer.setSize(oW, oH, false);
+        camera.aspect = oW / oH; camera.fov = oFov; camera.updateProjectionMatrix();
+        isExporting = false; lastTime = performance.now();
+      }
+    };
+
+    document.getElementById('btn-cancel-exp').onclick = () => { exp.cancelled = true; };
+    document.getElementById('btn-dl-mp4').onclick = () => {
+      if (!exp.blobUrl) return;
+      const a = document.createElement('a'); a.href = exp.blobUrl; a.download = exp.filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    };
+    document.getElementById('btn-sh-mp4').onclick = async () => {
+      if (!exp.blob) return;
+      try { const f = new File([exp.blob], exp.filename, { type: exp.blob.type }); await navigator.share({ files: [f], title: 'MILLION DOLLAR NOIR' }); } catch (_) {}
+    };
+
+    // =========================================================================
+    // 13. RESIZE & MAIN 60FPS LOOP
+    // =========================================================================
+    function syncOverlaySize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      overlayCanvas.width = Math.round(window.innerWidth * dpr);
+      overlayCanvas.height = Math.round(window.innerHeight * dpr);
+    }
+    syncOverlaySize();
+
+    window.addEventListener('resize', () => {
+      if (isExporting) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h; camera.fov = computeFov(camera.aspect); camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0));
+      renderer.setSize(w, h);
+      syncOverlaySize();
+    });
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (isExporting) return;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (appMode === 'cinema' && isPlaying) {
+        timelineTime = (timelineTime + dt) % totalDur;
+      }
+      updateNoirAtTime(timelineTime, isPlaying ? dt : 0);
+    }
+
+    window.onload = () => {
+      lastTime = performance.now();
+      updateNoirAtTime(0, 0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

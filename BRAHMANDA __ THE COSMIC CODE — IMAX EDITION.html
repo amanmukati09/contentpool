@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BRAHMANDA // THE COSMIC CODE — IMAX EDITION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #020308;
+      --gold: #d6b268;
+      --cyan: #58c4dd;
+      --violet: #9e8ce6;
+      --glass: rgba(5, 8, 16, 0.78);
+      --glass-strong: rgba(4, 6, 13, 0.95);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef2f7;
+      --muted: rgba(214, 224, 240, 0.62);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: none;
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    input[type="text"] { user-select: text; -webkit-user-select: text; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(125%);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 84px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-el { transition: opacity 0.28s ease, transform 0.28s ease; }
+    .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: translateY(-8px); }
+    .hud-hidden-b { opacity: 0 !important; pointer-events: none !important; transform: translate(-50%, 14px) !important; }
+
+    /* Cinema Scale Odometer */
+    #scale-caption {
+      position: fixed;
+      left: 50%;
+      bottom: calc(104px + var(--safe-b));
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      text-align: center;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(2, 3, 8, 0.72);
+      border: 1px solid rgba(214, 178, 104, 0.30);
+      transition: bottom 0.3s ease, opacity 0.3s ease;
+      max-width: 92vw;
+    }
+    body.hud-collapsed #scale-caption { bottom: calc(28px + var(--safe-b)); }
+    #scale-caption-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(10px, 1.7vw, 12.5px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #e6dcc6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #scale-caption-txt span { color: var(--gold); }
+
+    /* Top Bar */
+    #top-bar {
+      position: fixed;
+      top: calc(8px + var(--safe-t));
+      left: calc(8px + var(--safe-l));
+      right: calc(8px + var(--safe-r));
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(214, 178, 104, 0.7);
+    }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--gold); }
+
+    .bright-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .bright-pill b { color: var(--gold); min-width: 30px; text-align: right; }
+    .bright-pill input { width: 64px; }
+
+    .pill-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .pill-btn:active { transform: scale(0.94); }
+    .pill-btn:hover { border-color: rgba(214, 178, 104, 0.55); }
+    .pill-export {
+      background: linear-gradient(135deg, #cfa858, #4ea8c4);
+      color: #020308;
+      border: none;
+      font-weight: 800;
+    }
+
+    @media (max-width: 680px) {
+      .hide-sm { display: none !important; }
+      .brand-title { font-size: 10px; letter-spacing: 0.1em; }
+      .pill-btn { padding: 6px 8px; font-size: 9.5px; }
+      .bright-pill { padding: 4px 8px; font-size: 9.5px; }
+      .bright-pill input { width: 52px; }
+    }
+
+    /* Words Customizer Drawer */
+    #words-drawer {
+      position: fixed;
+      top: calc(54px + var(--safe-t));
+      right: calc(10px + var(--safe-r));
+      z-index: 30;
+      width: min(345px, calc(100vw - 20px));
+      max-height: calc(100dvh - 165px);
+      overflow-y: auto;
+      touch-action: pan-y;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #words-drawer.closed { opacity: 0; pointer-events: none; transform: translateX(16px); }
+    .sec-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .preset-btn {
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.84);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .preset-btn.active { background: rgba(214, 178, 104, 0.22); border-color: var(--gold); color: #fff; }
+    .field-input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.52);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--gold); }
+
+    /* Bottom Cinema Timeline Dock */
+    #bottom-dock {
+      position: fixed;
+      bottom: calc(10px + var(--safe-b));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(810px, calc(100vw - 16px));
+      border-radius: 18px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .scrub-row { display: flex; align-items: center; gap: 7px; }
+    .ctrl-sm {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(214, 178, 104, 0.42);
+      background: rgba(214, 178, 104, 0.14);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .time-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    .stage-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stage-pills::-webkit-scrollbar { display: none; }
+    .st-pill {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .st-pill.active {
+      background: rgba(214, 178, 104, 0.22);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* Export Studio Modal */
+    #export-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 3, 8, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #export-backdrop.open { display: flex; }
+    .export-modal {
+      width: 100%;
+      max-width: 495px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+    .export-title { font-family: 'Cinzel', serif; font-size: 15px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold); }
+    .export-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .close-x { width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #fff; cursor: pointer; font-size: 14px; }
+
+    .opt-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .opt-btn.active { background: rgba(214, 178, 104, 0.22); border-color: var(--gold); color: #fff; }
+    .opt-btn .sub { display: block; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+
+    .warn-box {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      border: 1px solid rgba(255, 80, 90, 0.5);
+      background: rgba(255, 80, 90, 0.14);
+      color: #fecdd3;
+    }
+    .warn-box.show { display: block; }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .toggle-pill input { width: 17px; height: 17px; accent-color: var(--gold); cursor: pointer; flex-shrink: 0; }
+
+    .cta-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #cfa858, #4ea8c4);
+      color: #020308;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .cta-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .prog-track { width: 100%; height: 11px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--cyan)); transition: width 0.12s linear; }
+    .video-box { width: 100%; max-height: 38dvh; border-radius: 13px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,0.14); display: flex; justify-content: center; align-items: center; }
+    .video-box video { max-width: 100%; max-height: 38dvh; object-fit: contain; }
+
+    #toast {
+      position: fixed;
+      top: calc(58px + var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #fff;
+      border-color: rgba(214, 178, 104, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- Live Scale Odometer -->
+  <div id="scale-caption">
+    <div id="scale-caption-txt"><span>STAGE 1/8</span> · BHARAT, EARTH · 10³ km</div>
+  </div>
+
+  <!-- Top Bar -->
+  <header id="top-bar" class="hud-el">
+    <div class="top-left">
+      <div class="glass brand-pill">
+        <span class="brand-dot"></span>
+        <span class="brand-title">BRAHMANDA // <span>COSMIC CODE</span></span>
+      </div>
+      <div class="glass bright-pill" title="Calibrated Low-Glare Exposure (Default 80% = 0.78)">
+        <span>BRIGHTNESS</span>
+        <input type="range" id="rng-bright" min="40" max="110" step="1" value="80" />
+        <b id="val-bright">80%</b>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button class="glass pill-btn" id="btn-words">✎ <span class="hide-sm">WORDS</span></button>
+      <button class="glass pill-btn" id="btn-audio" title="Toggle Spatial Cinema Score">🔇</button>
+      <button class="glass pill-btn" id="btn-hide" title="Hide HUD (H) — Double-tap canvas to restore">👁</button>
+      <button class="pill-btn pill-export" id="btn-export">EXPORT 4K</button>
+    </div>
+  </header>
+
+  <!-- Live Typography Customizer Drawer -->
+  <aside id="words-drawer" class="glass hud-el closed">
+    <div>
+      <div class="sec-title">Typographic Presets</div>
+      <div class="grid-3">
+        <button class="preset-btn active" data-pre="bharat">Cosmic Bharat</button>
+        <button class="preset-btn" data-pre="nullshader">Null Shader</button>
+        <button class="preset-btn" data-pre="science">Astrophysics</button>
+      </div>
+    </div>
+    <div>
+      <div class="sec-title">Earth / Bharat Code Ribbon</div>
+      <input class="field-input" id="in-earth" type="text" value='const origin = "BHARAT"; earth.simulate(true);' />
+    </div>
+    <div>
+      <div class="sec-title">Heliopause Cosmic Wall Banner</div>
+      <input class="field-input" id="in-wall" type="text" value="HELIOPAUSE · 120 AU · VOYAGER 1 · OORT CLOUD BARRIER · INTERSTELLAR WALL · boundary.transcend()" />
+    </div>
+    <div>
+      <div class="sec-title">Brahmanda Multiverse Ribbon</div>
+      <input class="field-input" id="in-multi" type="text" value="BRAHMANDA · ANANTA · INFINITE UNIVERSES · BEYOND SPACETIME · QUANTUM FOAM · while(eternity) { render(cosmos); } · ∞" />
+    </div>
+    <button class="cta-btn" id="btn-apply-words" style="padding:9px;">Rebuild 3D Word Ribbons</button>
+  </aside>
+
+  <!-- Bottom Cinema Timeline Dock -->
+  <footer id="bottom-dock" class="glass hud-el">
+    <div class="scrub-row">
+      <button class="ctrl-sm" id="btn-play" title="Play / Pause (Space)">⏸</button>
+      <button class="ctrl-sm" id="btn-dir" title="Toggle Zoom Out / Zoom In">OUT</button>
+      <button class="ctrl-sm" id="btn-spd" title="Playback Speed">1×</button>
+      <input type="range" id="rng-scrub" min="0" max="64" step="0.05" value="0" />
+      <span class="time-txt" id="time-txt">00:00 / 01:04</span>
+    </div>
+    <div class="stage-pills" id="stage-pills">
+      <button class="st-pill active" data-st="0">1. INDIA</button>
+      <button class="st-pill" data-st="8">2. ORBIT</button>
+      <button class="st-pill" data-st="16">3. SOLAR</button>
+      <button class="st-pill" data-st="25">4. WALL</button>
+      <button class="st-pill" data-st="33">5. GALAXY &amp; BH</button>
+      <button class="st-pill" data-st="43">6. COSMIC WEB</button>
+      <button class="st-pill" data-st="51">7. UNIVERSE</button>
+      <button class="st-pill" data-st="58">8. BRAHMANDA ∞</button>
+    </div>
+  </footer>
+
+  <!-- Built-In 1:1 WYSIWYG 4K MP4 Export Studio -->
+  <div id="export-backdrop">
+    <div class="glass-strong export-modal">
+      <div class="export-header">
+        <div>
+          <div class="export-title">4K WYSIWYG EXPORT STUDIO</div>
+          <div class="export-sub">1:1 EXPOSURE PARITY · ZERO GLARE · WEBCODECS MP4</div>
+        </div>
+        <button class="close-x" id="btn-close-export">✕</button>
+      </div>
+
+      <!-- VIEW 1: CONFIG -->
+      <div id="exp-cfg" style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);">
+          <span id="cap-eng" style="color:#34d399;">Checking encoder...</span>
+          <span id="cap-gpu" style="color:var(--muted);">Max GL: --</span>
+        </div>
+
+        <div>
+          <div class="sec-title">Aspect &amp; Resolution</div>
+          <div class="grid-2">
+            <button class="opt-btn" data-ep="reels_1080">9:16 Reels<span class="sub">1080×1920</span></button>
+            <button class="opt-btn" data-ep="x_1080">16:9 Cinema<span class="sub">1920×1080</span></button>
+            <button class="opt-btn" data-ep="x_4k">4K UHD<span class="sub">3840×2160</span></button>
+            <button class="opt-btn" data-ep="square_1080">1:1 Square<span class="sub">1080×1080</span></button>
+          </div>
+        </div>
+
+        <div id="exp-warn" class="warn-box"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="sec-title">Frame Rate</div>
+            <div class="grid-2">
+              <button class="opt-btn" data-efps="30" style="text-align:center;">30 fps</button>
+              <button class="opt-btn active" data-efps="60" style="text-align:center;">60 fps</button>
+            </div>
+          </div>
+          <div>
+            <div class="sec-title">Duration</div>
+            <div class="grid-3">
+              <button class="opt-btn" data-edur="16" style="text-align:center;">16s</button>
+              <button class="opt-btn" data-edur="32" style="text-align:center;">32s</button>
+              <button class="opt-btn active" data-edur="64" style="text-align:center;">64s</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="toggle-pill">
+          <div>
+            <div style="font-weight:700;color:#fff;">Burn Subtle Cinema Scale Caption</div>
+            <div style="font-size:9.5px;color:var(--muted);">Bakes "STAGE X/8 · SCALE" cleanly at bottom of exported MP4.</div>
+          </div>
+          <input type="checkbox" id="chk-burn-scale" checked />
+        </label>
+
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);">
+          <span id="exp-sum-f">3840 frames · Exposure 80%</span>
+          <span id="exp-sum-mb">Est. ~75–115 MB</span>
+        </div>
+
+        <button class="cta-btn" id="btn-start-export">Start Deterministic Export</button>
+      </div>
+
+      <!-- VIEW 2: PROGRESS -->
+      <div id="exp-prog" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Rendering Brahmanda IMAX...</span>
+          <span id="exp-eng-tag" class="font-mono" style="font-size:10px;color:var(--gold);">WebCodecs H.264 MP4</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="exp-bar"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;">
+          <span id="exp-f-txt">Frame 0 / 3840</span>
+          <span id="exp-pct-txt" style="color:var(--gold);font-weight:700;">0%</span>
+          <span id="exp-eta-txt" style="color:var(--muted);">ETA --</span>
+        </div>
+        <div id="exp-sub-txt" class="font-mono" style="font-size:10px;color:var(--muted);text-align:center;">Encoding frames deterministically...</div>
+        <button class="opt-btn" id="btn-cancel-exp" style="text-align:center;border-color:rgba(255,80,90,0.5);color:#fecdd3;">Cancel Export &amp; Restore</button>
+      </div>
+
+      <!-- VIEW 3: RESULT -->
+      <div id="exp-res" style="display:none;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;color:#34d399;">Render Complete</span>
+          <span id="exp-res-meta" class="font-mono" style="font-size:10px;color:var(--muted);">-- MB</span>
+        </div>
+        <div class="video-box"><video id="exp-video" controls playsinline muted autoplay loop></video></div>
+        <div class="grid-2">
+          <button class="cta-btn" id="btn-dl-mp4">Download Video</button>
+          <button class="opt-btn" id="btn-sh-mp4" style="display:none;text-align:center;border-color:var(--gold);color:#fff;">Share / Save</button>
+        </div>
+        <button class="opt-btn" id="btn-exp-again" style="text-align:center;">← Render Another Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="glass">Ready</div>
+
+  <!-- =========================================================================
+       THREE.JS 0.170.0 — BRAHMANDA // THE COSMIC CODE (IMAX GLSL EDITION)
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. RENDERER, CALIBRATED LOW-GLARE EXPOSURE & SCENE
+    // =========================================================================
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const TOTAL_DUR = 64.0;
+    const BAND_W = isMobile ? 2048 : 4096;
+
+    function computeAdaptiveFov(aspect) {
+      const base = 45;
+      if (aspect >= 1.15) return base;
+      const rad = THREE.MathUtils.degToRad(base);
+      const scaled = 2 * Math.atan(Math.tan(rad / 2) / Math.pow(Math.max(aspect, 0.45), 0.54));
+      return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(scaled), 45, 72);
+    }
+
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#020308');
+
+    const camera = new THREE.PerspectiveCamera(
+      computeAdaptiveFov(window.innerWidth / window.innerHeight),
+      window.innerWidth / window.innerHeight, 0.05, 520
+    );
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    const liveDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
+    renderer.setPixelRatio(liveDpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+    let brightnessPct = 80; // Default 80% (-20% glare) -> exposure 0.78
+    function applyExposure() {
+      renderer.toneMappingExposure = 0.78 * (brightnessPct / 80);
+    }
+    applyExposure();
+    wrap.appendChild(renderer.domElement);
+
+    const MAX_ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+    const glCtx = renderer.getContext();
+    const MAX_SAFE_W = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[0],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+    const MAX_SAFE_H = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[1],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+
+    scene.add(new THREE.AmbientLight('#7a94b8', 0.42));
+    const keyLight = new THREE.DirectionalLight('#fff2db', 1.25);
+    keyLight.position.set(14, 9, 20);
+    scene.add(keyLight);
+
+    // =========================================================================
+    // 2. CRISP HIGH-DPI CURVED 3D TYPOGRAPHY & GLOW SPRITE FACTORIES
+    // =========================================================================
+    const WORD_PRESETS = {
+      bharat: {
+        earth: 'const origin = "BHARAT"; earth.simulate(true);',
+        wall: 'HELIOPAUSE · 120 AU · VOYAGER 1 · OORT CLOUD BARRIER · INTERSTELLAR WALL · boundary.transcend()',
+        multi: 'BRAHMANDA · ANANTA · INFINITE UNIVERSES · BEYOND SPACETIME · QUANTUM FOAM · while(eternity) { render(cosmos); } · ∞'
+      },
+      nullshader: {
+        earth: 'const lab = "NULL SHADER"; shader.compile("BHARAT");',
+        wall: 'NULL SHADER HORIZON · 120 AU · SINGLE HTML FILE · WebGL 4K · boundary.transcend()',
+        multi: 'NULL SHADER // MULTIVERSE · INFINITE INSTANCES · while(true) { render(reality); } · ∞'
+      },
+      science: {
+        earth: 'LAT 22.7°N LON 75.8°E · BIOSPHERE · R_EARTH = 6,371 KM',
+        wall: 'HELIOPAUSE · 120 AU · TERMINATION SHOCK · OORT CLOUD · 100,000 AU',
+        multi: 'ETERNAL INFLATION · QUANTUM MULTIVERSE · CALABI-YAU MANIFOLD · ∞'
+      }
+    };
+    let customWords = { ...WORD_PRESETS.bharat };
+
+    // Soft luminance-capped radial glow sprite (no blinding white-out!)
+    function makeSoftGlowSprite(r, g, b, maxAlpha = 0.48, scale = 8) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
+      grad.addColorStop(0.0, `rgba(${r},${g},${b},${maxAlpha})`);
+      grad.addColorStop(0.35, `rgba(${r},${g},${b},${maxAlpha * 0.42})`);
+      grad.addColorStop(0.7, `rgba(${r},${g},${b},${maxAlpha * 0.1})`);
+      grad.addColorStop(1.0, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      sp.scale.set(scale, scale, 1);
+      return sp;
+    }
+
+    // Crisp 4K Curved Text Ribbon Texture (NormalBlending + Obsidian Outline)
+    function makeRibbonTexture(text, color = '#e6d3a3', font = '600 72px "JetBrains Mono", monospace', borderCol = 'rgba(214, 178, 104, 0.35)') {
+      const W = BAND_W, H = 256;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      // Subtle precision astrolabe hairlines
+      ctx.fillStyle = borderCol;
+      ctx.fillRect(0, 22, W, 3);
+      ctx.fillRect(0, H - 25, W, 3);
+
+      // Tick marks along top/bottom
+      for (let x = 0; x < W; x += 64) {
+        ctx.fillRect(x, 22, 2, x % 256 === 0 ? 14 : 7);
+        ctx.fillRect(x, H - (x % 256 === 0 ? 36 : 29), 2, x % 256 === 0 ? 14 : 7);
+      }
+
+      const scale = W / 4096;
+      ctx.font = font.replace(/(\d+)px/, (_, n) => `${Math.round(Number(n) * scale)}px`);
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(8, Math.round(16 * scale));
+      ctx.strokeStyle = 'rgba(2, 4, 10, 0.96)';
+      ctx.fillStyle = color;
+
+      const chunk = text + '   ·   ';
+      const cw = Math.max(220 * scale, ctx.measureText(chunk).width);
+      for (let x = 24; x < W + cw; x += cw) {
+        ctx.strokeText(chunk, x, H * 0.5);
+        ctx.fillText(chunk, x, H * 0.5);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.anisotropy = MAX_ANISO;
+      return tex;
+    }
+
+    function makeCurvedRibbon(radius, height, text, color, font, borderCol) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: makeRibbonTexture(text, color, font, borderCol),
+        transparent: true,
+        opacity: 0.94,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.NormalBlending
+      });
+      return new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 112, 1, true), mat);
+    }
+
+    function makeLabelSprite(title, sub = '', color = '#e6d3a3', sx = 3.2, sy = 0.88) {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 280;
+      const ctx = c.getContext('2d');
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+
+      ctx.font = '700 66px "Space Grotesk", sans-serif';
+      ctx.lineWidth = 15; ctx.strokeStyle = 'rgba(2, 4, 10, 0.96)';
+      ctx.strokeText(title, 512, sub ? 102 : 140);
+      ctx.fillStyle = color;
+      ctx.fillText(title, 512, sub ? 102 : 140);
+
+      if (sub) {
+        ctx.font = '600 36px "JetBrains Mono", monospace';
+        ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(2, 4, 10, 0.96)';
+        ctx.strokeText(sub, 512, 188);
+        ctx.fillStyle = '#9ac6db';
+        ctx.fillText(sub, 512, 188);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: tex, transparent: true, depthWrite: false, blending: THREE.NormalBlending
+      }));
+      sp.scale.set(sx, sy, 1);
+      return sp;
+    }
+
+    // =========================================================================
+    // 3. DEEP COSMIC STARFIELD (LUMINANCE-CAPPED)
+    // =========================================================================
+    {
+      const count = isMobile ? 2200 : 4500;
+      const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const r = 110 + Math.random() * 260, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        pos[i * 3 + 1] = r * Math.cos(ph);
+        pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        const lum = 0.22 + Math.random() * 0.40;
+        const tint = Math.random();
+        col[i * 3] = lum * (tint > 0.7 ? 1.0 : 0.84);
+        col[i * 3 + 1] = lum * 0.90;
+        col[i * 3 + 2] = lum * (tint < 0.3 ? 1.0 : 0.82);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.6, vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false })));
+    }
+
+    // =========================================================================
+    // 4. STAGE 1 & 2: PHOTOREALISTIC GLSL EARTH (VECTOR INDIA) + LUNAR ORBIT
+    // =========================================================================
+    const earthStageGroup = new THREE.Group();
+    scene.add(earthStageGroup);
+
+    function lonLatToXY(lon, lat, W, H) { return [((lon + 180) / 360) * W, ((90 - lat) / 180) * H]; }
+    function drawPoly(ctx, coords, W, H, fill, stroke = null, lw = 1) {
+      ctx.beginPath();
+      coords.forEach(([lon, lat], i) => {
+        const [x, y] = lonLatToXY(lon, lat, W, H);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    // Generates 3 synchronized high-DPI maps: Day Albedo+Labels, Specular Ocean Mask, Night City Lights
+    function createEarthMaps() {
+      const W = isMobile ? 2048 : 4096, H = W / 2;
+      const cDay = document.createElement('canvas'); cDay.width = W; cDay.height = H;
+      const ctx = cDay.getContext('2d');
+
+      const cSpec = document.createElement('canvas'); cSpec.width = W / 2; cSpec.height = H / 2;
+      const sCtx = cSpec.getContext('2d');
+      sCtx.fillStyle = '#ffffff'; sCtx.fillRect(0, 0, W / 2, H / 2); // Oceans are specular
+
+      const cNight = document.createElement('canvas'); cNight.width = W / 2; cNight.height = H / 2;
+      const nCtx = cNight.getContext('2d');
+      nCtx.fillStyle = '#000000'; nCtx.fillRect(0, 0, W / 2, H / 2);
+
+      // Deep realistic sapphire-to-abyssal ocean gradient
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+      oceanGrad.addColorStop(0.0, '#071b33');
+      oceanGrad.addColorStop(0.45, '#083159');
+      oceanGrad.addColorStop(0.65, '#072a4f');
+      oceanGrad.addColorStop(1.0, '#041226');
+      ctx.fillStyle = oceanGrad; ctx.fillRect(0, 0, W, H);
+
+      // Subtle bathymetric ocean texture & coordinate grid
+      ctx.strokeStyle = 'rgba(88, 196, 221, 0.08)'; ctx.lineWidth = Math.max(1, W / 2048);
+      for (let lon = -180; lon <= 180; lon += 15) { const [x] = lonLatToXY(lon, 0, W, H); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let lat = -75; lat <= 75; lat += 15) { const [, y] = lonLatToXY(0, lat, W, H); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      const continents = [
+        { p: [[28,70],[60,72],[105,74],[142,68],[160,60],[140,44],[122,38],[121,23],[108,16],[100,12],[97,22],[89,23],[78,35],[66,36],[60,26],[48,30],[36,37],[26,40],[10,45],[-9,39],[-5,48],[12,58]], c: '#1a382c', s: '#2d5746' },
+        { p: [[35,31],[48,30],[59,22],[53,15],[43,13],[38,22]], c: '#544a34', s: '#6e6248' },
+        { p: [[-17,15],[-6,36],[11,37],[32,31],[43,12],[51,11],[41,-4],[35,-24],[20,-35],[13,-18],[9,4],[-8,5]], c: '#2d4532', s: '#4b6349' },
+        { p: [[114,-22],[130,-12],[143,-11],[153,-27],[147,-38],[131,-32],[115,-34]], c: '#59472e', s: '#756042' },
+        { p: [[-165,65],[-130,70],[-85,68],[-55,50],[-80,25],[-98,18],[-110,24],[-125,48]], c: '#1a382c', s: '#2c5443' },
+        { p: [[-80,10],[-62,10],[-35,-6],[-48,-28],[-68,-54],[-74,-42],[-81,-5]], c: '#1d4231', s: '#31634a' }
+      ];
+      continents.forEach(ct => {
+        drawPoly(ctx, ct.p, W, H, ct.c, ct.s, W / 1600);
+        drawPoly(sCtx, ct.p, W / 2, H / 2, '#000000'); // Land is matte
+      });
+
+      // High-Precision Vector Silhouette of India (Bharat) + Sri Lanka + Andaman
+      const indiaPoly = [
+        [74.4,37.0],[76.8,36.2],[78.6,35.4],[79.8,32.8],[81.0,30.2],[80.2,28.8],[83.8,27.6],[88.2,27.8],[89.0,26.8],
+        [91.8,27.6],[96.4,28.4],[97.3,27.0],[94.9,24.8],[93.2,22.2],[91.8,23.6],[90.0,25.4],[88.8,22.0],
+        [87.0,21.4],[85.2,19.6],[83.2,17.6],[80.3,15.2],[80.2,13.0],[79.8,10.2],[77.55,8.08],
+        [76.2,10.0],[74.8,13.0],[73.8,15.6],[72.8,19.0],[72.6,21.6],[70.2,20.8],[68.8,22.4],
+        [69.0,23.8],[71.0,24.6],[70.2,26.9],[73.8,29.8],[74.8,32.2],[73.6,34.6]
+      ];
+      // Shallow turquoise coastal shelf around India
+      drawPoly(ctx, indiaPoly, W, H, null, 'rgba(38, 158, 204, 0.55)', W / 170);
+      const [ix1, iy1] = lonLatToXY(78, 37, W, H), [ix2, iy2] = lonLatToXY(78, 8, W, H);
+      const indGrad = ctx.createLinearGradient(ix1, iy1, ix2, iy2);
+      indGrad.addColorStop(0.0, '#7c8f9c');
+      indGrad.addColorStop(0.22, '#3d6346');
+      indGrad.addColorStop(0.55, '#2d5c3e');
+      indGrad.addColorStop(0.82, '#385c3a');
+      indGrad.addColorStop(1.0, '#1e4f36');
+      drawPoly(ctx, indiaPoly, W, H, indGrad, '#d6b268', W / 820);
+      drawPoly(sCtx, indiaPoly, W / 2, H / 2, '#000000');
+
+      // Snow-capped Himalayan Ridge
+      drawPoly(ctx, [[74.4,36.2],[78.4,35.0],[80.6,31.2],[88.2,27.8],[86.2,28.5],[78.6,33.2]], W, H, 'rgba(225, 236, 245, 0.68)');
+      // Delicate glowing cyan Ganga & Narmada river lines
+      ctx.strokeStyle = 'rgba(88, 196, 221, 0.65)'; ctx.lineWidth = W / 1200;
+      ctx.beginPath();
+      [[78.5,30.5],[80.5,26.8],[83.0,25.4],[86.5,25.2],[88.4,22.4]].forEach(([lo, la], i) => { const [x, y] = lonLatToXY(lo, la, W, H); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+      ctx.stroke();
+
+      // Sri Lanka & Andaman Islands
+      drawPoly(ctx, [[80.0,9.8],[81.8,7.6],[80.6,5.9],[79.8,7.2]], W, H, '#255238', '#d6b268', W / 1300);
+      drawPoly(sCtx, [[80.0,9.8],[81.8,7.6],[80.6,5.9],[79.8,7.2]], W / 2, H / 2, '#000000');
+
+      // Golden City Light Constellations (on both Day subtle dots & Night Lights map)
+      const cities = [
+        [77.2,28.6,1.3],[75.8,22.7,1.2],[72.9,19.0,1.4],[77.6,12.9,1.3],
+        [78.5,17.4,1.1],[88.4,22.6,1.2],[80.2,13.1,1.1],[73.8,18.5,0.9],
+        [72.6,23.0,1.0],[75.8,26.9,0.9],[55.3,25.2,1.0],[103.8,1.3,1.0]
+      ];
+      cities.forEach(([lo, la, sz]) => {
+        const [x, y] = lonLatToXY(lo, la, W, H);
+        ctx.fillStyle = 'rgba(242, 206, 122, 0.85)';
+        ctx.beginPath(); ctx.arc(x, y, (W / 720) * sz, 0, Math.PI * 2); ctx.fill();
+
+        const [nx, ny] = lonLatToXY(lo, la, W / 2, H / 2);
+        const ng = nCtx.createRadialGradient(nx, ny, 0.5, nx, ny, (W / 240) * sz);
+        ng.addColorStop(0, 'rgba(255, 210, 120, 1.0)');
+        ng.addColorStop(0.4, 'rgba(220, 150, 60, 0.45)');
+        ng.addColorStop(1, 'rgba(0,0,0,0)');
+        nCtx.fillStyle = ng; nCtx.beginPath(); nCtx.arc(nx, ny, (W / 240) * sz, 0, Math.PI * 2); nCtx.fill();
+      });
+
+      // Crisp Dark-Outlined Cartographic & Code Typography
+      function stamp(lon, lat, str, sz, col, fam = '"Space Grotesk", sans-serif', wt = '700') {
+        const [x, y] = lonLatToXY(lon, lat, W, H), sc = W / 2048;
+        ctx.font = `${wt} ${Math.round(sz * sc)}px ${fam}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        ctx.lineWidth = Math.max(3, 5.0 * sc); ctx.strokeStyle = 'rgba(2, 4, 10, 0.96)';
+        ctx.strokeText(str, x, y); ctx.fillStyle = col; ctx.fillText(str, x, y);
+      }
+      stamp(79.2, 23.6, 'BHARAT · INDIA', 22, '#f2da9c', '"Cinzel", serif', '800');
+      stamp(83.2, 29.4, 'HIMALAYAS', 11, '#e6eef5');
+      stamp(77.2, 28.6, '• DELHI', 10, '#e8d8b0', '"JetBrains Mono", monospace');
+      stamp(75.8, 22.7, '• INDORE', 10.5, '#7de2f4', '"JetBrains Mono", monospace');
+      stamp(72.9, 19.0, 'MUMBAI •', 10, '#e8d8b0', '"JetBrains Mono", monospace');
+      stamp(77.6, 12.9, '• BENGALURU', 10, '#7de2f4', '"JetBrains Mono", monospace');
+      stamp(65.5, 16.0, 'ARABIAN SEA', 14, '#7cc0dc', '"Cinzel", serif', '700');
+      stamp(89.5, 15.0, 'BAY OF BENGAL', 14, '#7cc0dc', '"Cinzel", serif', '700');
+      stamp(78.5, -2.5, 'INDIAN OCEAN', 18, '#68b0cf', '"Cinzel", serif', '700');
+      stamp(78.5, 2.5, customWords.earth, 13, '#88d4ab', '"JetBrains Mono", monospace', '600');
+
+      const dayTex = new THREE.CanvasTexture(cDay); dayTex.colorSpace = THREE.SRGBColorSpace; dayTex.anisotropy = MAX_ANISO;
+      const specTex = new THREE.CanvasTexture(cSpec);
+      const nightTex = new THREE.CanvasTexture(cNight); nightTex.colorSpace = THREE.SRGBColorSpace;
+      return { dayTex, specTex, nightTex };
+    }
+
+    let earthMaps = createEarthMaps();
+
+    // Custom GLSL Photorealistic Earth Shader (Day/Twilight Terminator + Specular Ocean + Night City Lights + Fresnel Rim)
+    const earthShaderMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uDayMap: { value: earthMaps.dayTex },
+        uSpecMap: { value: earthMaps.specTex },
+        uNightMap: { value: earthMaps.nightTex },
+        uSunDir: { value: new THREE.Vector3(0.55, 0.32, 0.77).normalize() }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uDayMap;
+        uniform sampler2D uSpecMap;
+        uniform sampler2D uNightMap;
+        uniform vec3 uSunDir;
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        void main() {
+          vec3 N = normalize(vNormalW);
+          vec3 V = normalize(vViewDir);
+          vec3 L = normalize(uSunDir);
+
+          vec3 dayCol = texture2D(uDayMap, vUv).rgb;
+          float specMask = texture2D(uSpecMap, vUv).r;
+          vec3 nightLights = texture2D(uNightMap, vUv).rgb;
+
+          float ndl = dot(N, L);
+          float diffuse = smoothstep(-0.22, 0.45, ndl);
+
+          // Sunlit ocean specular sheen (controlled, never blinding)
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), 36.0) * specMask * max(ndl, 0.0) * 0.42;
+
+          // Subtle Rayleigh blue atmospheric Fresnel scatter on limb
+          float fres = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+          vec3 atmo = vec3(0.18, 0.56, 0.92) * fres * (0.28 + 0.45 * diffuse);
+
+          // Blend day side with twilight/night city lights
+          vec3 lit = dayCol * (0.22 + 0.85 * diffuse) + vec3(0.65, 0.85, 1.0) * spec;
+          vec3 night = dayCol * 0.14 + nightLights * 1.35 * (1.0 - smoothstep(-0.18, 0.25, ndl));
+          vec3 finalCol = mix(night, lit, diffuse) + atmo;
+          gl_FragColor = vec4(finalCol, 1.0);
+        }
+      `
+    });
+
+    const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(4.0, 80, 60), earthShaderMat);
+    const INDIA_LON_RAD = THREE.MathUtils.degToRad(78.5);
+    const INDIA_LAT_RAD = THREE.MathUtils.degToRad(21.0);
+    earthMesh.rotation.y = -Math.PI / 2 - INDIA_LON_RAD;
+    earthMesh.rotation.x = INDIA_LAT_RAD;
+    earthStageGroup.add(earthMesh);
+
+    // Rotating Procedural Swirling Cloud Shell
+    function createCloudTexture() {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+      const ctx = c.getContext('2d');
+      for (let i = 0; i < 95; i++) {
+        const x = Math.random() * 1024, y = 45 + Math.random() * 422, rx = 24 + Math.random() * 68, ry = 6 + Math.random() * 16;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+        g.addColorStop(0, 'rgba(218, 234, 248, 0.18)'); g.addColorStop(1, 'rgba(218, 234, 248, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, (Math.random() - 0.5) * 0.4, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
+    const cloudMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(4.07, 56, 40),
+      new THREE.MeshBasicMaterial({ map: createCloudTexture(), transparent: true, opacity: 0.62, depthWrite: false })
+    );
+    earthStageGroup.add(cloudMesh);
+
+    // Stage 2: Concentric Precision Astrolabe Orbital Text Rings + Satellites + Cratered Moon
+    const leoRing1 = makeCurvedRibbon(5.35, 0.46, 'KARMAN LINE 100 KM · LOW EARTH ORBIT · 7.66 KM/S · PALE BLUE DOT', '#a8d8eb');
+    leoRing1.rotation.set(0.24, 0, 0.08);
+    leoRing1.material.opacity = 0;
+    earthStageGroup.add(leoRing1);
+
+    const leoRing2 = makeCurvedRibbon(6.4, 0.42, 'GRAVITY 9.81 m/s² · BIOSPHERE · const home = earth.orbit();', '#e6d3a3');
+    leoRing2.rotation.set(-0.32, 0.4, -0.15);
+    leoRing2.material.opacity = 0;
+    earthStageGroup.add(leoRing2);
+
+    // Orbiting Golden Satellites
+    const satGroup = new THREE.Group();
+    const sat1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: '#e8c47a' }));
+    sat1.position.set(5.35, 0, 0);
+    satGroup.add(sat1);
+    earthStageGroup.add(satGroup);
+
+    // Cratered Moon (Luna)
+    const moonGroup = new THREE.Group();
+    function createMoonTex() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#8b95a3'; ctx.fillRect(0, 0, 512, 256);
+      for (let i = 0; i < 120; i++) {
+        const r = 3 + Math.random() * 14;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(60, 68, 80, 0.42)' : 'rgba(170, 180, 195, 0.28)';
+        ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 256, r, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
+    moonGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.95, 36, 28), new THREE.MeshStandardMaterial({ map: createMoonTex(), roughness: 0.9, metalness: 0.04 })));
+    const moonLbl = makeLabelSprite('LUNA', '384,400 KM · LUNAR ORBIT', '#d9e2ec', 4.2, 1.15);
+    moonLbl.position.set(0, 1.5, 0);
+    moonGroup.add(moonLbl);
+    earthStageGroup.add(moonGroup);
+
+    // =========================================================================
+    // 5. STAGE 3: GRAND SOLAR SYSTEM ORRERY (GLSL MOLTEN SUN + 8 PLANETS)
+    // =========================================================================
+    const solarGroup = new THREE.Group();
+    solarGroup.visible = false;
+    scene.add(solarGroup);
+
+    // Custom GLSL Animated Molten Convection Sun (Luminance-Capped: Deep Amber/Crimson/Umbra, NEVER White-Out!)
+    const sunUniforms = { uTime: { value: 0 } };
+    const sunShaderMat = new THREE.ShaderMaterial({
+      uniforms: sunUniforms,
+      vertexShader: `
+        varying vec3 vPos; varying vec3 vNormal; varying vec3 vView;
+        void main() {
+          vPos = position;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vView = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec3 vPos; varying vec3 vNormal; varying vec3 vView;
+        float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+        float noise(vec3 p) {
+          vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i), hash(i+vec3(1,0,0)), f.x), mix(hash(i+vec3(0,1,0)), hash(i+vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), f.x), mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), f.x), f.y), f.z);
+        }
+        float fbm(vec3 p) {
+          float v = 0.0, a = 0.5;
+          for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.05; a *= 0.5; }
+          return v;
+        }
+        void main() {
+          vec3 p = normalize(vPos) * 3.8 + vec3(uTime * 0.14, -uTime * 0.08, uTime * 0.1);
+          float n = fbm(p + fbm(p * 1.4));
+          float fres = pow(1.0 - max(dot(normalize(vNormal), normalize(vView)), 0.0), 2.6);
+          // Controlled fiery palette: dark sunspot umbra -> crimson -> molten amber -> warm gold
+          vec3 col = mix(vec3(0.28, 0.04, 0.01), vec3(0.76, 0.24, 0.03), smoothstep(0.25, 0.55, n));
+          col = mix(col, vec3(0.95, 0.68, 0.22), smoothstep(0.55, 0.82, n));
+          col += vec3(0.85, 0.35, 0.05) * fres * 0.45;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(2.35, 64, 48), sunShaderMat);
+    solarGroup.add(sunMesh);
+    solarGroup.add(makeSoftGlowSprite(235, 135, 45, 0.38, 10.5));
+
+    const sunTextRing = makeCurvedRibbon(3.25, 0.44, 'SOL · 5,778 K · NUCLEAR FUSION · H → He · 1.989 × 10³⁰ KG', '#f0cf84');
+    sunTextRing.rotation.x = 0.35;
+    solarGroup.add(sunTextRing);
+
+    // Custom Procedural Planet Textures (Jupiter bands + Great Red Spot, Mars canyons, Venus swirls)
+    function createPlanetTexture(type, baseHex) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 512, 256);
+      if (type === 'jupiter') {
+        const bands = ['#8c6244', '#c9a67e', '#a36e4c', '#d8bf9b', '#7d5038', '#c49d74', '#946245'];
+        for (let y = 0; y < 256; y += 8) {
+          ctx.fillStyle = bands[(y / 8) % bands.length | 0];
+          ctx.fillRect(0, y, 512, 9);
+        }
+        // Great Red Spot
+        ctx.fillStyle = '#a83c26';
+        ctx.beginPath(); ctx.ellipse(290, 165, 28, 15, 0.1, 0, Math.PI * 2); ctx.fill();
+      } else if (type === 'mars') {
+        for (let i = 0; i < 65; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(92, 32, 18, 0.45)' : 'rgba(195, 105, 65, 0.35)';
+          ctx.beginPath(); ctx.arc(Math.random() * 512, 25 + Math.random() * 206, 6 + Math.random() * 22, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(235, 240, 245, 0.75)'; ctx.fillRect(0, 0, 512, 14); ctx.fillRect(0, 242, 512, 14);
+      } else if (type === 'neptune' || type === 'venus') {
+        for (let y = 0; y < 256; y += 14) {
+          ctx.fillStyle = type === 'neptune' ? 'rgba(85, 145, 225, 0.28)' : 'rgba(230, 195, 115, 0.25)';
+          ctx.fillRect(0, y, 512, 7);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
+
+    const PLANETS_DATA = [
+      { name: 'MERCURY',      r: 0.30, dist: 4.3,  spd: 1.45, col: '#8d8882', sub: '0.39 AU' },
+      { name: 'VENUS',        r: 0.46, dist: 5.7,  spd: 1.12, col: '#c49652', sub: '0.72 AU', tex: 'venus' },
+      { name: 'EARTH [HOME]', r: 0.50, dist: 7.4,  spd: 0.88, col: '#246da8', sub: '1.00 AU', isEarth: true },
+      { name: 'MARS',         r: 0.40, dist: 9.2,  spd: 0.70, col: '#b35436', sub: '1.52 AU', tex: 'mars' },
+      { name: 'JUPITER',      r: 1.15, dist: 12.6, spd: 0.45, col: '#b88b62', sub: '5.20 AU', tex: 'jupiter' },
+      { name: 'SATURN',       r: 0.94, dist: 16.4, spd: 0.33, col: '#c7b07b', sub: '9.58 AU', rings: true },
+      { name: 'URANUS',       r: 0.64, dist: 19.6, spd: 0.24, col: '#69b0c2', sub: '19.2 AU', thinRing: true },
+      { name: 'NEPTUNE',      r: 0.62, dist: 22.4, spd: 0.18, col: '#3154a6', sub: '30.1 AU', tex: 'neptune' }
+    ];
+
+    const planetObjs = [];
+    PLANETS_DATA.forEach((pd, idx) => {
+      const orbGeo = new THREE.RingGeometry(pd.dist - 0.032, pd.dist + 0.032, 112);
+      orbGeo.rotateX(-Math.PI / 2);
+      solarGroup.add(new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({
+        color: pd.isEarth ? '#4eb8d6' : '#334b63', transparent: true, opacity: pd.isEarth ? 0.72 : 0.42, side: THREE.DoubleSide
+      })));
+
+      const pGroup = new THREE.Group();
+      const mat = pd.isEarth
+        ? new THREE.MeshStandardMaterial({ map: earthMaps.dayTex, roughness: 0.6 })
+        : new THREE.MeshStandardMaterial({ map: pd.tex ? createPlanetTexture(pd.tex, pd.col) : null, color: pd.tex ? '#ffffff' : pd.col, roughness: 0.72, metalness: 0.06 });
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(pd.r, 32, 24), mat);
+      pGroup.add(mesh);
+
+      if (pd.rings) {
+        // Custom GLSL Multi-Band Saturn Cassini Division Ring Shader + Curved Outer Typography
+        const ringGeo = new THREE.RingGeometry(pd.r * 1.30, pd.r * 2.45, 96);
+        ringGeo.rotateX(-Math.PI / 2);
+        const satRing = new THREE.Mesh(ringGeo, new THREE.ShaderMaterial({
+          transparent: true, side: THREE.DoubleSide, depthWrite: false,
+          vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            varying vec3 vP;
+            void main() {
+              float r = length(vP.xz);
+              float t = clamp((r - 1.22) / 1.08, 0.0, 1.0);
+              float cassini = smoothstep(0.03, 0.06, abs(t - 0.62));
+              float bands = 0.68 + 0.32 * sin(t * 58.0);
+              vec3 col = mix(vec3(0.68, 0.58, 0.42), vec3(0.86, 0.78, 0.62), bands);
+              float alpha = cassini * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.92, 1.0, t)) * 0.82;
+              gl_FragColor = vec4(col, alpha);
+            }
+          `
+        }));
+        satRing.rotation.z = 0.42;
+        pGroup.add(satRing);
+
+        const satText = makeCurvedRibbon(pd.r * 2.65, 0.38, 'SATURN · CASSINI DIVISION · ICE RINGS', '#e6d3a3');
+        satText.rotation.z = 0.42;
+        pGroup.add(satText);
+      }
+
+      if (pd.thinRing) {
+        const urGeo = new THREE.RingGeometry(pd.r * 1.45, pd.r * 1.62, 64);
+        const urRing = new THREE.Mesh(urGeo, new THREE.MeshBasicMaterial({ color: '#8ad4e6', transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
+        urRing.rotation.y = 0.4;
+        pGroup.add(urRing);
+      }
+
+      const lbl = makeLabelSprite(pd.name, pd.sub, pd.isEarth ? '#7de2f4' : '#e6d3a3', 3.2, 0.88);
+      lbl.position.set(0, pd.r + 0.95, 0);
+      pGroup.add(lbl);
+
+      solarGroup.add(pGroup);
+      planetObjs.push({ group: pGroup, mesh, dist: pd.dist, spd: pd.spd, phase: idx * 0.92 + 0.35 });
+    });
+
+    // 6,000-Particle 3D Asteroid Belt between Mars & Jupiter
+    {
+      const astN = isMobile ? 2400 : 6000;
+      const aPos = new Float32Array(astN * 3), aCol = new Float32Array(astN * 3);
+      for (let i = 0; i < astN; i++) {
+        const a = Math.random() * Math.PI * 2, r = 10.2 + Math.random() * 1.45;
+        aPos[i * 3] = Math.cos(a) * r;
+        aPos[i * 3 + 1] = (Math.random() - 0.5) * 0.55;
+        aPos[i * 3 + 2] = Math.sin(a) * r;
+        const l = 0.35 + Math.random() * 0.35;
+        aCol[i * 3] = l * 0.9; aCol[i * 3 + 1] = l * 0.86; aCol[i * 3 + 2] = l * 0.8;
+      }
+      const aGeo = new THREE.BufferGeometry();
+      aGeo.setAttribute('position', new THREE.BufferAttribute(aPos, 3));
+      aGeo.setAttribute('color', new THREE.BufferAttribute(aCol, 3));
+      solarGroup.add(new THREE.Points(aGeo, new THREE.PointsMaterial({ size: 0.13, vertexColors: true, transparent: true, opacity: 0.65, depthWrite: false })));
+    }
+
+    // =========================================================================
+    // 6. STAGE 4: HELIOPAUSE & THE COSMIC ASTROLABE WALL + NEBULA CLOUDS
+    // =========================================================================
+    const wallGroup = new THREE.Group();
+    wallGroup.visible = false;
+    scene.add(wallGroup);
+
+    // Multi-layered Geodesic & Meridian Sacred-Scientific Wall
+    const wallGeoOuter = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(14.5, 3),
+      new THREE.MeshBasicMaterial({ color: '#3b7396', wireframe: true, transparent: true, opacity: 0.24 })
+    );
+    const wallGeoInner = new THREE.Mesh(
+      new THREE.SphereGeometry(13.8, 36, 24),
+      new THREE.MeshBasicMaterial({ color: '#b59352', wireframe: true, transparent: true, opacity: 0.14 })
+    );
+    wallGroup.add(wallGeoOuter, wallGeoInner);
+
+    let wallBand1 = makeCurvedRibbon(14.6, 1.35, customWords.wall, '#a6e4f2');
+    const wallBand2 = wallBand1.clone(); wallBand2.rotation.z = Math.PI / 3.2;
+    const wallBand3 = wallBand1.clone(); wallBand3.rotation.x = Math.PI / 3.2;
+    wallGroup.add(wallBand1, wallBand2, wallBand3);
+
+    // Volumetric Multi-Layer Deep-Teal & Twilight-Indigo Interstellar Nebula Clouds
+    const nebulaColors = [[28, 128, 148], [62, 54, 138], [32, 92, 135], [148, 108, 52]];
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const r = 16.5 + (i % 3) * 3.5;
+      const [cr, cg, cb] = nebulaColors[i % nebulaColors.length];
+      const sp = makeSoftGlowSprite(cr, cg, cb, 0.26, 13 + (i % 4) * 3);
+      sp.position.set(Math.cos(a) * r, ((i % 5) - 2) * 3.2, Math.sin(a) * r);
+      wallGroup.add(sp);
+    }
+
+    const voyagerLbl = makeLabelSprite('HELIOPAUSE · 120 AU', 'VOYAGER 1 · ORION SPUR INTERSTELLAR WALL', '#a6e4f2', 8.0, 2.1);
+    voyagerLbl.position.set(0, 4.8, 14.8);
+    wallGroup.add(voyagerLbl);
+
+    // =========================================================================
+    // 7. STAGE 5: 60,000-STAR MILKY WAY GALAXY & GARGANTUA BLACK HOLE
+    // =========================================================================
+    const galaxyGroup = new THREE.Group();
+    galaxyGroup.visible = false;
+    scene.add(galaxyGroup);
+
+    // 60,000-Star Custom-Shader 3D Spiral Milky Way with 4 Arms + Dust Lanes + H-II Knots
+    {
+      const gCount = isMobile ? 24000 : 60000;
+      const gPos = new Float32Array(gCount * 3);
+      const gCol = new Float32Array(gCount * 3);
+      const gSize = new Float32Array(gCount);
+
+      for (let i = 0; i < gCount; i++) {
+        const arm = i % 4;
+        const r = 2.4 + Math.pow(Math.random(), 0.72) * 19.5;
+        const spread = (0.32 + r * 0.025) * (Math.random() - 0.5) * 2.0;
+        const angle = (arm * Math.PI * 0.5) + r * 0.34 + spread;
+        const y = (Math.random() - 0.5) * (1.6 / (1.0 + r * 0.16));
+
+        gPos[i * 3] = Math.cos(angle) * r;
+        gPos[i * 3 + 1] = y;
+        gPos[i * 3 + 2] = Math.sin(angle) * r;
+
+        const mix = r / 22.0;
+        const isHII = Math.random() < 0.05 && r > 5.0;
+        if (isHII) {
+          gCol[i * 3] = 0.78; gCol[i * 3 + 1] = 0.28; gCol[i * 3 + 2] = 0.52;
+          gSize[i] = 2.4;
+        } else {
+          gCol[i * 3] = THREE.MathUtils.lerp(0.84, 0.36, mix);
+          gCol[i * 3 + 1] = THREE.MathUtils.lerp(0.68, 0.62, mix);
+          gCol[i * 3 + 2] = THREE.MathUtils.lerp(0.42, 0.88, mix);
+          gSize[i] = 0.9 + Math.random() * 1.4;
+        }
+      }
+      const gGeo = new THREE.BufferGeometry();
+      gGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+      gGeo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
+      gGeo.setAttribute('aSize', new THREE.BufferAttribute(gSize, 1));
+
+      const gMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, vertexColors: true,
+        vertexShader: `
+          attribute float aSize;
+          varying vec3 vColor;
+          void main() {
+            vColor = color;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = clamp(aSize * (120.0 / max(1.0, -mv.z)), 1.0, 4.5);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          void main() {
+            float d = length(gl_PointCoord - 0.5) * 2.0;
+            if (d > 1.0) discard;
+            float a = pow(1.0 - d, 1.8) * 0.78;
+            gl_FragColor = vec4(vColor, a);
+          }
+        `
+      });
+      galaxyGroup.add(new THREE.Points(gGeo, gMat));
+    }
+
+    // Gargantua / Sagittarius A* Relativistic Black Hole at Core
+    const bhGroup = new THREE.Group();
+    galaxyGroup.add(bhGroup);
+
+    // Pitch-Black Obsidian Event Horizon Sphere
+    bhGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1.45, 48, 36), new THREE.MeshBasicMaterial({ color: '#000000' })));
+
+    // Custom GLSL Doppler-Shifted Relativistic Accretion Disk (Flat Equatorial + Bent Upper/Lower Photon Arches)
+    const bhUniforms = { uTime: { value: 0 } };
+    const bhDiskMat = new THREE.ShaderMaterial({
+      uniforms: bhUniforms,
+      transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec3 vP;
+        void main() {
+          float r = length(vP.xz);
+          float a = atan(vP.z, vP.x);
+          float t = clamp((r - 1.52) / 2.95, 0.0, 1.0);
+          float swirl = sin(a * 5.0 + r * 4.2 - uTime * 3.2) * 0.5 + 0.5;
+          float streak = sin(a * 11.0 - r * 7.0 - uTime * 5.0) * 0.5 + 0.5;
+          // Relativistic Doppler beaming (brighter on approaching side, controlled so zero white-out)
+          float doppler = clamp(0.75 - 0.30 * cos(a + 0.5), 0.38, 1.15);
+          vec3 innerCol = vec3(0.95, 0.78, 0.45);
+          vec3 outerCol = vec3(0.68, 0.24, 0.06);
+          vec3 col = mix(innerCol, outerCol, pow(t, 0.75)) * (0.65 + 0.35 * swirl * streak) * doppler;
+          float alpha = smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.35) * 0.85;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const flatDiskGeo = new THREE.RingGeometry(1.52, 4.45, 96);
+    flatDiskGeo.rotateX(-Math.PI / 2);
+    bhGroup.add(new THREE.Mesh(flatDiskGeo, bhDiskMat));
+
+    // Gravitationally Lensed Vertical Photon Halo Ring (Interstellar Bent Light Arch)
+    const lensRingGeo = new THREE.RingGeometry(1.50, 2.55, 96);
+    const lensRing = new THREE.Mesh(lensRingGeo, new THREE.ShaderMaterial({
+      uniforms: bhUniforms,
+      transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec3 vP;
+        void main() {
+          float r = length(vP.xy);
+          float a = atan(vP.y, vP.x);
+          float t = clamp((r - 1.50) / 1.05, 0.0, 1.0);
+          float arch = abs(sin(a)); // Brightest over top & bottom photon arches
+          float plasma = 0.7 + 0.3 * sin(a * 6.0 - uTime * 2.8);
+          vec3 col = mix(vec3(0.96, 0.82, 0.52), vec3(0.74, 0.28, 0.08), t) * plasma;
+          float alpha = arch * smoothstep(0.0, 0.12, t) * pow(1.0 - t, 1.8) * 0.75;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    }));
+    bhGroup.add(lensRing);
+
+    const bhTextRing = makeCurvedRibbon(4.7, 0.52, 'SAGITTARIUS A* · EVENT HORIZON · R_s = 2GM/c² · TIME DILATION → ∞ · SINGULARITY', '#f0cf84');
+    bhTextRing.rotation.x = 0.22;
+    bhGroup.add(bhTextRing);
+
+    // Milky Way Outer Sweeping Typography & "You Are Here" Pin
+    const mwOuterBand = makeCurvedRibbon(19.2, 1.45, 'MILKY WAY GALAXY · 400 BILLION STARS · 105,700 LIGHT YEARS · ORION SPUR · PERSEUS ARM', '#d8e6f5');
+    galaxyGroup.add(mwOuterBand);
+
+    const hereLbl = makeLabelSprite('SOLAR SYSTEM · YOU ARE HERE', 'ORION SPUR · 26,000 LY FROM CORE', '#7de2f4', 5.2, 1.35);
+    hereLbl.position.set(9.2, 1.8, 4.8);
+    galaxyGroup.add(hereLbl);
+
+    // =========================================================================
+    // 8. STAGE 6: LANIAKEA SUPERCLUSTER & NEURAL COSMIC WEB
+    // =========================================================================
+    const webGroup = new THREE.Group();
+    webGroup.visible = false;
+    scene.add(webGroup);
+
+    const WEB_NODES = [
+      { pos: [0, 0, 0],         name: 'MILKY WAY',       sub: 'LOCAL GROUP', col: '#7de2f4' },
+      { pos: [6.8, 2.4, -3.5],  name: 'ANDROMEDA (M31)', sub: '2.5M LIGHT YEARS', col: '#e6d3a3' },
+      { pos: [-8.5, 3.2, 4.2],  name: 'VIRGO CLUSTER',   sub: '1,500+ GALAXIES', col: '#b2a3f5' },
+      { pos: [10.2, -3.4, 5.8], name: 'GREAT ATTRACTOR', sub: 'GRAVITATIONAL ANOMALY', col: '#f0cf84' },
+      { pos: [-5.8, -5.2, -7.2],name: 'CENTAURUS',       sub: 'SUPERCLUSTER NODE', col: '#9cc5d8' },
+      { pos: [2.2, 6.8, 5.8],   name: 'COMA CLUSTER',    sub: 'DARK MATTER HALO', col: '#b2a3f5' },
+      { pos: [-11.5,-1.2,-4.0], name: 'BOOTES VOID',     sub: '330M LY SUPER-VOID', col: '#8fa3b8' },
+      { pos: [4.2, -6.2, -9.2], name: 'PERSEUS-PISCES',  sub: 'FILAMENT WALL', col: '#7de2f4' }
+    ];
+
+    const webPulses = [];
+    const tubeMat = new THREE.MeshBasicMaterial({ color: '#6b5eb8', transparent: true, opacity: 0.42, depthWrite: false });
+    const webNodePts = [];
+
+    for (let i = 0; i < WEB_NODES.length; i++) {
+      const a = WEB_NODES[i];
+      const sp = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 12), new THREE.MeshBasicMaterial({ color: a.col }));
+      sp.position.set(...a.pos);
+      webGroup.add(sp);
+      const glow = makeSoftGlowSprite(110, 145, 220, 0.34, 3.5);
+      glow.position.set(...a.pos);
+      webGroup.add(glow);
+
+      const lbl = makeLabelSprite(a.name, a.sub, a.col, 5.4, 1.45);
+      lbl.position.set(a.pos[0], a.pos[1] + 1.35, a.pos[2]);
+      webGroup.add(lbl);
+
+      for (let j = i + 1; j < WEB_NODES.length; j++) {
+        const b = WEB_NODES[j];
+        const vA = new THREE.Vector3(...a.pos), vB = new THREE.Vector3(...b.pos);
+        if (vA.distanceTo(vB) < 17.0) {
+          const mid = vA.clone().add(vB).multiplyScalar(0.5);
+          mid.y += ((i + j) % 2 === 0 ? 1.8 : -1.8);
+          const curve = new THREE.QuadraticBezierCurve3(vA, mid, vB);
+          webGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.085, 6, false), tubeMat));
+
+          // Pulsing neural energy packet along filament
+          const pOrb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: '#e6d3a3' }));
+          webGroup.add(pOrb);
+          webPulses.push({ curve, mesh: pOrb, t: Math.random(), spd: 0.25 + Math.random() * 0.25 });
+
+          // Sample streaming galaxy nodes along curve
+          for (let s = 0; s < 35; s++) {
+            const pt = curve.getPoint(Math.random());
+            webNodePts.push(pt.x + (Math.random() - 0.5) * 1.4, pt.y + (Math.random() - 0.5) * 1.4, pt.z + (Math.random() - 0.5) * 1.4);
+          }
+        }
+      }
+    }
+    const webPtsGeo = new THREE.BufferGeometry();
+    webPtsGeo.setAttribute('position', new THREE.Float32BufferAttribute(webNodePts, 3));
+    webGroup.add(new THREE.Points(webPtsGeo, new THREE.PointsMaterial({ color: '#9eb8e6', size: 0.16, transparent: true, opacity: 0.65, depthWrite: false })));
+
+    const webBand = makeCurvedRibbon(16.2, 1.4, 'LANIAKEA SUPERCLUSTER · 100,000 GALAXIES · COSMIC WEB · DARK MATTER FILAMENTS · GREAT ATTRACTOR', '#c8bef5');
+    webGroup.add(webBand);
+
+    // =========================================================================
+    // 9. STAGE 7: OBSERVABLE UNIVERSE SPHERE (GLSL PLANCK 2.725K CMB SHELL)
+    // =========================================================================
+    const univGroup = new THREE.Group();
+    univGroup.visible = false;
+    scene.add(univGroup);
+
+    const cmbUniforms = { uTime: { value: 0 } };
+    const cmbSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(8.5, 64, 48),
+      new THREE.ShaderMaterial({
+        uniforms: cmbUniforms,
+        transparent: true,
+        vertexShader: `
+          varying vec3 vP; varying vec3 vN; varying vec3 vV;
+          void main() {
+            vP = position;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vN = normalize(normalMatrix * normal);
+            vV = normalize(-mv.xyz);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          varying vec3 vP; varying vec3 vN; varying vec3 vV;
+          float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+          float noise(vec3 p) {
+            vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(hash(i), hash(i+vec3(1,0,0)), f.x), mix(hash(i+vec3(0,1,0)), hash(i+vec3(1,1,0)), f.x), f.y),
+              mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), f.x), mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), f.x), f.y), f.z);
+          }
+          void main() {
+            vec3 p = normalize(vP) * 5.2 + vec3(uTime * 0.04, 0.0, 0.0);
+            float n = noise(p) * 0.55 + noise(p * 2.2) * 0.30 + noise(p * 4.5) * 0.15;
+            // Planck 2.725K anisotropy palette (deep cobalt -> muted teal -> warm amber)
+            vec3 c = mix(vec3(0.05, 0.14, 0.36), vec3(0.16, 0.48, 0.56), smoothstep(0.28, 0.55, n));
+            c = mix(c, vec3(0.76, 0.58, 0.28), smoothstep(0.55, 0.80, n));
+            float fres = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.5);
+            c += vec3(0.32, 0.62, 0.88) * fres * 0.45;
+            gl_FragColor = vec4(c, 0.88);
+          }
+        `
+      })
+    );
+    univGroup.add(cmbSphere);
+
+    const eqRing1 = makeCurvedRibbon(11.6, 1.3, 'OBSERVABLE UNIVERSE · 93 BILLION LIGHT YEARS · G_μν + Λg_μν = (8πG/c⁴) T_μν · CMB 2.725 K', '#ebd6a4');
+    eqRing1.rotation.z = 0.26;
+    const eqRing2 = makeCurvedRibbon(12.8, 1.15, 'Δx·Δp ≥ ħ/2 · HUBBLE HORIZON · 13.8 BILLION YEARS · E = mc²', '#9cd8eb');
+    eqRing2.rotation.set(0.55, 0.4, -0.32);
+    univGroup.add(eqRing1, eqRing2);
+
+    // =========================================================================
+    // 10. STAGE 8: BRAHMANDA // BEYOND THE UNIVERSE: THE SACRED MULTIVERSE
+    // =========================================================================
+    const multiGroup = new THREE.Group();
+    multiGroup.visible = false;
+    scene.add(multiGroup);
+
+    // Jewel-Toned Bubble Universes inside a Sacred-Geometry / Metatron-Mandala Lattice
+    const jewelCols = ['#2a6da8', '#784eb0', '#248277', '#a67636', '#8f304c'];
+    const bPts = [];
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          const p = new THREE.Vector3(x * 7.2, y * 7.2, z * 7.2);
+          bPts.push(p);
+          const isCenter = (x === 0 && y === 0 && z === 0);
+          const col = isCenter ? '#3a86c4' : jewelCols[Math.abs(x * 3 + y * 5 + z * 7) % jewelCols.length];
+          const sphere = new THREE.Mesh(
+            new THREE.SphereGeometry(isCenter ? 2.15 : 1.38, 32, 24),
+            new THREE.MeshStandardMaterial({ color: col, roughness: 0.28, metalness: 0.35, transparent: true, opacity: 0.88 })
+          );
+          sphere.position.copy(p);
+          multiGroup.add(sphere);
+        }
+      }
+    }
+
+    // Golden Sacred-Geometry / Metatron Connecting Lattice
+    const mLines = [];
+    for (let i = 0; i < bPts.length; i++) {
+      for (let j = i + 1; j < bPts.length; j++) {
+        if (bPts[i].distanceTo(bPts[j]) <= 10.3) mLines.push(bPts[i], bPts[j]);
+      }
+    }
+    multiGroup.add(new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(mLines),
+      new THREE.LineBasicMaterial({ color: '#d6b268', transparent: true, opacity: 0.34 })
+    ));
+
+    // Counter-Rotating Golden Mandala Rings
+    const mandalaRing1 = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.08, 12, 96), new THREE.MeshBasicMaterial({ color: '#d6b268', transparent: true, opacity: 0.55 }));
+    const mandalaRing2 = new THREE.Mesh(new THREE.TorusGeometry(15.0, 0.07, 12, 96), new THREE.MeshBasicMaterial({ color: '#58c4dd', transparent: true, opacity: 0.45 }));
+    mandalaRing2.rotation.x = Math.PI / 2;
+    multiGroup.add(mandalaRing1, mandalaRing2);
+
+    let multiBand = makeCurvedRibbon(17.0, 1.65, customWords.multi, '#f2da9c', '700 68px "Cinzel", serif');
+    multiGroup.add(multiBand);
+
+    const brahmandaLbl = makeLabelSprite('BRAHMANDA · ANANTA', 'INFINITE MULTIVERSE · BEYOND SPACETIME · ∞', '#f2da9c', 9.2, 2.45);
+    brahmandaLbl.position.set(0, 4.8, 0);
+    multiGroup.add(brahmandaLbl);
+
+    // =========================================================================
+    // 11. PROCEDURAL SPATIAL CINEMA SCORE (WEB AUDIO)
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null, master = null, o1 = null, o2 = null, o3 = null, g = null;
+      let enabled = false, lastSt = -1;
+      const CHORDS = [
+        [110.0, 164.8, 220.0], // Stage 1: Warm Tanpura / Cello Fifths
+        [123.5, 185.0, 246.9], // Stage 2: Orbital Crystalline
+        [130.8, 196.0, 261.6], // Stage 3: Grand Solar Orrery
+        [146.8, 220.0, 293.7], // Stage 4: Interstellar Wall
+        [82.41, 123.5, 164.8], // Stage 5: Gargantua Sub-Bass Organ
+        [164.8, 246.9, 329.6], // Stage 6: Cosmic Web Harmonics
+        [174.6, 261.6, 349.2], // Stage 7: Observable Universe
+        [110.0, 164.8, 329.6]  // Stage 8: Brahmanda Multiverse Choir
+      ];
+      function ensure() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0.28; master.connect(ctx.destination);
+          const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
+          g = ctx.createGain(); g.gain.value = 0;
+          o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = 110;
+          o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 164.8;
+          o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = 220;
+          o1.connect(flt); o2.connect(flt); o3.connect(flt); flt.connect(g); g.connect(master);
+          o1.start(); o2.start(); o3.start();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      }
+      return {
+        toggle() {
+          if (!enabled) { if (!ensure()) return; enabled = true; g.gain.setTargetAtTime(0.18, ctx.currentTime, 0.45); }
+          else { enabled = false; if (g) g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); }
+          document.getElementById('btn-audio').textContent = enabled ? '🔊' : '🔇';
+        },
+        setStage(idx) {
+          if (!enabled || !ctx || idx === lastSt) return;
+          lastSt = idx;
+          const c = CHORDS[idx % CHORDS.length], t = ctx.currentTime;
+          o1.frequency.setTargetAtTime(c[0], t, 0.45);
+          o2.frequency.setTargetAtTime(c[1], t, 0.45);
+          o3.frequency.setTargetAtTime(c[2], t, 0.45);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 12. 8-STAGE CONTINUOUS LOGARITHMIC ZOOM-OUT CHOREOGRAPHY
+    // =========================================================================
+    const STAGES = [
+      { start: 0,  end: 8,  caption: 'STAGE 1/8 · BHARAT, EARTH · 10³ km' },
+      { start: 8,  end: 16, caption: 'STAGE 2/8 · PALE BLUE DOT & LUNAR ORBIT · 10⁵ km' },
+      { start: 16, end: 25, caption: 'STAGE 3/8 · GRAND SOLAR SYSTEM · 10⁹ km' },
+      { start: 25, end: 33, caption: 'STAGE 4/8 · HELIOPAUSE & COSMIC WALL · 10¹⁴ km' },
+      { start: 33, end: 43, caption: 'STAGE 5/8 · MILKY WAY & SAGITTARIUS A* · 10¹⁸ km' },
+      { start: 43, end: 51, caption: 'STAGE 6/8 · LANIAKEA COSMIC WEB · 10²⁴ km' },
+      { start: 51, end: 58, caption: 'STAGE 7/8 · OBSERVABLE UNIVERSE · 10²⁶ m' },
+      { start: 58, end: 64, caption: 'STAGE 8/8 · BRAHMANDA MULTIVERSE · ∞' }
+    ];
+
+    let timelineTime = 0;
+    let isPlaying = true;
+    let zoomDir = 1;
+    let playSpeed = 1.0;
+    let isExporting = false;
+    let ptrX = 0, ptrY = 0;
+    let currentStageIdx = 0;
+
+    function updateSceneAtTime(t) {
+      const ct = ((t % TOTAL_DUR) + TOTAL_DUR) % TOTAL_DUR;
+
+      let sIdx = 0;
+      for (let i = 0; i < STAGES.length; i++) {
+        if (ct >= STAGES[i].start && ct < STAGES[i].end) { sIdx = i; break; }
+      }
+      currentStageIdx = sIdx;
+      AudioEngine.setStage(sIdx);
+
+      // Update HUD
+      const m = Math.floor(ct / 60), s = Math.floor(ct % 60);
+      document.getElementById('time-txt').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} / 01:04`;
+      if (!isExporting) document.getElementById('rng-scrub').value = ct.toFixed(2);
+      const parts = STAGES[sIdx].caption.split(' · ');
+      document.getElementById('scale-caption-txt').innerHTML = `<span>${parts[0]}</span> · ${parts.slice(1).join(' · ')}`;
+      document.querySelectorAll('.st-pill').forEach((b, idx) => b.classList.toggle('active', idx === sIdx));
+
+      // Smooth Cross-Stage Visibility
+      earthStageGroup.visible = (ct < 17.6);
+      solarGroup.visible = (ct >= 15.0 && ct < 26.6);
+      wallGroup.visible = (ct >= 24.0 && ct < 34.6);
+      galaxyGroup.visible = (ct >= 32.0 && ct < 44.6);
+      webGroup.visible = (ct >= 42.0 && ct < 52.6);
+      univGroup.visible = (ct >= 50.0 && ct < 59.6);
+      multiGroup.visible = (ct >= 57.0);
+
+      const pPull = camera.aspect < 0.85 ? 1.25 : 1.0;
+      let camX = 0, camY = 0, camZ = 9;
+
+      // Stage 1 & 2: Bharat on Earth -> Pale Blue Dot + Moon
+      if (earthStageGroup.visible) {
+        const f1 = THREE.MathUtils.clamp(ct / 8.0, 0, 1);
+        const f2 = THREE.MathUtils.clamp((ct - 8.0) / 8.0, 0, 1);
+        cloudMesh.rotation.y = ct * 0.025;
+        leoRing1.rotation.y = -ct * 0.14;
+        leoRing2.rotation.y = ct * 0.10;
+        satGroup.rotation.y = ct * 0.75;
+        const ringAlpha = THREE.MathUtils.smoothstep(ct, 7.0, 9.2) * (1.0 - THREE.MathUtils.smoothstep(ct, 14.5, 16.5));
+        leoRing1.material.opacity = ringAlpha * 0.92;
+        leoRing2.material.opacity = ringAlpha * 0.85;
+        moonGroup.position.set(Math.cos(ct * 0.34 + 0.5) * 8.6, Math.sin(ct * 0.34) * 1.5, Math.sin(ct * 0.34 + 0.5) * 8.6);
+        moonGroup.visible = ct >= 7.0;
+
+        const shrinkOut = 1.0 - THREE.MathUtils.smoothstep(ct, 15.0, 17.6);
+        earthStageGroup.scale.setScalar(Math.max(0.01, shrinkOut));
+        if (sIdx === 0) {
+          camZ = THREE.MathUtils.lerp(6.35, 9.6, f1) * pPull;
+          camY = THREE.MathUtils.lerp(0.12, 0.75, f1);
+        } else if (sIdx === 1) {
+          camZ = THREE.MathUtils.lerp(9.6, 17.8, f2) * pPull;
+          camY = THREE.MathUtils.lerp(0.75, 3.4, f2);
+        }
+      }
+
+      // Stage 3: Grand Solar System Orrery
+      if (solarGroup.visible) {
+        const f3 = THREE.MathUtils.clamp((ct - 16.0) / 9.0, 0, 1);
+        sunUniforms.uTime.value = ct;
+        sunTextRing.rotation.y = -ct * 0.16;
+        planetObjs.forEach(p => {
+          const a = p.phase + ct * p.spd * 0.42;
+          p.group.position.set(Math.cos(a) * p.dist, 0, Math.sin(a) * p.dist);
+          p.mesh.rotation.y = ct * 0.4;
+        });
+        const sc = THREE.MathUtils.smoothstep(ct, 15.0, 16.6) * (1.0 - THREE.MathUtils.smoothstep(ct, 24.5, 26.6) * 0.85);
+        solarGroup.scale.setScalar(Math.max(0.02, sc));
+        if (sIdx === 2) {
+          camZ = THREE.MathUtils.lerp(18.5, 35.5, f3) * pPull;
+          camY = THREE.MathUtils.lerp(8.5, 17.0, f3);
+        }
+      }
+
+      // Stage 4: Heliopause & Cosmic Astrolabe Wall
+      if (wallGroup.visible) {
+        const f4 = THREE.MathUtils.clamp((ct - 25.0) / 8.0, 0, 1);
+        wallGroup.rotation.y = ct * 0.08;
+        wallGeoInner.rotation.y = -ct * 0.12;
+        const sc = THREE.MathUtils.smoothstep(ct, 24.0, 25.6) * (1.0 - THREE.MathUtils.smoothstep(ct, 32.5, 34.6) * 0.85);
+        wallGroup.scale.setScalar(Math.max(0.02, sc));
+        if (sIdx === 3) {
+          camZ = THREE.MathUtils.lerp(24.0, 37.0, f4) * pPull;
+          camY = THREE.MathUtils.lerp(4.2, 8.2, f4);
+        }
+      }
+
+      // Stage 5: 60,000-Star Milky Way & Gargantua Black Hole Core Sweep
+      if (galaxyGroup.visible) {
+        const f5 = THREE.MathUtils.clamp((ct - 33.0) / 10.0, 0, 1);
+        galaxyGroup.rotation.y = ct * 0.07;
+        bhUniforms.uTime.value = ct;
+        bhTextRing.rotation.y = -ct * 0.18;
+        lensRing.lookAt(camera.position); // Photon arch always faces viewer like Interstellar!
+        const sc = THREE.MathUtils.smoothstep(ct, 32.0, 33.6) * (1.0 - THREE.MathUtils.smoothstep(ct, 42.5, 44.6) * 0.85);
+        galaxyGroup.scale.setScalar(Math.max(0.02, sc));
+        if (sIdx === 4) {
+          // Sweep from dramatic close-up of Gargantua Black Hole -> panoramic full Milky Way
+          camZ = THREE.MathUtils.lerp(9.5, 36.0, f5) * pPull;
+          camY = THREE.MathUtils.lerp(2.8, 17.5, f5);
+        }
+      }
+
+      // Stage 6: Laniakea Neural Cosmic Web
+      if (webGroup.visible) {
+        const f6 = THREE.MathUtils.clamp((ct - 43.0) / 8.0, 0, 1);
+        webGroup.rotation.y = ct * 0.06;
+        webPulses.forEach(p => {
+          const u = (p.t + ct * p.spd) % 1.0;
+          p.mesh.position.copy(p.curve.getPoint(u));
+        });
+        const sc = THREE.MathUtils.smoothstep(ct, 42.0, 43.6) * (1.0 - THREE.MathUtils.smoothstep(ct, 50.5, 52.6) * 0.85);
+        webGroup.scale.setScalar(Math.max(0.02, sc));
+        if (sIdx === 5) {
+          camZ = THREE.MathUtils.lerp(21.0, 35.0, f6) * pPull;
+          camY = THREE.MathUtils.lerp(4.8, 10.2, f6);
+        }
+      }
+
+      // Stage 7: Observable Universe (GLSL Planck CMB)
+      if (univGroup.visible) {
+        const f7 = THREE.MathUtils.clamp((ct - 51.0) / 7.0, 0, 1);
+        cmbUniforms.uTime.value = ct;
+        cmbSphere.rotation.y = ct * 0.09;
+        eqRing1.rotation.y = -ct * 0.12;
+        eqRing2.rotation.y = ct * 0.10;
+        const sc = THREE.MathUtils.smoothstep(ct, 50.0, 51.6) * (1.0 - THREE.MathUtils.smoothstep(ct, 57.5, 59.6) * 0.85);
+        univGroup.scale.setScalar(Math.max(0.02, sc));
+        if (sIdx === 6) {
+          camZ = THREE.MathUtils.lerp(19.0, 30.0, f7) * pPull;
+          camY = THREE.MathUtils.lerp(3.5, 7.8, f7);
+        }
+      }
+
+      // Stage 8: Brahmanda Sacred Multiverse
+      if (multiGroup.visible) {
+        const f8 = THREE.MathUtils.clamp((ct - 58.0) / 6.0, 0, 1);
+        multiGroup.rotation.y = ct * 0.09;
+        multiGroup.rotation.x = Math.sin(ct * 0.14) * 0.16;
+        mandalaRing1.rotation.z = ct * 0.18;
+        mandalaRing2.rotation.y = -ct * 0.15;
+        const sc = THREE.MathUtils.smoothstep(ct, 57.0, 58.5) * (1.0 - THREE.MathUtils.smoothstep(ct, 62.2, 64.0));
+        multiGroup.scale.setScalar(Math.max(0.02, sc));
+        if (sIdx === 7) {
+          camZ = THREE.MathUtils.lerp(22.0, 35.0, f8) * pPull;
+          camY = THREE.MathUtils.lerp(4.2, 9.8, f8);
+        }
+      }
+
+      camera.position.set(camX + ptrX * 1.4, camY + ptrY * 1.1, camZ);
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 13. UI CONTROLS, WORDS CUSTOMIZER & DOUBLE-TAP HUD RESTORE
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.opacity = '1';
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    let hudVisible = true, lastTapT = 0, lastTapX = 0, lastTapY = 0;
+    function setHudVisible(v) {
+      hudVisible = v;
+      document.body.classList.toggle('hud-collapsed', !v);
+      document.getElementById('top-bar').classList.toggle('hud-hidden', !v);
+      document.getElementById('bottom-dock').classList.toggle('hud-hidden-b', !v);
+      document.getElementById('words-drawer').classList.toggle('hud-hidden', !v);
+      if (!v) showToast('HUD Hidden — double-tap canvas (or press H) to restore');
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      ptrX = (e.clientX / window.innerWidth - 0.5) * 2;
+      ptrY = -(e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!hudVisible) {
+        const now = performance.now();
+        if (now - lastTapT < 340 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 38) {
+          setHudVisible(true); lastTapT = 0; return;
+        }
+        lastTapT = now; lastTapX = e.clientX; lastTapY = e.clientY;
+      }
+    });
+
+    document.getElementById('rng-bright').oninput = (e) => {
+      brightnessPct = parseInt(e.target.value, 10);
+      document.getElementById('val-bright').textContent = `${brightnessPct}%`;
+      applyExposure();
+    };
+    document.getElementById('btn-play').onclick = () => {
+      isPlaying = !isPlaying;
+      document.getElementById('btn-play').textContent = isPlaying ? '⏸' : '▶';
+    };
+    document.getElementById('btn-dir').onclick = (e) => {
+      zoomDir *= -1;
+      e.target.textContent = zoomDir > 0 ? 'OUT' : 'IN';
+      showToast(zoomDir > 0 ? 'Zooming OUT (India → ∞)' : 'Zooming IN (∞ → India)');
+    };
+    const SPEEDS = [0.5, 1.0, 1.5];
+    let spdIdx = 1;
+    document.getElementById('btn-spd').onclick = (e) => {
+      spdIdx = (spdIdx + 1) % SPEEDS.length;
+      playSpeed = SPEEDS[spdIdx];
+      e.target.textContent = `${playSpeed}×`;
+    };
+    document.getElementById('rng-scrub').oninput = (e) => {
+      timelineTime = parseFloat(e.target.value);
+      updateSceneAtTime(timelineTime);
+    };
+    document.querySelectorAll('.st-pill').forEach(b => b.onclick = () => {
+      timelineTime = parseFloat(b.dataset.st);
+      updateSceneAtTime(timelineTime);
+    });
+    document.getElementById('btn-audio').onclick = () => AudioEngine.toggle();
+    document.getElementById('btn-hide').onclick = () => setHudVisible(false);
+
+    let wordsOpen = false;
+    document.getElementById('btn-words').onclick = () => {
+      wordsOpen = !wordsOpen;
+      document.getElementById('words-drawer').classList.toggle('closed', !wordsOpen);
+    };
+
+    function rebuildCustomTextures() {
+      earthMaps.dayTex.dispose(); earthMaps.specTex.dispose(); earthMaps.nightTex.dispose();
+      earthMaps = createEarthMaps();
+      earthShaderMat.uniforms.uDayMap.value = earthMaps.dayTex;
+      earthShaderMat.uniforms.uSpecMap.value = earthMaps.specTex;
+      earthShaderMat.uniforms.uNightMap.value = earthMaps.nightTex;
+
+      wallBand1.material.map.dispose();
+      wallBand1.material.map = makeRibbonTexture(customWords.wall, '#a6e4f2');
+      wallBand1.material.needsUpdate = true;
+
+      multiBand.material.map.dispose();
+      multiBand.material.map = makeRibbonTexture(customWords.multi, '#f2da9c', '700 68px "Cinzel", serif');
+      multiBand.material.needsUpdate = true;
+    }
+
+    document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => {
+      const k = b.dataset.pre;
+      document.querySelectorAll('[data-pre]').forEach(x => x.classList.toggle('active', x === b));
+      if (WORD_PRESETS[k]) {
+        customWords = { ...WORD_PRESETS[k] };
+        document.getElementById('in-earth').value = customWords.earth;
+        document.getElementById('in-wall').value = customWords.wall;
+        document.getElementById('in-multi').value = customWords.multi;
+        rebuildCustomTextures();
+        showToast(`Preset: ${b.textContent}`);
+      }
+    });
+    document.getElementById('btn-apply-words').onclick = () => {
+      customWords.earth = document.getElementById('in-earth').value || customWords.earth;
+      customWords.wall = document.getElementById('in-wall').value || customWords.wall;
+      customWords.multi = document.getElementById('in-multi').value || customWords.multi;
+      rebuildCustomTextures();
+      showToast('Rebuilt 3D Cosmic Word Ribbons!');
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key.toLowerCase() === 'h') setHudVisible(!hudVisible);
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-play').click(); }
+    });
+
+    // =========================================================================
+    // 14. 1:1 WYSIWYG 4K MP4 EXPORT STUDIO (EXACT EXPOSURE PARITY)
+    // =========================================================================
+    const EXP_PRESETS = {
+      reels_1080:  { w: 1080, h: 1920, tag: '9x16-1080p', bps: 18000000 },
+      x_1080:      { w: 1920, h: 1080, tag: '16x9-1080p', bps: 18000000 },
+      x_4k:        { w: 3840, h: 2160, tag: '16x9-4K',    bps: 36000000 },
+      square_1080: { w: 1080, h: 1080, tag: '1x1-1080p',  bps: 15000000 }
+    };
+
+    const exp = { preset: isMobile ? 'reels_1080' : 'x_1080', fps: 60, dur: 64, burnScale: true, cancelled: false, blobUrl: null, blob: null, filename: '' };
+    const expBg = document.getElementById('export-backdrop');
+    const vCfg = document.getElementById('exp-cfg');
+    const vProg = document.getElementById('exp-prog');
+    const vRes = document.getElementById('exp-res');
+    const expWarn = document.getElementById('exp-warn');
+    const btnStartExp = document.getElementById('btn-start-export');
+
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    document.getElementById('cap-eng').textContent = hasWebCodecs ? 'WebCodecs H.264 MP4 Ready' : 'MediaRecorder Fallback';
+    document.getElementById('cap-gpu').textContent = `Max GL: ${MAX_SAFE_W}×${MAX_SAFE_H}`;
+
+    function setExpView(v) {
+      vCfg.style.display = v === 'cfg' ? 'flex' : 'none';
+      vProg.style.display = v === 'prog' ? 'flex' : 'none';
+      vRes.style.display = v === 'res' ? 'flex' : 'none';
+    }
+
+    function syncExpUI() {
+      const p = EXP_PRESETS[exp.preset];
+      document.querySelectorAll('[data-ep]').forEach(b => b.classList.toggle('active', b.dataset.ep === exp.preset));
+      document.querySelectorAll('[data-efps]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.efps, 10) === exp.fps));
+      document.querySelectorAll('[data-edur]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.edur, 10) === exp.dur));
+      const mb = ((p.bps / 8) * exp.dur) / (1024 * 1024);
+      document.getElementById('exp-sum-f').textContent = `${exp.fps * exp.dur} frames · Exposure ${brightnessPct}%`;
+      document.getElementById('exp-sum-mb').textContent = `Est. ~${Math.max(1, Math.round(mb * 0.65))}–${Math.round(mb)} MB`;
+
+      const exceeds = p.w > MAX_SAFE_W || p.h > MAX_SAFE_H;
+      expWarn.classList.toggle('show', exceeds);
+      if (exceeds) expWarn.innerHTML = `<strong>Hardware Limit Exceeded:</strong> Max WebGL buffer is <strong>${MAX_SAFE_W}×${MAX_SAFE_H}</strong>. Pick 1080p.`;
+      btnStartExp.disabled = exceeds;
+    }
+
+    document.getElementById('btn-export').onclick = () => { expBg.classList.add('open'); setExpView('cfg'); syncExpUI(); };
+    document.getElementById('btn-close-export').onclick = () => { if (isExporting) exp.cancelled = true; expBg.classList.remove('open'); document.getElementById('exp-video').pause(); };
+    document.getElementById('btn-exp-again').onclick = () => { document.getElementById('exp-video').pause(); setExpView('cfg'); syncExpUI(); };
+    document.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { exp.preset = b.dataset.ep; syncExpUI(); });
+    document.querySelectorAll('[data-efps]').forEach(b => b.onclick = () => { exp.fps = parseInt(b.dataset.efps, 10); syncExpUI(); });
+    document.querySelectorAll('[data-edur]').forEach(b => b.onclick = () => { exp.dur = parseInt(b.dataset.edur, 10); syncExpUI(); });
+    document.getElementById('chk-burn-scale').onchange = e => { exp.burnScale = e.target.checked; };
+
+    const compCanvas = document.createElement('canvas');
+    const compCtx = compCanvas.getContext('2d');
+    function getCaptureSource(w, h) {
+      if (!exp.burnScale) return renderer.domElement;
+      if (compCanvas.width !== w || compCanvas.height !== h) { compCanvas.width = w; compCanvas.height = h; }
+      compCtx.drawImage(renderer.domElement, 0, 0, w, h);
+      const txt = STAGES[currentStageIdx].caption;
+      const fs = Math.round(Math.min(w, h) * 0.021);
+      compCtx.font = `600 ${fs}px "JetBrains Mono", monospace`;
+      compCtx.textAlign = 'center'; compCtx.textBaseline = 'middle';
+      const padX = fs * 1.4, tw = compCtx.measureText(txt).width + padX * 2, th = fs * 2.1;
+      const bx = (w - tw) * 0.5, by = h - th - Math.round(h * 0.04);
+      compCtx.fillStyle = 'rgba(2, 3, 8, 0.72)';
+      compCtx.beginPath(); compCtx.roundRect(bx, by, tw, th, th * 0.5); compCtx.fill();
+      compCtx.strokeStyle = 'rgba(214, 178, 104, 0.35)'; compCtx.lineWidth = Math.max(1.5, fs * 0.06); compCtx.stroke();
+      compCtx.fillStyle = '#e6dcc6';
+      compCtx.fillText(txt, w * 0.5, by + th * 0.5);
+      return compCanvas;
+    }
+
+    async function probeH264(w, h, fps, bps) {
+      if (!hasWebCodecs) return null;
+      const codecs = ['avc1.640034', 'avc1.640033', 'avc1.64002a', 'avc1.4d002a', 'avc1.42001f'];
+      const accels = ['prefer-hardware', 'no-preference', 'prefer-software'];
+      for (const hardwareAcceleration of accels) {
+        for (const codec of codecs) {
+          const cfg = { codec, width: w, height: h, bitrate: bps, framerate: fps, hardwareAcceleration, avc: { format: 'avc' } };
+          try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return s.config || cfg; } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function setExpProg(i, total, startMs, sub) {
+      const pct = Math.min(100, Math.round((i / total) * 100));
+      document.getElementById('exp-bar').style.width = `${pct}%`;
+      document.getElementById('exp-f-txt').textContent = `Frame ${i} / ${total}`;
+      document.getElementById('exp-pct-txt').textContent = `${pct}%`;
+      if (i > 2) {
+        const el = (performance.now() - startMs) / 1000;
+        const rem = Math.max(0, Math.ceil((total - i) / (i / Math.max(el, 0.01))));
+        document.getElementById('exp-eta-txt').textContent = rem >= 60 ? `ETA ${Math.floor(rem / 60)}m ${rem % 60}s` : `ETA ${rem}s`;
+      } else document.getElementById('exp-eta-txt').textContent = 'ETA --';
+      if (sub) document.getElementById('exp-sub-txt').textContent = sub;
+    }
+
+    async function runWebCodecs(w, h, fps, dur, bps) {
+      const cfg = await probeH264(w, h, fps, bps);
+      if (!cfg) throw new Error('No supported H.264 config');
+      const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs');
+      document.getElementById('exp-eng-tag').textContent = 'WebCodecs H.264 MP4';
+
+      const target = new ArrayBufferTarget();
+      const muxer = new Muxer({ target, video: { codec: 'avc', width: w, height: h }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      let encErr = null;
+      const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
+      encoder.configure(cfg);
+
+      const totalF = fps * dur, dt = 1 / fps, durUs = Math.round(1_000_000 / fps), startMs = performance.now();
+      const tScale = TOTAL_DUR / dur;
+      try {
+        for (let i = 0; i < totalF; i++) {
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+          while (encoder.encodeQueueSize > 4 && !exp.cancelled && !encErr) await new Promise(r => setTimeout(r, 12));
+          if (exp.cancelled) throw new Error('CANCELLED');
+          if (encErr) throw encErr;
+
+          updateSceneAtTime(i * dt * tScale);
+          const src = getCaptureSource(w, h);
+          const frame = new VideoFrame(src, { timestamp: Math.round((i * 1_000_000) / fps), duration: durUs });
+          try { encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 }); } finally { frame.close(); }
+
+          setExpProg(i + 1, totalF, startMs, `Encoding ${cfg.codec} (${w}×${h} @ ${fps}fps · 1:1 Exposure)...`);
+          if (i % 2 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+        document.getElementById('exp-sub-txt').textContent = 'Flushing H.264 stream & muxing MP4...';
+        await encoder.flush(); encoder.close(); muxer.finalize();
+        return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', engine: 'WebCodecs MP4' };
+      } catch (err) {
+        try { if (encoder.state !== 'closed') encoder.close(); } catch (_) {}
+        throw err;
+      }
+    }
+
+    async function runMediaRec(w, h, fps, dur, bps) {
+      if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder unsupported');
+      document.getElementById('exp-eng-tag').textContent = 'MediaRecorder Fallback';
+      const srcCanvas = exp.burnScale ? compCanvas : renderer.domElement;
+      if (exp.burnScale) { compCanvas.width = w; compCanvas.height = h; }
+      const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      const mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const stream = srcCanvas.captureStream(fps);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      const stopped = new Promise((res, rej) => { rec.onstop = res; rec.onerror = e => rej(e.error); });
+      rec.start(250);
+
+      const totalF = fps * dur, startMs = performance.now(), targetMs = dur * 1000, tScale = TOTAL_DUR / dur;
+      while (!exp.cancelled && (performance.now() - startMs) < targetMs) {
+        const elSec = (performance.now() - startMs) / 1000;
+        updateSceneAtTime(elSec * tScale);
+        if (exp.burnScale) getCaptureSource(w, h);
+        setExpProg(Math.min(totalF, Math.floor((elSec / dur) * totalF)), totalF, startMs, `Recording fallback (${mime || 'default'})...`);
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      if (rec.state !== 'inactive') rec.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await stopped;
+      if (exp.cancelled) throw new Error('CANCELLED');
+      const finalMime = mime || rec.mimeType || 'video/webm';
+      return { blob: new Blob(chunks, { type: finalMime }), ext: finalMime.includes('mp4') ? 'mp4' : 'webm', engine: 'MediaRecorder' };
+    }
+
+    btnStartExp.onclick = async () => {
+      if (isExporting) return;
+      const p = EXP_PRESETS[exp.preset];
+      const tw = p.w - (p.w % 2), th = p.h - (p.h % 2);
+      if (tw > MAX_SAFE_W || th > MAX_SAFE_H) return;
+
+      isExporting = true; exp.cancelled = false;
+      setExpView('prog');
+      setExpProg(0, exp.fps * exp.dur, performance.now(), 'Preparing 1:1 WYSIWYG WebGL buffer...');
+
+      const oW = window.innerWidth, oH = window.innerHeight, oPR = renderer.getPixelRatio(), oFov = camera.fov;
+      try {
+        applyExposure();
+        renderer.setPixelRatio(1); renderer.setSize(tw, th, false);
+        camera.aspect = tw / th; camera.fov = computeAdaptiveFov(camera.aspect); camera.updateProjectionMatrix();
+
+        let res = null;
+        try { res = await runWebCodecs(tw, th, exp.fps, exp.dur, p.bps); }
+        catch (err) {
+          if (err && err.message === 'CANCELLED') throw err;
+          showToast('Switching to MediaRecorder fallback...');
+          res = await runMediaRec(tw, th, exp.fps, exp.dur, p.bps);
+        }
+
+        if (exp.blobUrl) URL.revokeObjectURL(exp.blobUrl);
+        exp.blobUrl = URL.createObjectURL(res.blob); exp.blob = res.blob;
+        exp.filename = `brahmanda-imax-${p.tag}-${exp.fps}fps-${Date.now()}.${res.ext}`;
+
+        const mb = (res.blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('exp-res-meta').textContent = `${mb} MB · ${tw}×${th} · ${exp.fps}fps · ${res.ext.toUpperCase()}`;
+        const vid = document.getElementById('exp-video'); vid.src = exp.blobUrl; vid.load(); vid.play().catch(() => {});
+
+        const shBtn = document.getElementById('btn-sh-mp4');
+        let canSh = false;
+        try {
+          const f = new File([res.blob], exp.filename, { type: res.blob.type });
+          canSh = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] });
+        } catch (_) {}
+        shBtn.style.display = canSh ? 'block' : 'none';
+
+        setExpView('res');
+        showToast(`Export ready (${mb} MB via ${res.engine})`);
+      } catch (err) {
+        showToast(err && err.message === 'CANCELLED' ? 'Export cancelled' : `Export error: ${err?.message || 'Failed'}`);
+        setExpView('cfg');
+      } finally {
+        renderer.setPixelRatio(oPR); renderer.setSize(oW, oH, false);
+        camera.aspect = oW / oH; camera.fov = oFov; camera.updateProjectionMatrix();
+        isExporting = false; lastTime = performance.now();
+      }
+    };
+
+    document.getElementById('btn-cancel-exp').onclick = () => { exp.cancelled = true; };
+    document.getElementById('btn-dl-mp4').onclick = () => {
+      if (!exp.blobUrl) return;
+      const a = document.createElement('a'); a.href = exp.blobUrl; a.download = exp.filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    };
+    document.getElementById('btn-sh-mp4').onclick = async () => {
+      if (!exp.blob) return;
+      try { const f = new File([exp.blob], exp.filename, { type: exp.blob.type }); await navigator.share({ files: [f], title: 'BRAHMANDA // THE COSMIC CODE' }); } catch (_) {}
+    };
+
+    // =========================================================================
+    // 15. RESIZE & MAIN 60FPS ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (isExporting) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h; camera.fov = computeAdaptiveFov(camera.aspect); camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0));
+      renderer.setSize(w, h);
+    });
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (isExporting) return;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (isPlaying) timelineTime = (timelineTime + dt * zoomDir * playSpeed + TOTAL_DUR) % TOTAL_DUR;
+      updateSceneAtTime(timelineTime);
+    }
+
+    window.onload = () => {
+      lastTime = performance.now();
+      updateSceneAtTime(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

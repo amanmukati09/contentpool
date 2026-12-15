@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KOTODAMA MIRROR — Sky-Mirror Shrine &amp; Origami Leviathan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #090d1f;
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    .glass-panel {
+      background: rgba(9, 13, 28, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .glass-modal {
+      background: rgba(8, 12, 24, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 30px 95px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .font-mincho {
+      font-family: 'Shippori Mincho', serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fbbf24;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    .hud-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(-6px);
+    }
+    .hud-transition {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .hud-scroll {
+      touch-action: pan-y;
+    }
+    .hud-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .hud-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.24);
+      border-radius: 4px;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .rec-dot {
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+  </style>
+
+  <!-- Three.js 0.170.0 ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Theatrical Watermark & Live FPS Pill -->
+  <div id="watermark" class="fixed top-3.5 left-3.5 sm:top-5 sm:left-6 z-20 pointer-events-none hud-transition max-w-[46vw] sm:max-w-none">
+    <div class="flex items-center gap-2">
+      <span id="accent-dot" class="w-2 h-2 shrink-0 rounded-full bg-amber-300 shadow-[0_0_12px_#fbbf24]"></span>
+      <h1 class="font-mincho text-xs sm:text-base tracking-[0.2em] sm:tracking-[0.26em] text-white/95 font-bold uppercase truncate drop-shadow">
+        言霊の鏡 <span class="hidden md:inline text-white/40 mx-1">//</span> <span class="hidden md:inline text-amber-200/95">KOTODAMA MIRROR</span>
+      </h1>
+      <span id="fps-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-semibold bg-black/45 border border-white/15 text-emerald-300 tracking-wider">
+        60 FPS
+      </span>
+    </div>
+    <p class="hidden sm:block font-mono-code text-[10px] tracking-[0.14em] text-white/60 mt-1 pl-4 drop-shadow">
+      SKY-MIRROR SHRINE &amp; ORIGAMI LEVIATHAN &bull; <span id="mode-readout" class="text-amber-200">120 FPS TURBO</span>
+    </p>
+  </div>
+
+  <!-- Top-Right Compact Action Bar -->
+  <div id="top-actions" class="fixed top-3 right-3 sm:top-4 sm:right-5 z-30 flex items-center gap-1.5 sm:gap-2 hud-transition">
+    <!-- Interaction Mode Pill: Touch Breeze vs Free Orbit -->
+    <div class="glass-panel p-1 rounded-xl flex items-center gap-1">
+      <button
+        id="pill-breeze"
+        class="px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold tracking-wide bg-amber-400/25 border border-amber-300/60 text-amber-100 transition cursor-pointer"
+      >
+        Touch Breeze
+      </button>
+      <button
+        id="pill-orbit"
+        class="px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold tracking-wide text-white/70 hover:text-white transition cursor-pointer"
+      >
+        Free Orbit
+      </button>
+    </div>
+
+    <!-- Procedural Furin Wind-Chime Audio Toggle -->
+    <button
+      id="btn-audio"
+      title="Toggle Glass Wind-Chime (Furin) Sound"
+      class="glass-panel px-2.5 py-2 rounded-xl text-[11px] font-mono-code text-white/80 hover:text-white hover:border-white/30 transition flex items-center gap-1 cursor-pointer"
+    >
+      <svg id="icon-sound-on" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+      </svg>
+      <svg id="icon-sound-off" class="w-3.5 h-3.5 text-white/45 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+      </svg>
+    </button>
+
+    <!-- Export Studio Button -->
+    <button
+      id="btn-open-export-top"
+      title="Open Video Export Studio"
+      class="px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-semibold tracking-wide bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 hover:from-amber-200 hover:to-rose-300 text-black shadow-lg shadow-amber-950/40 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+      </svg>
+      <span class="hidden sm:inline">Export</span>
+    </button>
+
+    <!-- Toggle Drawer -->
+    <button
+      id="btn-toggle-drawer"
+      title="Toggle Controls Drawer"
+      class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-mono-code tracking-wider text-white/85 hover:text-white hover:border-white/30 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+      <span id="drawer-btn-label" class="hidden md:inline">Controls</span>
+    </button>
+
+    <!-- Hide HUD -->
+    <button
+      id="btn-hide-hud"
+      title="Hide HUD (H) — Double-tap canvas to restore"
+      class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-mono-code tracking-wider text-white/80 hover:text-white hover:border-white/30 transition flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+      </svg>
+      <span class="hidden md:inline">Hide</span>
+    </button>
+  </div>
+
+  <!-- Collapsible Glassmorphic Control HUD Drawer -->
+  <aside
+    id="hud-panel"
+    class="fixed top-14 sm:top-16 right-3 sm:right-5 z-20 w-[calc(100vw-1.5rem)] max-w-[335px] max-h-[calc(100vh-4.8rem)] overflow-y-auto hud-scroll glass-panel rounded-2xl p-4 space-y-4 hud-transition"
+  >
+    <!-- Performance Mode Toggle -->
+    <div>
+      <span class="block text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50 mb-1.5">Render Engine</span>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btn-perf-turbo" class="perf-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 transition cursor-pointer">
+          120 FPS Turbo
+        </button>
+        <button id="btn-perf-cinema" class="perf-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer">
+          Ultra Cinema
+        </button>
+      </div>
+    </div>
+
+    <!-- Camera Modes -->
+    <div class="pt-2 border-t border-white/10">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50">Camera Mode</span>
+        <span id="cam-status" class="text-[10px] font-mono-code text-amber-300">AUTO</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button data-cam="kyoani" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-amber-400/20 border border-amber-300/50 text-amber-100 transition cursor-pointer">
+          KyoAni Pan
+        </button>
+        <button data-cam="whale" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/75 hover:bg-white/10 transition cursor-pointer">
+          Whale Glide
+        </button>
+        <button data-cam="mirror" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/75 hover:bg-white/10 transition cursor-pointer">
+          Mirror Water
+        </button>
+        <button data-cam="free" class="cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/75 hover:bg-white/10 transition cursor-pointer">
+          Free Orbit
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 Theatrical Anime Palettes -->
+    <div>
+      <span class="block text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50 mb-2">Theatrical Palette</span>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-palette="kataware" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/18 border border-white/50 text-white transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-6 h-1.5 rounded-full bg-gradient-to-r from-indigo-700 via-amber-400 to-rose-400"></span>
+          Kataware
+        </button>
+        <button data-palette="seijaku" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/75 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-6 h-1.5 rounded-full bg-gradient-to-r from-sky-500 via-cyan-200 to-white"></span>
+          Seijaku Blue
+        </button>
+        <button data-palette="hoshizora" class="pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/75 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-6 h-1.5 rounded-full bg-gradient-to-r from-indigo-900 via-fuchsia-500 to-pink-300"></span>
+          Hoshizora
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Kotodama Typography Forge -->
+    <div class="pt-2 border-t border-white/10">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-white/50">Live Kotodama Forge</span>
+        <span class="text-[9px] font-mono-code text-white/35">1024px BAKE</span>
+      </div>
+      <textarea
+        id="input-verse"
+        rows="3"
+        class="w-full rounded-xl bg-black/50 border border-white/15 px-2.5 py-2 text-[11px] font-mincho text-white/95 focus:outline-none focus:border-amber-300/70 resize-none leading-relaxed"
+      >言葉は光となり空を泳ぐ — Words become light and swim the sky | 黄昏の鏡に映る約束 — A promise mirrored in twilight | 時を越えて響く風鈴 — Wind-chimes echoing beyond time | 星屑の折り紙 — Origami of starlight | 夢の境界線 — Where sky meets water</textarea>
+      <button
+        id="btn-forge"
+        class="mt-2 w-full py-2.5 rounded-xl text-xs font-semibold tracking-wide bg-white/10 hover:bg-white/18 border border-white/20 text-amber-200 transition cursor-pointer"
+      >
+        Forge Verse
+      </button>
+    </div>
+
+    <!-- Playback, Export & 4K Snapshot -->
+    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+      <button
+        id="btn-pause"
+        class="py-2.5 rounded-xl text-[11px] font-medium bg-white/8 hover:bg-white/15 border border-white/12 text-white/90 transition cursor-pointer"
+      >
+        <span id="pause-label">Pause</span>
+      </button>
+      <button
+        id="btn-snapshot"
+        class="py-2.5 rounded-xl text-[11px] font-medium bg-white/8 hover:bg-white/15 border border-white/12 text-white/90 transition cursor-pointer"
+      >
+        4K PNG Shot
+      </button>
+    </div>
+  </aside>
+
+  <!-- Minimal Floating Gesture Hint (Auto-fades after first interaction) -->
+  <div
+    id="gesture-hint"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 glass-panel px-4 py-2.5 rounded-full text-[11px] sm:text-xs font-mono-code text-amber-100 pointer-events-none transition-opacity duration-700 text-center max-w-[92vw]"
+  >
+    Tap water for Ripples &amp; Chime &bull; Slide for Golden Breeze &bull; Hold for Sakuga Slow-Mo
+  </div>
+
+  <!-- =========================================================================
+       VIDEO EXPORT STUDIO MODAL
+       ========================================================================= -->
+  <div
+    id="export-modal-backdrop"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md"
+  >
+    <div class="glass-modal w-full max-w-[500px] max-h-[92vh] overflow-y-auto hud-scroll rounded-3xl p-4 sm:p-6 space-y-4 text-white relative">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fbbf24]"></span>
+            <h2 class="font-mincho text-sm sm:text-base tracking-[0.18em] uppercase font-bold text-white">
+              Export Studio
+            </h2>
+          </div>
+          <p class="font-mono-code text-[10px] text-white/45 mt-1">
+            DETERMINISTIC ZERO-DROP CAPTURE &bull; WEBCODECS MP4 / FALLBACK
+          </p>
+        </div>
+        <button
+          id="btn-close-export"
+          class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/70 hover:text-white transition cursor-pointer"
+          aria-label="Close Export Studio"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- VIEW 1: CONFIG -->
+      <div id="export-view-config" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] font-mono-code">
+          <span id="cap-engine" class="text-emerald-300">Checking capture engine...</span>
+          <span id="cap-gpu" class="text-white/50">Max GL: --</span>
+        </div>
+
+        <!-- Resolution Presets -->
+        <div>
+          <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-2">
+            Aspect &amp; Resolution Preset
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <button data-preset="reels_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">9:16 Reels</span>
+                <span class="text-[10px] font-mono-code text-amber-300">1080×1920</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Ideal for IG Reels &amp; TikTok</div>
+            </button>
+
+            <button data-preset="reels_4k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">9:16 4K Reels</span>
+                <span class="text-[10px] font-mono-code text-amber-300">2160×3840</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Supersampled OLED Vertical</div>
+            </button>
+
+            <button data-preset="x_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">16:9 X / YT</span>
+                <span class="text-[10px] font-mono-code text-sky-300">1920×1080</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Crisp Landscape 1080p</div>
+            </button>
+
+            <button data-preset="x_4k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">16:9 4K</span>
+                <span class="text-[10px] font-mono-code text-sky-300">3840×2160</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Theatrical Anime 4K Master</div>
+            </button>
+
+            <button data-preset="square_1080" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">1:1 Square</span>
+                <span class="text-[10px] font-mono-code text-purple-300">1080×1080</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Instagram / X Square Post</div>
+            </button>
+
+            <button data-preset="master_8k" class="preset-btn text-left p-2.5 rounded-xl border transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">8K Master</span>
+                <span class="text-[10px] font-mono-code text-rose-300">7680×4320</span>
+              </div>
+              <div class="text-[10px] text-white/45 mt-0.5">Desktop High-VRAM Only</div>
+            </button>
+          </div>
+
+          <div id="export-warning-box" class="hidden mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border"></div>
+        </div>
+
+        <!-- FPS & Duration -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-1.5">
+              Frame Rate
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-fps="30" class="fps-btn py-2 rounded-xl text-xs font-mono-code border transition cursor-pointer">30 fps</button>
+              <button data-fps="60" class="fps-btn py-2 rounded-xl text-xs font-mono-code border transition cursor-pointer">60 fps</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono-code uppercase tracking-[0.18em] text-white/55 mb-1.5">
+              Duration
+            </label>
+            <div class="grid grid-cols-4 gap-1">
+              <button data-dur="5" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">5s</button>
+              <button data-dur="10" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">10s</button>
+              <button data-dur="15" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">15s</button>
+              <button data-dur="20" class="dur-btn py-2 rounded-xl text-[11px] font-mono-code border transition cursor-pointer">20s</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HDR-Pop Anime Grade Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/8 transition">
+          <div>
+            <div class="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+              <span>HDR-Pop Anime Grade</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-[9px] font-mono-code text-amber-200">THEATRICAL</span>
+            </div>
+            <p class="text-[10px] text-white/50 mt-0.5">
+              Enhances contrast, luminous highlights &amp; subtle anamorphic bloom for X/Instagram compression resilience.
+            </p>
+          </div>
+          <input id="toggle-hdr-pop" type="checkbox" checked class="w-5 h-5 accent-amber-400 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <!-- Summary & Start -->
+        <div class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono-code text-white/55 px-1">
+            <span id="summary-frames">600 frames</span>
+            <span id="summary-size">Est. ~16–28 MB</span>
+          </div>
+          <button
+            id="btn-start-render"
+            class="w-full py-3 rounded-2xl text-xs sm:text-sm font-bold tracking-wider uppercase bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 hover:from-amber-200 hover:to-rose-300 disabled:opacity-40 disabled:cursor-not-allowed text-black shadow-xl shadow-amber-950/40 transition cursor-pointer"
+          >
+            Start Deterministic Export
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: PROGRESS -->
+      <div id="export-view-progress" class="hidden space-y-4 py-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 rec-dot shadow-[0_0_12px_#fbbf24]"></span>
+            <span class="text-xs font-semibold tracking-wide text-white">Rendering Sanctuary...</span>
+          </div>
+          <span id="engine-badge" class="px-2.5 py-1 rounded-full text-[10px] font-mono-code bg-amber-400/20 border border-amber-300/40 text-amber-200">
+            WebCodecs H.264 MP4
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden border border-white/10">
+            <div
+              id="export-progress-bar"
+              class="h-full w-0 bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 transition-all duration-150"
+            ></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono-code">
+            <span id="progress-frame-text" class="text-white/80">Frame 0 / 600</span>
+            <span id="progress-pct-text" class="text-amber-300 font-semibold">0%</span>
+            <span id="progress-eta-text" class="text-white/55">ETA --</span>
+          </div>
+        </div>
+
+        <p id="progress-sub-status" class="text-[11px] text-white/50 text-center font-mono-code">
+          Keep this tab active while frames are encoded cleanly...
+        </p>
+
+        <button
+          id="btn-cancel-export"
+          class="w-full py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 transition cursor-pointer"
+        >
+          Cancel Export &amp; Restore Viewport
+        </button>
+      </div>
+
+      <!-- VIEW 3: RESULT -->
+      <div id="export-view-result" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+            <span class="text-xs font-semibold text-emerald-200">Render Complete</span>
+          </div>
+          <span id="result-meta" class="text-[10px] font-mono-code text-white/60">-- MB</span>
+        </div>
+
+        <div class="w-full rounded-2xl overflow-hidden bg-black border border-white/15 flex items-center justify-center max-h-[42vh]">
+          <video
+            id="result-video-preview"
+            controls
+            playsinline
+            muted
+            autoplay
+            loop
+            class="max-w-full max-h-[42vh] object-contain"
+          ></video>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            id="btn-download-video"
+            class="py-3 px-4 rounded-2xl text-xs font-bold tracking-wide bg-gradient-to-r from-amber-300 to-rose-400 hover:from-amber-200 hover:to-rose-300 text-black shadow-lg shadow-amber-950/40 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download Video</span>
+          </button>
+
+          <button
+            id="btn-share-video"
+            class="hidden py-3 px-4 rounded-2xl text-xs font-semibold tracking-wide bg-white/12 hover:bg-white/20 border border-white/25 text-white transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>Share / Save to Gallery</span>
+          </button>
+        </div>
+
+        <button
+          id="btn-render-another"
+          class="w-full py-2.5 rounded-xl text-[11px] font-mono-code text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer"
+        >
+          &larr; Render Another Preset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ephemeral Toast -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 glass-panel px-4 py-2.5 rounded-full text-[11px] sm:text-xs font-mono-code text-amber-200 opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]"
+  >
+    Ready
+  </div>
+
+  <!-- =========================================================================
+       THREE.JS 0.170.0 THEATRICAL ANIME ENGINE & DETERMINISTIC EXPORTER
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. DEVICE DETECTION, THEATRICAL PALETTES & PRE-ALLOCATED MATH POOL
+    // =========================================================================
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    const PALETTES = {
+      kataware: {
+        name: 'Kataware-doki',
+        skyZenith: new THREE.Color('#0c1738'),
+        skyMid: new THREE.Color('#3b3c72'),
+        skyHorizon: new THREE.Color('#ff8e53'),
+        sunColor: new THREE.Color('#fff1c1'),
+        cloudLit: new THREE.Color('#ffe5b4'),
+        cloudShadow: new THREE.Color('#272b57'),
+        cometA: new THREE.Color('#7dd3fc'),
+        cometB: new THREE.Color('#f472b6'),
+        waterTint: new THREE.Color('#131c3d'),
+        whaleCore: new THREE.Color('#ffd166'),
+        inkHex: '#ffd166',
+        inkGlowHex: '#ff9f1c',
+        vellumHex: '#fff7e6',
+        godRay: new THREE.Color('#ffcf77'),
+        bokehA: new THREE.Color('#ffe49e'),
+        bokehB: new THREE.Color('#93c5fd'),
+        accentCss: '#fbbf24'
+      },
+      seijaku: {
+        name: 'Seijaku Blue',
+        skyZenith: new THREE.Color('#0c4a8a'),
+        skyMid: new THREE.Color('#2589d8'),
+        skyHorizon: new THREE.Color('#b8f1ff'),
+        sunColor: new THREE.Color('#ffffff'),
+        cloudLit: new THREE.Color('#ffffff'),
+        cloudShadow: new THREE.Color('#4a7eb0'),
+        cometA: new THREE.Color('#e0f2fe'),
+        cometB: new THREE.Color('#38bdf8'),
+        waterTint: new THREE.Color('#0f3868'),
+        whaleCore: new THREE.Color('#7dd3fc'),
+        inkHex: '#38bdf8',
+        inkGlowHex: '#0284c7',
+        vellumHex: '#f0f9ff',
+        godRay: new THREE.Color('#c7f2ff'),
+        bokehA: new THREE.Color('#ffffff'),
+        bokehB: new THREE.Color('#7dd3fc'),
+        accentCss: '#38bdf8'
+      },
+      hoshizora: {
+        name: 'Hoshizora Sakura',
+        skyZenith: new THREE.Color('#07061a'),
+        skyMid: new THREE.Color('#28164d'),
+        skyHorizon: new THREE.Color('#c0487a'),
+        sunColor: new THREE.Color('#ffd6e8'),
+        cloudLit: new THREE.Color('#f9a8d4'),
+        cloudShadow: new THREE.Color('#1a1038'),
+        cometA: new THREE.Color('#f472b6'),
+        cometB: new THREE.Color('#38bdf8'),
+        waterTint: new THREE.Color('#100c29'),
+        whaleCore: new THREE.Color('#67e8f9'),
+        inkHex: '#f472b6',
+        inkGlowHex: '#38bdf8',
+        vellumHex: '#fdf2f8',
+        godRay: new THREE.Color('#f9a8d4'),
+        bokehA: new THREE.Color('#fbcfe8'),
+        bokehB: new THREE.Color('#67e8f9'),
+        accentCss: '#f472b6'
+      }
+    };
+
+    let currentPaletteKey = 'kataware';
+    let currentPalette = PALETTES.kataware;
+    let renderMode = 'turbo';       // 'turbo' (120 FPS default) | 'cinema'
+    let interactionMode = 'breeze'; // 'breeze' | 'orbit'
+    let cameraMode = 'kyoani';      // 'kyoani' | 'whale' | 'mirror' | 'free'
+    let isPaused = false;
+    let isExporting = false;
+    let soundEnabled = true;
+    let hintDismissed = false;
+
+    let simTime = 0;
+    let timeScale = 1.0;
+    let targetTimeScale = 1.0;
+    let sakugaIntensity = 0.0;
+    let camParallaxX = 0;
+    let camParallaxY = 0;
+    let targetParallaxX = 0;
+    let targetParallaxY = 0;
+
+    // Pre-allocated math objects (zero per-frame allocations)
+    const _v1 = new THREE.Vector3();
+    const _v2 = new THREE.Vector3();
+    const _v3 = new THREE.Vector3();
+    const _v4 = new THREE.Vector3();
+    const _up = new THREE.Vector3(0, 1, 0);
+    const _q1 = new THREE.Quaternion();
+    const _m1 = new THREE.Matrix4();
+    const _desiredCamPos = new THREE.Vector3();
+    const _desiredTarget = new THREE.Vector3();
+    const _whaleHeadPos = new THREE.Vector3();
+    const _whaleDir = new THREE.Vector3();
+    const _whaleSide = new THREE.Vector3();
+
+    // Sun direction vector (low theatrical horizon sun)
+    const SUN_DIR = new THREE.Vector3(-0.22, 0.19, -0.955).normalize();
+
+    function computeAdaptiveFov(aspect) {
+      const baseFov = 50;
+      if (aspect >= 1.15) return baseFov;
+      const rad = THREE.MathUtils.degToRad(baseFov);
+      const scaled = 2 * Math.atan(Math.tan(rad / 2) / Math.pow(Math.max(aspect, 0.45), 0.54));
+      return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(scaled), 50, 72);
+    }
+
+    // =========================================================================
+    // 2. RENDERER, SCENE, CAMERA & LEAN QUARTER-RES CINEMA COMPOSER
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const initialAspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(computeAdaptiveFov(initialAspect), initialAspect, 0.1, 420);
+    camera.position.set(11, 3.6, 21);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    const turboDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(turboDpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    container.appendChild(renderer.domElement);
+
+    // Hardware capability guard
+    const glCtx = renderer.getContext();
+    const MAX_SAFE_W = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[0],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+    const MAX_SAFE_H = Math.min(
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096,
+      (glCtx.getParameter(glCtx.MAX_VIEWPORT_DIMS) || [4096, 4096])[1],
+      glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096
+    );
+    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      showToast('WebGL GPU memory limit reached — try a lower export preset');
+    });
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4.5;
+    controls.maxDistance = 65;
+    controls.maxPolarAngle = Math.PI * 0.492; // Stay above mirror water
+    controls.enabled = false;
+    controls.target.set(0, 4.2, -6);
+
+    // Ultra Cinema Post-Processing (Quarter-res UnrealBloom + Anime HDR-Pop)
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(Math.max(1, window.innerWidth >> 2), Math.max(1, window.innerHeight >> 2)),
+      0.52,
+      0.48,
+      0.42
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const AnimeGradeShader = {
+      uniforms: {
+        tDiffuse: { value: null },
+        uEnabled: { value: 1.0 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform float uEnabled;
+        varying vec2 vUv;
+        void main() {
+          vec4 tex = texture2D(tDiffuse, vUv);
+          if (uEnabled < 0.5) {
+            gl_FragColor = tex;
+            return;
+          }
+          vec3 col = tex.rgb;
+          // Crisp theatrical anime contrast & saturation pop
+          col = clamp((col - 0.5) * 1.12 + 0.5, 0.0, 1.0);
+          float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+          col = mix(vec3(luma), col, 1.16);
+          // Subtle warm anamorphic vignette
+          float dist = length(vUv - 0.5);
+          col *= smoothstep(0.98, 0.28, dist * 1.12);
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), tex.a);
+        }
+      `
+    };
+    const animeGradePass = new ShaderPass(AnimeGradeShader);
+    composer.addPass(animeGradePass);
+
+    // =========================================================================
+    // 3. PROCEDURAL WEB AUDIO API PENTATONIC FURIN (GLASS WIND-CHIME)
+    // =========================================================================
+    let audioCtx = null;
+    const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+    function playFurinChime(pitchBoost = 1.0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const baseFreq = PENTATONIC_HZ[Math.floor(Math.random() * PENTATONIC_HZ.length)] * pitchBoost;
+
+        // Crystalline glass bell: fundamental + shimmering high overtone
+        [1.0, 2.756].forEach((mult, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq * mult, now);
+
+          const peak = idx === 0 ? 0.075 : 0.028;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 1.85 : 0.95));
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 1.9);
+        });
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. LIGHTING
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight('#ffe5b4', '#1d2754', 0.95);
+    scene.add(hemiLight);
+
+    const sunDirLight = new THREE.DirectionalLight(currentPalette.sunColor, 2.4);
+    sunDirLight.position.copy(SUN_DIR).multiplyScalar(60);
+    scene.add(sunDirLight);
+
+    const lanternLightL = new THREE.PointLight('#ffaa44', 9, 14, 1.6);
+    lanternLightL.position.set(-5.6, 2.35, -7.2);
+    scene.add(lanternLightL);
+
+    const lanternLightR = new THREE.PointLight('#ffaa44', 9, 14, 1.6);
+    lanternLightR.position.set(5.6, 2.35, -7.2);
+    scene.add(lanternLightR);
+
+    // =========================================================================
+    // 5. LIVE KOTODAMA TYPOGRAPHY FORGE (1024x1024 MANUSCRIPT TEXTURES)
+    // =========================================================================
+    function getVerses() {
+      const raw = document.getElementById('input-verse').value.trim();
+      if (!raw) return ['言葉は光となり空を泳ぐ — Words become light and swim the sky'];
+      return raw.split(/[|\n]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    // 5A. 1024x1024 Origami Vellum & Calligraphy Texture Set (Diffuse, Emissive, Bump)
+    function createManuscriptTextures(verses, palette) {
+      const size = 1024;
+      const cCan = document.createElement('canvas');
+      const eCan = document.createElement('canvas');
+      const bCan = document.createElement('canvas');
+      cCan.width = eCan.width = bCan.width = size;
+      cCan.height = eCan.height = bCan.height = size;
+
+      const cCtx = cCan.getContext('2d');
+      const eCtx = eCan.getContext('2d');
+      const bCtx = bCan.getContext('2d');
+
+      // Warm translucent Japanese washi vellum paper base
+      cCtx.fillStyle = palette.vellumHex;
+      cCtx.fillRect(0, 0, size, size);
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, size, size);
+      bCtx.fillStyle = '#707070';
+      bCtx.fillRect(0, 0, size, size);
+
+      // Crisp geometric origami fold crease lines
+      cCtx.strokeStyle = 'rgba(20, 28, 56, 0.22)';
+      bCtx.strokeStyle = '#ffffff';
+      eCtx.strokeStyle = palette.inkHex;
+      cCtx.lineWidth = 2;
+      bCtx.lineWidth = 4;
+      eCtx.lineWidth = 1.8;
+
+      for (let i = 0; i <= size; i += 128) {
+        cCtx.beginPath(); cCtx.moveTo(i, 0); cCtx.lineTo(i, size); cCtx.stroke();
+        cCtx.beginPath(); cCtx.moveTo(0, i); cCtx.lineTo(size, i); cCtx.stroke();
+        bCtx.beginPath(); bCtx.moveTo(i, 0); bCtx.lineTo(size, size - i); bCtx.stroke();
+        eCtx.globalAlpha = 0.32;
+        eCtx.beginPath(); eCtx.moveTo(i, 0); eCtx.lineTo(size, size - i); eCtx.stroke();
+        eCtx.globalAlpha = 1.0;
+      }
+
+      // Vertical Japanese & horizontal English poetic calligraphy columns
+      const joined = verses.join('   ・   ');
+      for (let row = 0; row < 20; row++) {
+        const y = 34 + row * 50;
+        const isHero = row % 3 === 0;
+        const font = `700 ${isHero ? 26 : 18}px "Shippori Mincho", serif`;
+        cCtx.font = eCtx.font = font;
+
+        const shift = (row * 17) % joined.length;
+        const text = (joined.slice(shift) + '   ・   ' + joined + '   ・   ' + joined).slice(0, 62);
+
+        cCtx.fillStyle = isHero ? '#141b38' : 'rgba(20, 27, 56, 0.65)';
+        cCtx.fillText(text, 16, y);
+
+        eCtx.fillStyle = isHero ? '#ffffff' : palette.inkHex;
+        eCtx.shadowColor = palette.inkGlowHex;
+        eCtx.shadowBlur = isHero ? 12 : 6;
+        eCtx.fillText(text, 16, y);
+      }
+
+      const colorTex = new THREE.CanvasTexture(cCan);
+      const emissiveTex = new THREE.CanvasTexture(eCan);
+      const bumpTex = new THREE.CanvasTexture(bCan);
+      [colorTex, emissiveTex, bumpTex].forEach(t => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = maxAnisotropy;
+      });
+      return { colorTex, emissiveTex, bumpTex };
+    }
+
+    // 5B. 1024x128 Gossamer Fin-Ribbon Scrolling Verse Texture
+    function createRibbonVerseTexture(verses, palette) {
+      const w = 1024, h = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.25, palette.inkHex);
+      grad.addColorStop(0.5, '#ffffff');
+      grad.addColorStop(0.75, palette.inkHex);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(0, 18, w, h - 36);
+      ctx.globalAlpha = 1.0;
+
+      ctx.font = '700 32px "Shippori Mincho", serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = palette.inkGlowHex;
+      ctx.shadowBlur = 12;
+      ctx.fillText(verses.join('   ✦   ').slice(0, 64), 16, h * 0.5);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
+    // 5C. 256x512 Vertical Torii Plaque & Tanzaku Poem Slip Texture
+    function createPlaqueTexture(verses, palette) {
+      const w = 256, h = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#110d18';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = palette.inkHex;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+
+      // Vertical gold Japanese characters
+      const chars = verses[0].replace(/[^一-龯ぁ-んァ-ンA-Za-z]/g, '').slice(0, 6) || '言霊之鏡';
+      ctx.font = '800 58px "Shippori Mincho", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff5cc';
+      ctx.shadowColor = palette.inkGlowHex;
+      ctx.shadowBlur = 14;
+
+      const step = (h - 90) / Math.max(chars.length, 1);
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], w / 2, 55 + step * (i + 0.5));
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    let verses = getVerses();
+    let manuscriptTex = createManuscriptTextures(verses, currentPalette);
+    let ribbonVerseTex = createRibbonVerseTexture(verses, currentPalette);
+    let plaqueTex = createPlaqueTexture(verses, currentPalette);
+
+    // =========================================================================
+    // 6. PAINTERLY ANIME CUMULONIMBUS SKY DOME & TWIN-TAILED COMET (GLSL)
+    // =========================================================================
+    const skyUniforms = {
+      uTime: { value: 0 },
+      uSunDir: { value: SUN_DIR.clone() },
+      uSkyZenith: { value: currentPalette.skyZenith.clone() },
+      uSkyMid: { value: currentPalette.skyMid.clone() },
+      uSkyHorizon: { value: currentPalette.skyHorizon.clone() },
+      uSunColor: { value: currentPalette.sunColor.clone() },
+      uCloudLit: { value: currentPalette.cloudLit.clone() },
+      uCloudShadow: { value: currentPalette.cloudShadow.clone() },
+      uCometA: { value: currentPalette.cometA.clone() },
+      uCometB: { value: currentPalette.cometB.clone() },
+      uSakuga: { value: 0.0 }
+    };
+
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(320, 32, 24),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uSunDir;
+          uniform vec3 uSkyZenith;
+          uniform vec3 uSkyMid;
+          uniform vec3 uSkyHorizon;
+          uniform vec3 uSunColor;
+          uniform vec3 uCloudLit;
+          uniform vec3 uCloudShadow;
+          uniform vec3 uCometA;
+          uniform vec3 uCometB;
+          uniform float uSakuga;
+          varying vec3 vDir;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+          }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }
+          float fbm(vec2 p) {
+            float v = 0.0, a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p = p * 2.04 + vec2(1.7, 9.2);
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec3 dir = normalize(vDir);
+            float y = clamp(dir.y, 0.0, 1.0);
+
+            // Rayleigh twilight-to-gold gradient
+            vec3 col = mix(uSkyHorizon, uSkyMid, smoothstep(0.0, 0.32, y));
+            col = mix(col, uSkyZenith, smoothstep(0.24, 0.85, y));
+
+            // Blazing low sun disc + Mie atmospheric halo
+            float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+            float sunHalo = pow(sunDot, 10.0) * 0.65 + pow(sunDot, 80.0) * 1.1;
+            float sunDisc = smoothstep(0.9982, 0.9994, sunDot);
+            col += uSunColor * (sunHalo * (1.0 + uSakuga * 0.5) + sunDisc * 2.6);
+
+            // Crisp Zenith Stars
+            if (y > 0.18) {
+              vec2 starGrid = floor(dir.xz / (dir.y + 0.2) * 140.0);
+              float sRnd = hash(starGrid);
+              if (sRnd > 0.994) {
+                float tw = 0.6 + 0.4 * sin(uTime * 3.0 + sRnd * 90.0);
+                col += vec3(0.95, 0.97, 1.0) * smoothstep(0.18, 0.55, y) * tw * 0.9;
+              }
+            }
+
+            // Sculpted Shinkai-Style Cumulonimbus Thunderheads along horizon
+            if (dir.y > -0.02) {
+              vec2 cUV = vec2(atan(dir.x, -dir.z) * 2.2, dir.y * 5.2);
+              vec2 warp = vec2(fbm(cUV * 1.1 + vec2(uTime * 0.015, 0.0)), fbm(cUV * 1.3 - vec2(0.0, uTime * 0.01)));
+              float n = fbm(cUV * 1.45 + warp * 0.65);
+
+              // Towering anvil cloud silhouette mask concentrated near horizon
+              float heightMask = smoothstep(0.46, 0.06, dir.y) * smoothstep(-0.01, 0.05, dir.y);
+              float cloudShape = smoothstep(0.36, 0.66, n * heightMask * 1.45);
+
+              // Cel-painterly sunlit silver-gold rim vs deep indigo shadow belly
+              float rimLight = smoothstep(0.42, 0.72, n) * (0.45 + 0.85 * pow(sunDot, 2.5));
+              vec3 cloudCol = mix(uCloudShadow, uCloudLit, smoothstep(0.25, 0.78, rimLight));
+              cloudCol += uSunColor * pow(sunDot, 6.0) * smoothstep(0.3, 0.6, cloudShape) * 0.65;
+
+              col = mix(col, cloudCol, cloudShape * 0.94);
+            }
+
+            // Iconic Twin-Tailed Comet arcing across upper sky
+            vec2 cometHead = vec2(0.24 - fract(uTime * 0.008) * 0.08, 0.44);
+            vec2 skyP = vec2(atan(dir.x, -dir.z), dir.y);
+            vec2 toHead = skyP - cometHead;
+            float headGlow = exp(-length(toHead) * 42.0) * (1.2 + uSakuga * 0.9);
+            // Twin curved tails
+            float tailX = max(0.0, toHead.x);
+            float tailA = exp(-abs(toHead.y - tailX * 0.42 - tailX * tailX * 0.18) * 48.0) * exp(-tailX * 2.4) * step(0.0, toHead.x);
+            float tailB = exp(-abs(toHead.y - tailX * 0.22 - tailX * tailX * 0.12) * 34.0) * exp(-tailX * 1.8) * step(0.0, toHead.x);
+            col += vec3(1.0, 0.98, 0.92) * headGlow * 1.8;
+            col += uCometA * tailA * (1.2 + uSakuga * 0.8);
+            col += uCometB * tailB * (0.95 + uSakuga * 0.7);
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(skyDome);
+
+    // =========================================================================
+    // 7. PHOTOREAL-ANIME INFINITE MIRROR LAKE (12 GPU RIPPLES + DIAMOND GLINTS)
+    // =========================================================================
+    const MAX_RIPPLES = 12;
+    const rippleUniformArray = [];
+    for (let i = 0; i < MAX_RIPPLES; i++) {
+      rippleUniformArray.push(new THREE.Vector4(0, 0, -999, 0)); // x, z, startTime, strength
+    }
+    let rippleCursor = 0;
+
+    function spawnWaterRipple(x, z, strength = 1.0) {
+      rippleUniformArray[rippleCursor].set(x, z, simTime, strength);
+      rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
+    }
+
+    const waterUniforms = {
+      uTime: { value: 0 },
+      uSunDir: { value: SUN_DIR.clone() },
+      uSkyZenith: { value: currentPalette.skyZenith.clone() },
+      uSkyMid: { value: currentPalette.skyMid.clone() },
+      uSkyHorizon: { value: currentPalette.skyHorizon.clone() },
+      uSunColor: { value: currentPalette.sunColor.clone() },
+      uCloudLit: { value: currentPalette.cloudLit.clone() },
+      uWaterTint: { value: currentPalette.waterTint.clone() },
+      uWhalePos: { value: new THREE.Vector3(0, 8, -10) },
+      uWhaleColor: { value: currentPalette.whaleCore.clone() },
+      uRipples: { value: rippleUniformArray }
+    };
+
+    const waterMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(360, 360, 1, 1),
+      new THREE.ShaderMaterial({
+        uniforms: waterUniforms,
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uSunDir;
+          uniform vec3 uSkyZenith;
+          uniform vec3 uSkyMid;
+          uniform vec3 uSkyHorizon;
+          uniform vec3 uSunColor;
+          uniform vec3 uCloudLit;
+          uniform vec3 uWaterTint;
+          uniform vec3 uWhalePos;
+          uniform vec3 uWhaleColor;
+          uniform vec4 uRipples[12];
+          varying vec3 vWorldPos;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+          }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }
+
+          void main() {
+            vec2 p = vWorldPos.xz;
+            vec3 viewDir = normalize(cameraPosition - vWorldPos);
+
+            // Micro-wave ripples + 12 simultaneous GPU concentric water ripple rings
+            vec2 grad = vec2(
+              sin(p.x * 0.8 + uTime * 1.1) * 0.008 + cos(p.y * 1.4 - uTime * 0.9) * 0.006,
+              cos(p.y * 0.9 + uTime * 1.0) * 0.008 + sin(p.x * 1.3 + uTime * 0.8) * 0.006
+            );
+
+            float rippleCaustic = 0.0;
+            for (int i = 0; i < 12; i++) {
+              vec4 rip = uRipples[i];
+              float age = uTime - rip.z;
+              if (age > 0.0 && age < 4.2) {
+                vec2 dVec = p - rip.xy;
+                float dist = length(dVec);
+                float radius = age * 4.8;
+                float ringEnv = exp(-abs(dist - radius) * 2.2) * exp(-age * 0.85) * rip.w;
+                float wave = sin((dist - radius) * 7.5);
+                grad += normalize(dVec + 0.0001) * wave * ringEnv * 0.14;
+                rippleCaustic += max(0.0, wave) * ringEnv * 0.85;
+              }
+            }
+
+            vec3 normal = normalize(vec3(grad.x, 1.0, grad.y));
+            vec3 reflDir = reflect(-viewDir, normal);
+            float ry = clamp(reflDir.y, 0.0, 1.0);
+
+            // Analytical Mirror Sky & Cloud Reflection
+            vec3 skyRefl = mix(uSkyHorizon, uSkyMid, smoothstep(0.0, 0.34, ry));
+            skyRefl = mix(skyRefl, uSkyZenith, smoothstep(0.24, 0.85, ry));
+
+            float sunDot = max(dot(reflDir, normalize(uSunDir)), 0.0);
+            skyRefl += uSunColor * (pow(sunDot, 14.0) * 0.75 + pow(sunDot, 160.0) * 2.2);
+
+            // Soft reflected vermilion Torii & warm lantern pillars on water
+            float toriiDistL = length(p - vec2(-3.2, -9.0));
+            float toriiDistR = length(p - vec2(3.2, -9.0));
+            float shorelineCaustic = (exp(-toriiDistL * 1.8) + exp(-toriiDistR * 1.8)) * (0.45 + 0.25 * sin(uTime * 3.0));
+            skyRefl += vec3(0.95, 0.32, 0.22) * exp(-abs(p.x) * 0.22) * smoothstep(-2.0, -9.0, p.y) * smoothstep(-24.0, -9.0, p.y) * 0.28;
+            skyRefl += vec3(1.0, 0.72, 0.35) * (exp(-length(p - vec2(-5.6, -7.2)) * 0.65) + exp(-length(p - vec2(5.6, -7.2)) * 0.65)) * 0.55;
+
+            // Soft glowing reflection of the Origami Sky-Whale gliding overhead
+            float whaleRefl = exp(-length(p - uWhalePos.xz) * 0.14) * clamp(1.2 - uWhalePos.y * 0.04, 0.2, 1.0);
+            skyRefl += uWhaleColor * whaleRefl * 0.45;
+
+            // Fresnel grazing mirror clarity
+            float fresnel = mix(0.28, 0.96, pow(1.0 - max(dot(viewDir, normal), 0.0), 3.2));
+            vec3 col = mix(uWaterTint, skyRefl, fresnel);
+
+            // Kyoto-Animation signature dancing diamond sun-glitter sparkles
+            float glintNoise = noise(p * 3.2 + vec2(uTime * 0.6, -uTime * 0.45)) * noise(p * 6.5 - vec2(uTime * 0.5, uTime * 0.7));
+            float diamondGlint = pow(glintNoise, 6.0) * pow(sunDot, 5.0) * 32.0;
+            col += uSunColor * diamondGlint;
+
+            // Golden caustic flash on user ripples & Torii shoreline
+            col += uSunColor * (rippleCaustic * 0.85 + shorelineCaustic * 0.5);
+
+            // Seamless horizon atmospheric blend
+            float distFade = smoothstep(55.0, 175.0, length(p));
+            col = mix(col, uSkyHorizon * 0.92, distFade);
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    waterMesh.rotation.x = -Math.PI / 2;
+    scene.add(waterMesh);
+
+    // =========================================================================
+    // 8. HALF-SUBMERGED VERMILION TORII SANCTUARY, LANTERNS & FURIN CHIMES
+    // =========================================================================
+    const shrineGroup = new THREE.Group();
+    shrineGroup.position.set(0, 0, -9.0);
+    scene.add(shrineGroup);
+
+    const vermilionMat = new THREE.MeshStandardMaterial({
+      color: '#c82820',
+      roughness: 0.34,
+      metalness: 0.18
+    });
+    const obsidianLacquerMat = new THREE.MeshStandardMaterial({
+      color: '#11131b',
+      roughness: 0.22,
+      metalness: 0.45
+    });
+    const stoneBaseMat = new THREE.MeshStandardMaterial({
+      color: '#282d3a',
+      roughness: 0.78,
+      metalness: 0.1
+    });
+    const goldBrassMat = new THREE.MeshStandardMaterial({
+      color: '#e5b85c',
+      emissive: '#784c0a',
+      emissiveIntensity: 0.35,
+      metalness: 0.88,
+      roughness: 0.24
+    });
+
+    // Twin Torii Pillars (Hashira) & Half-Submerged Stone Pedestals (Kamebara)
+    [-3.2, 3.2].forEach(px => {
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.68, 1.1, 14), stoneBaseMat);
+      ped.position.set(px, 0.35, 0);
+      shrineGroup.add(ped);
+
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 7.6, 16), vermilionMat);
+      pillar.position.set(px, 4.1, 0);
+      shrineGroup.add(pillar);
+    });
+
+    // Lower Crossbeam (Nuki) & Wedges
+    const nuki = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.42, 0.34), vermilionMat);
+    nuki.position.set(0, 6.25, 0);
+    shrineGroup.add(nuki);
+
+    // Upper Lintel (Shimaki) & Curved Upturned Kasagi Cap
+    const shimaki = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.48, 0.62), vermilionMat);
+    shimaki.position.set(0, 7.65, 0);
+    shrineGroup.add(shimaki);
+
+    const kasagi = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.34, 0.78), obsidianLacquerMat);
+    kasagi.position.set(0, 8.02, 0);
+    shrineGroup.add(kasagi);
+
+    // Upturned Curved Eaves on Kasagi ends
+    [-4.85, 4.85].forEach(ex => {
+      const eave = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.32, 0.78), obsidianLacquerMat);
+      eave.position.set(ex, 8.2, 0);
+      eave.rotation.z = ex > 0 ? 0.32 : -0.32;
+      shrineGroup.add(eave);
+    });
+
+    // Vertical Gakuzuka Plaque with Live-Forged Gold Calligraphy
+    const plaqueMat = new THREE.MeshStandardMaterial({
+      map: plaqueTex,
+      emissiveMap: plaqueTex,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveIntensity: 0.95,
+      roughness: 0.3
+    });
+    const plaqueMesh = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.38, 0.24), plaqueMat);
+    plaqueMesh.position.set(0, 6.95, 0.08);
+    shrineGroup.add(plaqueMesh);
+
+    // 2 Flanking Carved Stone Tōrō Lanterns with Warm Flickering Candle Cores
+    const lanternCores = [];
+    [-5.6, 5.6].forEach(lx => {
+      const lg = new THREE.Group();
+      lg.position.set(lx, 0, 1.8);
+      shrineGroup.add(lg);
+
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.9, 8), stoneBaseMat);
+      post.position.y = 0.95;
+      lg.add(post);
+
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.62), stoneBaseMat);
+      box.position.y = 2.15;
+      lg.add(box);
+
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 10, 10),
+        new THREE.MeshBasicMaterial({ color: '#ffd98a' })
+      );
+      core.position.y = 2.18;
+      lg.add(core);
+      lanternCores.push(core);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.74, 0.52, 6), stoneBaseMat);
+      roof.position.y = 2.75;
+      lg.add(roof);
+    });
+
+    // 2 Slowly Counter-Rotating Sunken Celestial Brass-and-Glass Astrolabe Rings
+    const astrolabeOuter = new THREE.Mesh(new THREE.TorusGeometry(6.2, 0.08, 10, 64), goldBrassMat);
+    astrolabeOuter.rotation.x = Math.PI / 2 - 0.14;
+    astrolabeOuter.position.set(0, 0.08, 0);
+    shrineGroup.add(astrolabeOuter);
+
+    const astrolabeInner = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.055, 8, 56), goldBrassMat);
+    astrolabeInner.rotation.x = Math.PI / 2 + 0.12;
+    astrolabeInner.position.set(0, 0.06, 0);
+    shrineGroup.add(astrolabeInner);
+
+    // 12 Hanging Crystalline Glass Wind-Chimes (Furin) with Vertex-Shader-Fluttering Tanzaku
+    const tanzakuUniforms = {
+      uTime: { value: 0 },
+      uBreeze: { value: 0.0 },
+      uTex: { value: plaqueTex }
+    };
+    const tanzakuMat = new THREE.ShaderMaterial({
+      uniforms: tanzakuUniforms,
+      side: THREE.DoubleSide,
+      transparent: true,
+      vertexShader: `
+        uniform float uTime;
+        uniform float uBreeze;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 pos = position;
+          float w = 1.0 - uv.y;
+          float sway = sin(uTime * 3.6 + position.x * 4.0) * (0.14 + uBreeze * 0.25) * w * w;
+          pos.z += sway;
+          pos.x += cos(uTime * 2.8) * (0.06 + uBreeze * 0.18) * w * w;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uTex;
+        varying vec2 vUv;
+        void main() {
+          vec4 t = texture2D(uTex, vUv);
+          gl_FragColor = vec4(t.rgb * 1.45, 0.92);
+        }
+      `
+    });
+    const furinGlassMat = new THREE.MeshPhysicalMaterial({
+      color: '#e0f7ff',
+      transmission: 0.65,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.08,
+      metalness: 0.1
+    });
+
+    const bellGeo = new THREE.SphereGeometry(0.16, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.68);
+    const slipGeo = new THREE.PlaneGeometry(0.14, 0.62, 1, 6);
+    slipGeo.translate(0, -0.31, 0);
+
+    for (let i = 0; i < 12; i++) {
+      const fx = -3.85 + (i / 11) * 7.7;
+      if (Math.abs(fx) < 0.7) continue; // Keep clear of central plaque
+      const chime = new THREE.Group();
+      chime.position.set(fx, 6.02, 0.22);
+
+      const bell = new THREE.Mesh(bellGeo, furinGlassMat);
+      bell.position.y = -0.22;
+      chime.add(bell);
+
+      const slip = new THREE.Mesh(slipGeo, tanzakuMat);
+      slip.position.y = -0.34;
+      chime.add(slip);
+
+      shrineGroup.add(chime);
+    }
+
+    // =========================================================================
+    // 9. THE MANUSCRIPT ORIGAMI SKY-WHALE ("KUJIRA NO KOTODAMA")
+    // =========================================================================
+    const whaleGroup = new THREE.Group();
+    scene.add(whaleGroup);
+
+    const whaleOrigamiMat = new THREE.MeshStandardMaterial({
+      map: manuscriptTex.colorTex,
+      emissiveMap: manuscriptTex.emissiveTex,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveIntensity: 1.05,
+      bumpMap: manuscriptTex.bumpTex,
+      bumpScale: 0.06,
+      roughness: 0.24,
+      metalness: 0.18,
+      transparent: true,
+      opacity: 0.92,
+      flatShading: true
+    });
+
+    const whaleCoreMat = new THREE.MeshBasicMaterial({
+      color: currentPalette.whaleCore,
+      transparent: true,
+      opacity: 0.88
+    });
+
+    const whaleFinMat = new THREE.MeshStandardMaterial({
+      map: manuscriptTex.colorTex,
+      emissiveMap: manuscriptTex.emissiveTex,
+      emissive: currentPalette.whaleCore,
+      emissiveIntensity: 0.95,
+      transparent: true,
+      opacity: 0.78,
+      side: THREE.DoubleSide,
+      flatShading: true
+    });
+
+    const WHALE_SEGS = 14;
+    const whaleSegments = [];
+    const whaleSpinePts = new Array(WHALE_SEGS);
+    for (let i = 0; i < WHALE_SEGS; i++) whaleSpinePts[i] = new THREE.Vector3();
+
+    const segGeo = new THREE.CylinderGeometry(0.86, 1.0, 1.18, 6, 1);
+    segGeo.rotateX(Math.PI / 2);
+    const coreGeo = new THREE.OctahedronGeometry(0.45, 0);
+
+    for (let i = 0; i < WHALE_SEGS; i++) {
+      const t = i / (WHALE_SEGS - 1);
+      // Graceful whale profile: broad sculptural head -> tapered tail
+      const rad = i === 0
+        ? 1.15
+        : (t < 0.3 ? 1.15 + Math.sin((t / 0.3) * Math.PI * 0.5) * 0.45 : Math.max(0.16, 1.6 * Math.pow(1.0 - (t - 0.3) / 0.7, 1.45)));
+
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(segGeo, whaleOrigamiMat);
+      body.scale.set(rad * 1.12, rad * 0.88, 1.15);
+      g.add(body);
+
+      // Glowing inner starlight core & spine ribs
+      if (i % 2 === 0 && i < WHALE_SEGS - 2) {
+        const core = new THREE.Mesh(coreGeo, whaleCoreMat);
+        core.scale.setScalar(rad * 0.78);
+        g.add(core);
+      }
+
+      // Sculpted origami head brow & golden filigree whiskers on Segment 0
+      if (i === 0) {
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(1.18, 2.3, 6), whaleOrigamiMat);
+        nose.rotation.x = Math.PI / 2;
+        nose.scale.set(1.1, 0.78, 1.0);
+        nose.position.z = 1.45;
+        g.add(nose);
+
+        [-1, 1].forEach(side => {
+          const whisker = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.03, 3.8, 5), goldBrassMat);
+          whisker.rotation.set(Math.PI * 0.55, 0, side * 0.35);
+          whisker.position.set(side * 1.1, -0.2, -0.4);
+          g.add(whisker);
+        });
+      }
+
+      // Sweeping Articulated Origami Pectoral Fins on Segment 3
+      if (i === 3) {
+        const finGeo = new THREE.BufferGeometry();
+        finGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+          0, 0, 0.8,   4.8, -0.35, -0.6,   1.6, -0.2, -2.4,
+          0, 0, 0.8,   1.6, -0.2, -2.4,    0, 0, -1.6
+        ], 3));
+        finGeo.setAttribute('uv', new THREE.Float32BufferAttribute([
+          0, 0,  1, 0.5,  0.5, 1,
+          0, 0,  0.5, 1,  0, 1
+        ], 2));
+        finGeo.computeVertexNormals();
+
+        const leftFinPivot = new THREE.Group();
+        leftFinPivot.position.set(1.2, -0.25, 0);
+        leftFinPivot.add(new THREE.Mesh(finGeo, whaleFinMat));
+        const leftTip = new THREE.Object3D();
+        leftTip.position.set(4.8, -0.35, -0.6);
+        leftFinPivot.add(leftTip);
+        g.add(leftFinPivot);
+
+        const rightFinPivot = new THREE.Group();
+        rightFinPivot.position.set(-1.2, -0.25, 0);
+        const rFinMesh = new THREE.Mesh(finGeo, whaleFinMat);
+        rFinMesh.scale.x = -1;
+        rightFinPivot.add(rFinMesh);
+        const rightTip = new THREE.Object3D();
+        rightTip.position.set(-4.8, -0.35, -0.6);
+        rightFinPivot.add(rightTip);
+        g.add(rightFinPivot);
+
+        g.userData.fins = { leftFinPivot, rightFinPivot, leftTip, rightTip };
+      }
+
+      // Sweeping Origami Tail Flukes on Last Segment
+      if (i === WHALE_SEGS - 1) {
+        const flukeGeo = new THREE.BufferGeometry();
+        flukeGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+          0, 0, 0,   2.8, 0.2, -2.2,   0, 0, -1.2,
+          0, 0, 0,  -2.8, 0.2, -2.2,   0, 0, -1.2
+        ], 3));
+        flukeGeo.setAttribute('uv', new THREE.Float32BufferAttribute([
+          0.5, 0,  1, 1,  0.5, 0.7,
+          0.5, 0,  0, 1,  0.5, 0.7
+        ], 2));
+        flukeGeo.computeVertexNormals();
+        g.add(new THREE.Mesh(flukeGeo, whaleFinMat));
+      }
+
+      whaleGroup.add(g);
+      whaleSegments.push(g);
+    }
+
+    // Twin Flowing Translucent Gossamer Calligraphy Ribbon Trails from Fin Tips
+    const RIBBON_SEGS = 28;
+    const ribbonMat = new THREE.MeshBasicMaterial({
+      map: ribbonVerseTex,
+      transparent: true,
+      opacity: 0.75,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    function createFinRibbon() {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(RIBBON_SEGS * 2 * 3);
+      const uvs = new Float32Array(RIBBON_SEGS * 2 * 2);
+      const idx = [];
+      for (let i = 0; i < RIBBON_SEGS; i++) {
+        const u = i / (RIBBON_SEGS - 1);
+        uvs[i * 4] = u * 2.0; uvs[i * 4 + 1] = 0;
+        uvs[i * 4 + 2] = u * 2.0; uvs[i * 4 + 3] = 1;
+        if (i < RIBBON_SEGS - 1) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          idx.push(a, b, c, b, d, c);
+        }
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      geo.setIndex(idx);
+      const history = [];
+      for (let i = 0; i < RIBBON_SEGS; i++) history.push(new THREE.Vector3(0, 10, -15));
+      const mesh = new THREE.Mesh(geo, ribbonMat);
+      scene.add(mesh);
+      return { mesh, history };
+    }
+    const finRibbonL = createFinRibbon();
+    const finRibbonR = createFinRibbon();
+
+    // Sweeping 3D Figure-8 Flight Path over Mirror Lake & Torii
+    function evalWhalePath(t, outVec) {
+      const a = t * 0.22;
+      const x = Math.sin(a) * 24.0;
+      const z = -11.0 + Math.sin(a * 2.0) * 10.5;
+      const y = 7.4 + Math.cos(a * 1.5) * 2.8 + Math.sin(a * 3.0) * 0.65;
+      return outVec.set(x, y, z);
+    }
+
+    // =========================================================================
+    // 10. VOLUMETRIC CREPUSCULAR GOD RAYS (LIGHTWEIGHT ADDITIVE SHAFTS)
+    // =========================================================================
+    const godRayUniforms = {
+      uTime: { value: 0 },
+      uColor: { value: currentPalette.godRay.clone() },
+      uSakuga: { value: 0.0 }
+    };
+    const godRayMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: godRayUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform float uSakuga;
+        varying vec2 vUv;
+        void main() {
+          float edge = sin(vUv.x * 3.14159);
+          float vFade = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.15, vUv.y);
+          float shimmer = 0.72 + 0.28 * sin(vUv.x * 14.0 + uTime * 0.6);
+          float alpha = pow(edge, 1.8) * vFade * shimmer * (0.11 + uSakuga * 0.11);
+          gl_FragColor = vec4(uColor, alpha);
+        }
+      `
+    });
+
+    const rayConfigs = [
+      { x: -7, y: 12, z: -18, rotZ: -0.42, w: 6.5, h: 36 },
+      { x: 1,  y: 14, z: -16, rotZ: -0.38, w: 8.2, h: 40 },
+      { x: 9,  y: 11, z: -20, rotZ: -0.45, w: 6.0, h: 34 }
+    ];
+    rayConfigs.forEach(rc => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(rc.w, rc.h), godRayMat);
+      m.position.set(rc.x, rc.y, rc.z);
+      m.rotation.set(0.18, 0.12, rc.rotZ);
+      scene.add(m);
+    });
+
+    // =========================================================================
+    // 11. GPU-INSTANCED FLOCKING ORIGAMI CRANES (160 CRANES — 1 DRAW CALL)
+    // =========================================================================
+    const CRANE_COUNT = 160;
+    const craneBaseGeo = new THREE.BufferGeometry();
+    // Crisp folded-paper origami crane silhouette (body + left/right wings)
+    craneBaseGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+      // Body keel
+      0, 0, 0.45,   0.1, 0.08, -0.35,  -0.1, 0.08, -0.35,
+      // Left wing
+      0, 0.02, 0.18,   0.65, 0.08, -0.08,   0, 0.02, -0.24,
+      // Right wing
+      0, 0.02, 0.18,   0, 0.02, -0.24,     -0.65, 0.08, -0.08
+    ], 3));
+    craneBaseGeo.computeVertexNormals();
+
+    const craneOffsets = new Float32Array(CRANE_COUNT * 4); // radius, phase, height, speed
+    for (let i = 0; i < CRANE_COUNT; i++) {
+      craneOffsets[i * 4]     = 7.0 + Math.random() * 22.0;
+      craneOffsets[i * 4 + 1] = Math.random() * Math.PI * 2;
+      craneOffsets[i * 4 + 2] = 1.6 + Math.random() * 11.5;
+      craneOffsets[i * 4 + 3] = 0.22 + Math.random() * 0.25;
+    }
+    craneBaseGeo.setAttribute('aOrbit', new THREE.InstancedBufferAttribute(craneOffsets, 4));
+
+    const craneUniforms = {
+      uTime: { value: 0 },
+      uTouchPos: { value: new THREE.Vector3(0, 5, -6) },
+      uTouchActive: { value: 0.0 },
+      uColorA: { value: currentPalette.vellumHex ? new THREE.Color(currentPalette.vellumHex) : new THREE.Color('#fff7e6') },
+      uColorB: { value: currentPalette.whaleCore.clone() }
+    };
+
+    const craneMat = new THREE.ShaderMaterial({
+      uniforms: craneUniforms,
+      side: THREE.DoubleSide,
+      vertexShader: `
+        attribute vec4 aOrbit;
+        uniform float uTime;
+        uniform vec3 uTouchPos;
+        uniform float uTouchActive;
+        varying float vWing;
+
+        void main() {
+          vec3 p = position;
+          float angle = aOrbit.y + uTime * aOrbit.w;
+          float r = aOrbit.x;
+
+          // Wing flap on GPU (vertices with |x| > 0.2)
+          float wingMask = smoothstep(0.12, 0.6, abs(p.x));
+          vWing = wingMask;
+          p.y += sin(uTime * 8.5 + aOrbit.y * 5.0) * 0.34 * wingMask;
+
+          // World orbit position around shrine
+          vec3 worldCenter = vec3(
+            cos(angle) * r,
+            aOrbit.z + sin(uTime * 1.4 + aOrbit.y * 3.0) * 1.2,
+            -9.0 + sin(angle) * r * 0.72
+          );
+
+          // Magnetic attraction toward user's touch/hover point on GPU
+          vec3 toTouch = uTouchPos - worldCenter;
+          float dTouch = length(toTouch);
+          worldCenter += normalize(toTouch + 0.001) * smoothstep(22.0, 2.0, dTouch) * 4.5 * uTouchActive;
+
+          // Orient crane along orbital tangent
+          vec3 fwd = normalize(vec3(-sin(angle), 0.0, cos(angle) * 0.72));
+          vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));
+          vec3 up = cross(fwd, right);
+          vec3 rotated = right * p.x + up * p.y + fwd * p.z;
+
+          gl_Position = projectionMatrix * viewMatrix * vec4(worldCenter + rotated * 0.9, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        varying float vWing;
+        void main() {
+          vec3 col = mix(uColorA, uColorB, vWing * 0.45);
+          gl_FragColor = vec4(col * 1.15, 1.0);
+        }
+      `
+    });
+    const cranesInstanced = new THREE.InstancedMesh(craneBaseGeo, craneMat, CRANE_COUNT);
+    cranesInstanced.frustumCulled = false;
+    scene.add(cranesInstanced);
+
+    // =========================================================================
+    // 12. GPU BACKLIT BOKEH DUST & MANUSCRIPT PETALS (480 MOTES — 1 DRAW CALL)
+    // =========================================================================
+    const BOKEH_COUNT = 480;
+    const bokehPos = new Float32Array(BOKEH_COUNT * 3);
+    const bokehRand = new Float32Array(BOKEH_COUNT * 3); // size, phase, colorMix
+    for (let i = 0; i < BOKEH_COUNT; i++) {
+      bokehPos[i * 3]     = (Math.random() - 0.5) * 44;
+      bokehPos[i * 3 + 1] = 0.6 + Math.random() * 18;
+      bokehPos[i * 3 + 2] = -28 + Math.random() * 44;
+      bokehRand[i * 3]     = 0.7 + Math.pow(Math.random(), 2.2) * 3.4;
+      bokehRand[i * 3 + 1] = Math.random() * Math.PI * 2;
+      bokehRand[i * 3 + 2] = Math.random();
+    }
+    const bokehGeo = new THREE.BufferGeometry();
+    bokehGeo.setAttribute('position', new THREE.BufferAttribute(bokehPos, 3));
+    bokehGeo.setAttribute('aRand', new THREE.BufferAttribute(bokehRand, 3));
+
+    const bokehUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: turboDpr },
+      uTouchPos: { value: new THREE.Vector3(0, 5, -6) },
+      uTouchActive: { value: 0.0 },
+      uColorA: { value: currentPalette.bokehA.clone() },
+      uColorB: { value: currentPalette.bokehB.clone() }
+    };
+    const bokehPoints = new THREE.Points(
+      bokehGeo,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: bokehUniforms,
+        vertexShader: `
+          attribute vec3 aRand;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          uniform vec3 uTouchPos;
+          uniform float uTouchActive;
+          varying float vMix;
+          varying float vAlpha;
+
+          void main() {
+            vMix = aRand.z;
+            vec3 p = position;
+            p.x += sin(uTime * 0.5 + aRand.y) * 1.6;
+            p.y = mod(p.y + uTime * 0.28 + aRand.y, 18.0) + 0.4;
+            p.z += cos(uTime * 0.4 + aRand.y) * 1.2;
+
+            // Gentle breeze swirl toward touch point
+            vec3 toT = uTouchPos - p;
+            float d = length(toT);
+            p += normalize(toT + 0.001) * smoothstep(14.0, 1.5, d) * 2.2 * uTouchActive;
+
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_PointSize = aRand.x * uPixelRatio * (115.0 / max(-mv.z, 1.0));
+            vAlpha = (0.45 + 0.35 * sin(uTime * 2.2 + aRand.y)) * smoothstep(55.0, 8.0, -mv.z);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColorA;
+          uniform vec3 uColorB;
+          varying float vMix;
+          varying float vAlpha;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            if (d > 0.5) discard;
+            // Kyoto-Animation optical bokeh disc with soft luminous ring edge
+            float disc = smoothstep(0.5, 0.36, d) * (0.55 + 0.45 * smoothstep(0.18, 0.42, d));
+            vec3 col = mix(uColorA, uColorB, vMix);
+            gl_FragColor = vec4(col, disc * vAlpha * 0.72);
+          }
+        `
+      })
+    );
+    scene.add(bokehPoints);
+
+    // =========================================================================
+    // 13. INTERACTIVE 3D GOLDEN BREEZE TRAIL & CHIME LIGHT RING
+    // =========================================================================
+    const TRAIL_LEN = 22;
+    const trailPts = [];
+    for (let i = 0; i < TRAIL_LEN; i++) trailPts.push(new THREE.Vector3(0, -100, 0));
+    const trailGeo = new THREE.BufferGeometry().setFromPoints(trailPts);
+    const trailMat = new THREE.LineBasicMaterial({
+      color: currentPalette.whaleCore,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending
+    });
+    scene.add(new THREE.Line(trailGeo, trailMat));
+
+    const chimeRingMat = new THREE.MeshBasicMaterial({
+      color: currentPalette.sunColor,
+      transparent: true,
+      opacity: 0.0,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const chimeRingMesh = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.65, 36), chimeRingMat);
+    chimeRingMesh.rotation.x = -Math.PI / 2;
+    scene.add(chimeRingMesh);
+    let chimeRingLife = 0;
+
+    // =========================================================================
+    // 14. DEEP TOUCH BREEZE, CLICK, SLIDE & SAKUGA SLOW-MO INTERACTIVITY
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const airPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 6);
+    const touchWorld = new THREE.Vector3(0, 4, -6);
+
+    let isPointerDown = false;
+    let isSakugaHold = false;
+    let touchActiveSmooth = 0.0;
+    let pointerDownTime = 0;
+    let downX = 0, downY = 0, lastX = 0, lastY = 0;
+    let lastDragRippleTime = 0;
+    let holdTimer = null;
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+    function dismissHint() {
+      if (!hintDismissed) {
+        hintDismissed = true;
+        document.getElementById('gesture-hint').style.opacity = '0';
+      }
+    }
+
+    function projectPointer(clientX, clientY) {
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hitWater = raycaster.ray.intersectPlane(waterPlane, _v1);
+      if (hitWater && _v1.length() < 95 && _v1.z < camera.position.z + 5) {
+        touchWorld.copy(_v1);
+        return true;
+      }
+      raycaster.ray.intersectPlane(airPlane, touchWorld);
+      touchWorld.y = Math.max(1.2, touchWorld.y);
+      return false;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (isExporting) return;
+      dismissHint();
+      isPointerDown = true;
+      pointerDownTime = performance.now();
+      downX = lastX = e.clientX;
+      downY = lastY = e.clientY;
+      projectPointer(e.clientX, e.clientY);
+
+      if (interactionMode === 'breeze') {
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          if (isPointerDown && Math.hypot(lastX - downX, lastY - downY) < 18) {
+            isSakugaHold = true;
+            targetTimeScale = 0.22;
+            playFurinChime(0.75);
+            showToast('Sakuga Slow-Mo active — release for Breeze Wave');
+          }
+        }, 350);
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (isExporting) return;
+      const hitWater = projectPointer(e.clientX, e.clientY);
+      touchActiveSmooth = 1.0;
+
+      // Update shimmering 3D golden breeze trail
+      for (let i = TRAIL_LEN - 1; i > 0; i--) trailPts[i].copy(trailPts[i - 1]);
+      trailPts[0].copy(touchWorld);
+      trailPts[0].y = Math.max(0.18, trailPts[0].y);
+      trailGeo.setFromPoints(trailPts);
+
+      if (interactionMode === 'breeze') {
+        targetParallaxX = ((e.clientX / window.innerWidth) - 0.5) * 2.8;
+        targetParallaxY = ((e.clientY / window.innerHeight) - 0.5) * -1.4;
+
+        if (isPointerDown && hitWater && (simTime - lastDragRippleTime) > 0.16) {
+          spawnWaterRipple(touchWorld.x, touchWorld.z, 0.72);
+          lastDragRippleTime = simTime;
+        }
+      }
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    function onPointerUp(e) {
+      clearTimeout(holdTimer);
+      if (!isPointerDown) return;
+      isPointerDown = false;
+
+      const elapsed = performance.now() - pointerDownTime;
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+
+      if (isSakugaHold) {
+        isSakugaHold = false;
+        targetTimeScale = 1.0;
+        spawnWaterRipple(touchWorld.x, touchWorld.z, 1.55);
+        chimeRingMesh.position.set(touchWorld.x, 0.12, touchWorld.z);
+        chimeRingLife = 1.0;
+        playFurinChime(1.25);
+        return;
+      }
+
+      if (elapsed < 320 && moved < 18) {
+        const now = performance.now();
+        if (!hudVisible && (now - lastTapTime < 340) && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 36) {
+          restoreAllHud();
+          lastTapTime = 0;
+          return;
+        }
+        lastTapTime = now;
+        lastTapX = e.clientX;
+        lastTapY = e.clientY;
+
+        projectPointer(e.clientX, e.clientY);
+        spawnWaterRipple(touchWorld.x, touchWorld.z, 1.15);
+        chimeRingMesh.position.set(touchWorld.x, 0.12, touchWorld.z);
+        chimeRingLife = 1.0;
+        playFurinChime(1.0);
+      }
+    }
+
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointercancel', onPointerUp);
+
+    // =========================================================================
+    // 15. SIMULATION STEP (ZERO-GC, USED BY LIVE LOOP & DETERMINISTIC EXPORT)
+    // =========================================================================
+    function updateWhale(t) {
+      for (let i = 0; i < WHALE_SEGS; i++) {
+        evalWhalePath(t - i * 0.24, whaleSpinePts[i]);
+      }
+
+      for (let i = 0; i < WHALE_SEGS; i++) {
+        const seg = whaleSegments[i];
+        seg.position.copy(whaleSpinePts[i]);
+        if (i === 0) {
+          _v1.subVectors(whaleSpinePts[0], whaleSpinePts[1]).normalize();
+        } else {
+          _v1.subVectors(whaleSpinePts[i - 1], whaleSpinePts[i]).normalize();
+        }
+        _v2.crossVectors(_up, _v1).normalize();
+        _v3.crossVectors(_v1, _v2).normalize();
+        _m1.makeBasis(_v2, _v3, _v1);
+        seg.quaternion.setFromRotationMatrix(_m1);
+
+        // Smooth origami pectoral fin glide flap
+        if (seg.userData.fins) {
+          const flap = Math.sin(t * 1.9) * 0.28;
+          seg.userData.fins.leftFinPivot.rotation.z = flap;
+          seg.userData.fins.rightFinPivot.rotation.z = -flap;
+        }
+      }
+
+      whaleGroup.updateMatrixWorld(true);
+      whaleSegments[0].getWorldPosition(_whaleHeadPos);
+      waterUniforms.uWhalePos.value.copy(_whaleHeadPos);
+
+      // Update twin gossamer calligraphy fin ribbons
+      ribbonVerseTex.offset.x = (t * 0.45) % 1;
+      const fins = whaleSegments[3].userData.fins;
+      if (fins) {
+        const updateRibbon = (ribbonObj, tipObj) => {
+          tipObj.getWorldPosition(_v4);
+          for (let i = RIBBON_SEGS - 1; i > 0; i--) {
+            ribbonObj.history[i].copy(ribbonObj.history[i - 1]);
+          }
+          ribbonObj.history[0].copy(_v4);
+          const posAttr = ribbonObj.mesh.geometry.attributes.position;
+          for (let i = 0; i < RIBBON_SEGS; i++) {
+            const pt = ribbonObj.history[i];
+            const halfW = 0.28 * (1.0 - (i / RIBBON_SEGS) * 0.65);
+            posAttr.setXYZ(i * 2, pt.x, pt.y - halfW, pt.z);
+            posAttr.setXYZ(i * 2 + 1, pt.x, pt.y + halfW, pt.z);
+          }
+          posAttr.needsUpdate = true;
+        };
+        updateRibbon(finRibbonL, fins.leftTip);
+        updateRibbon(finRibbonR, fins.rightTip);
+      }
+    }
+
+    function stepSimulation(rawDt, useComposer) {
+      timeScale += (targetTimeScale - timeScale) * Math.min(1, rawDt * 6.5);
+      sakugaIntensity += ((isSakugaHold ? 1.0 : 0.0) - sakugaIntensity) * Math.min(1, rawDt * 5.0);
+      touchActiveSmooth = Math.max(0, touchActiveSmooth - rawDt * 0.45);
+      camParallaxX += (targetParallaxX - camParallaxX) * Math.min(1, rawDt * 3.5);
+      camParallaxY += (targetParallaxY - camParallaxY) * Math.min(1, rawDt * 3.5);
+
+      const dt = rawDt * timeScale;
+      simTime += dt;
+
+      // Update shaders
+      skyUniforms.uTime.value = simTime;
+      skyUniforms.uSakuga.value = sakugaIntensity;
+      waterUniforms.uTime.value = simTime;
+      godRayUniforms.uTime.value = simTime;
+      godRayUniforms.uSakuga.value = sakugaIntensity;
+      tanzakuUniforms.uTime.value = simTime;
+      tanzakuUniforms.uBreeze.value = touchActiveSmooth;
+
+      craneUniforms.uTime.value = simTime;
+      craneUniforms.uTouchPos.value.copy(touchWorld);
+      craneUniforms.uTouchActive.value = touchActiveSmooth;
+
+      bokehUniforms.uTime.value = simTime;
+      bokehUniforms.uTouchPos.value.copy(touchWorld);
+      bokehUniforms.uTouchActive.value = touchActiveSmooth;
+
+      // Counter-rotating sunken astrolabe rings & flickering lantern candles
+      astrolabeOuter.rotation.z = simTime * 0.08;
+      astrolabeInner.rotation.z = -simTime * 0.12;
+      const flicker = 0.88 + 0.12 * Math.sin(simTime * 9.5);
+      lanternLightL.intensity = 9.0 * flicker;
+      lanternLightR.intensity = 9.0 * (0.9 + 0.1 * Math.cos(simTime * 8.2));
+
+      // Ascending chime-light ring decay
+      if (chimeRingLife > 0.001) {
+        chimeRingLife = Math.max(0, chimeRingLife - rawDt * 1.25);
+        const s = 1.0 + (1.0 - chimeRingLife) * 8.5;
+        chimeRingMesh.scale.set(s, s, 1);
+        chimeRingMesh.position.y += rawDt * 1.2;
+        chimeRingMat.opacity = chimeRingLife * 0.85;
+      } else {
+        chimeRingMat.opacity = 0;
+      }
+
+      // Articulated Origami Sky-Whale
+      updateWhale(simTime);
+
+      // Camera Modes
+      if (interactionMode === 'orbit' || cameraMode === 'free') {
+        controls.update();
+      } else {
+        const pPull = camera.aspect < 0.85 ? 1.22 : 1.0;
+
+        if (cameraMode === 'kyoani') {
+          const a = Math.sin(simTime * 0.12) * 0.42;
+          _desiredCamPos.set(
+            (Math.sin(a) * 19.5 + camParallaxX) * pPull,
+            (3.4 + Math.sin(simTime * 0.2) * 0.8 + camParallaxY * 0.5) * pPull,
+            (18.5 + Math.cos(a) * 3.5) * pPull
+          );
+          _desiredTarget.set(camParallaxX * 0.25, 4.6, -9.0);
+        } else if (cameraMode === 'whale') {
+          _whaleDir.subVectors(whaleSpinePts[0], whaleSpinePts[2]).normalize();
+          _whaleSide.crossVectors(_up, _whaleDir).normalize();
+          _desiredCamPos.copy(_whaleHeadPos)
+            .addScaledVector(_whaleSide, 9.5 * pPull)
+            .addScaledVector(_whaleDir, 4.5 * pPull)
+            .add(_v1.set(0, 2.2, 0));
+          _desiredTarget.copy(_whaleHeadPos).lerp(_v2.set(0, 4.5, -9.0), 0.22);
+        } else if (cameraMode === 'mirror') {
+          _desiredCamPos.set(
+            (Math.sin(simTime * 0.15) * 6.5 + camParallaxX * 0.6) * pPull,
+            0.55,
+            (12.5 + Math.cos(simTime * 0.18) * 2.0) * pPull
+          );
+          _desiredTarget.set(0, 5.2, -10.5);
+        }
+
+        const lerpF = 1.0 - Math.exp(-Math.max(rawDt, 0.016) * 3.2);
+        camera.position.lerp(_desiredCamPos, lerpF);
+        controls.target.lerp(_desiredTarget, lerpF);
+        controls.update();
+      }
+
+      if (useComposer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // =========================================================================
+    // 16. PALETTES, LIVE KOTODAMA FORGE & HUD CONTROLS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+    }
+
+    function rebuildVerseTextures() {
+      const v = getVerses();
+      manuscriptTex.colorTex.dispose();
+      manuscriptTex.emissiveTex.dispose();
+      manuscriptTex.bumpTex.dispose();
+      ribbonVerseTex.dispose();
+      plaqueTex.dispose();
+
+      manuscriptTex = createManuscriptTextures(v, currentPalette);
+      ribbonVerseTex = createRibbonVerseTexture(v, currentPalette);
+      plaqueTex = createPlaqueTexture(v, currentPalette);
+
+      whaleOrigamiMat.map = manuscriptTex.colorTex;
+      whaleOrigamiMat.emissiveMap = manuscriptTex.emissiveTex;
+      whaleOrigamiMat.bumpMap = manuscriptTex.bumpTex;
+      whaleOrigamiMat.needsUpdate = true;
+
+      whaleFinMat.map = manuscriptTex.colorTex;
+      whaleFinMat.emissiveMap = manuscriptTex.emissiveTex;
+      whaleFinMat.needsUpdate = true;
+
+      ribbonMat.map = ribbonVerseTex;
+      ribbonMat.needsUpdate = true;
+
+      plaqueMat.map = plaqueTex;
+      plaqueMat.emissiveMap = plaqueTex;
+      plaqueMat.needsUpdate = true;
+
+      tanzakuUniforms.uTex.value = plaqueTex;
+    }
+
+    function applyPalette(key) {
+      currentPaletteKey = key;
+      currentPalette = PALETTES[key];
+
+      skyUniforms.uSkyZenith.value.copy(currentPalette.skyZenith);
+      skyUniforms.uSkyMid.value.copy(currentPalette.skyMid);
+      skyUniforms.uSkyHorizon.value.copy(currentPalette.skyHorizon);
+      skyUniforms.uSunColor.value.copy(currentPalette.sunColor);
+      skyUniforms.uCloudLit.value.copy(currentPalette.cloudLit);
+      skyUniforms.uCloudShadow.value.copy(currentPalette.cloudShadow);
+      skyUniforms.uCometA.value.copy(currentPalette.cometA);
+      skyUniforms.uCometB.value.copy(currentPalette.cometB);
+
+      waterUniforms.uSkyZenith.value.copy(currentPalette.skyZenith);
+      waterUniforms.uSkyMid.value.copy(currentPalette.skyMid);
+      waterUniforms.uSkyHorizon.value.copy(currentPalette.skyHorizon);
+      waterUniforms.uSunColor.value.copy(currentPalette.sunColor);
+      waterUniforms.uCloudLit.value.copy(currentPalette.cloudLit);
+      waterUniforms.uWaterTint.value.copy(currentPalette.waterTint);
+      waterUniforms.uWhaleColor.value.copy(currentPalette.whaleCore);
+
+      sunDirLight.color.copy(currentPalette.sunColor);
+      whaleCoreMat.color.copy(currentPalette.whaleCore);
+      whaleFinMat.emissive.copy(currentPalette.whaleCore);
+      godRayUniforms.uColor.value.copy(currentPalette.godRay);
+      craneUniforms.uColorA.value.set(currentPalette.vellumHex);
+      craneUniforms.uColorB.value.copy(currentPalette.whaleCore);
+      bokehUniforms.uColorA.value.copy(currentPalette.bokehA);
+      bokehUniforms.uColorB.value.copy(currentPalette.bokehB);
+      trailMat.color.copy(currentPalette.whaleCore);
+      chimeRingMat.color.copy(currentPalette.sunColor);
+
+      const dot = document.getElementById('accent-dot');
+      dot.style.backgroundColor = currentPalette.accentCss;
+      dot.style.boxShadow = `0 0 12px ${currentPalette.accentCss}`;
+
+      rebuildVerseTextures();
+
+      document.querySelectorAll('.pal-btn').forEach(btn => {
+        const active = btn.dataset.palette === key;
+        btn.className = active
+          ? 'pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/18 border border-white/50 text-white transition flex flex-col items-center gap-1 cursor-pointer'
+          : 'pal-btn px-2 py-2 rounded-xl text-[10px] font-medium bg-white/5 border border-white/10 text-white/75 hover:bg-white/10 transition flex flex-col items-center gap-1 cursor-pointer';
+      });
+    }
+
+    function setRenderMode(mode) {
+      renderMode = mode;
+      document.getElementById('mode-readout').textContent = mode === 'turbo' ? '120 FPS TURBO' : 'ULTRA CINEMA';
+      const bTurbo = document.getElementById('btn-perf-turbo');
+      const bCin = document.getElementById('btn-perf-cinema');
+      if (mode === 'turbo') {
+        bTurbo.className = 'perf-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 transition cursor-pointer';
+        bCin.className = 'perf-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      } else {
+        bCin.className = 'perf-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-amber-400/25 border border-amber-300/60 text-amber-100 transition cursor-pointer';
+        bTurbo.className = 'perf-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      }
+    }
+
+    function setInteractionMode(mode) {
+      interactionMode = mode;
+      controls.enabled = (mode === 'orbit');
+      if (mode === 'orbit') setCameraMode('free');
+      else if (cameraMode === 'free') setCameraMode('kyoani');
+
+      const pB = document.getElementById('pill-breeze');
+      const pO = document.getElementById('pill-orbit');
+      if (mode === 'breeze') {
+        pB.className = 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold tracking-wide bg-amber-400/25 border border-amber-300/60 text-amber-100 transition cursor-pointer';
+        pO.className = 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold tracking-wide text-white/70 hover:text-white transition cursor-pointer';
+      } else {
+        pO.className = 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold tracking-wide bg-sky-400/25 border border-sky-300/60 text-sky-100 transition cursor-pointer';
+        pB.className = 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold tracking-wide text-white/70 hover:text-white transition cursor-pointer';
+      }
+    }
+
+    function setCameraMode(mode) {
+      cameraMode = mode;
+      if (mode === 'free' && interactionMode !== 'orbit') {
+        interactionMode = 'orbit';
+        controls.enabled = true;
+      }
+      document.getElementById('cam-status').textContent = mode === 'free' ? 'MANUAL' : 'AUTO';
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        const active = btn.dataset.cam === mode;
+        btn.className = active
+          ? 'cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-amber-400/20 border border-amber-300/50 text-amber-100 transition cursor-pointer'
+          : 'cam-btn px-2.5 py-2.5 rounded-xl text-[11px] font-medium bg-white/5 border border-white/10 text-white/75 hover:bg-white/10 transition cursor-pointer';
+      });
+    }
+
+    let hudVisible = true;
+    let drawerOpen = !isMobileDevice;
+
+    function syncHudVisibility() {
+      document.getElementById('watermark').classList.toggle('hud-hidden', !hudVisible);
+      document.getElementById('top-actions').classList.toggle('hud-hidden', !hudVisible);
+      document.getElementById('hud-panel').classList.toggle('hud-hidden', !hudVisible || !drawerOpen);
+      document.getElementById('drawer-btn-label').textContent = drawerOpen ? 'Close' : 'Controls';
+    }
+    syncHudVisibility();
+
+    function hideAllHud() {
+      hudVisible = false;
+      syncHudVisibility();
+      showToast('HUD hidden — double-tap anywhere (or press H) to restore');
+    }
+
+    function restoreAllHud() {
+      if (!hudVisible) {
+        hudVisible = true;
+        syncHudVisibility();
+        showToast('HUD restored');
+      }
+    }
+
+    document.getElementById('btn-perf-turbo').addEventListener('click', () => { setRenderMode('turbo'); showToast('120 FPS Turbo active (Direct WebGL)'); });
+    document.getElementById('btn-perf-cinema').addEventListener('click', () => { setRenderMode('cinema'); showToast('Ultra Cinema active (Bloom + Anime HDR Grade)'); });
+    document.getElementById('pill-breeze').addEventListener('click', () => { setInteractionMode('breeze'); showToast('Touch Breeze: Tap Ripple • Slide Trail • Hold Sakuga Slow-Mo'); });
+    document.getElementById('pill-orbit').addEventListener('click', () => { setInteractionMode('orbit'); showToast('Free Orbit: Drag 360° • Pinch to Zoom'); });
+    document.getElementById('btn-toggle-drawer').addEventListener('click', () => { drawerOpen = !drawerOpen; syncHudVisibility(); });
+    document.getElementById('btn-hide-hud').addEventListener('click', hideAllHud);
+
+    document.getElementById('btn-audio').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+      if (soundEnabled) playFurinChime(1.0);
+      showToast(soundEnabled ? 'Furin wind-chime sound ON' : 'Sound muted');
+    });
+
+    document.querySelectorAll('.cam-btn').forEach(btn => btn.addEventListener('click', () => setCameraMode(btn.dataset.cam)));
+    document.querySelectorAll('.pal-btn').forEach(btn => btn.addEventListener('click', () => {
+      applyPalette(btn.dataset.palette);
+      showToast(`Palette shifted: ${PALETTES[btn.dataset.palette].name}`);
+    }));
+    document.getElementById('btn-forge').addEventListener('click', () => {
+      rebuildVerseTextures();
+      playFurinChime(1.1);
+      showToast('Verse forged onto Sky-Whale, fin ribbons, tanzaku & Torii plaque');
+    });
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      isPaused = !isPaused;
+      document.getElementById('pause-label').textContent = isPaused ? 'Resume' : 'Pause';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+      if (e.key.toLowerCase() === 'h') { if (hudVisible) hideAllHud(); else restoreAllHud(); }
+      if (e.code === 'Space' && !isExporting) {
+        e.preventDefault();
+        isPaused = !isPaused;
+        document.getElementById('pause-label').textContent = isPaused ? 'Resume' : 'Pause';
+      }
+    });
+
+    // 4K PNG Snapshot
+    document.getElementById('btn-snapshot').addEventListener('click', () => {
+      if (isExporting) return;
+      showToast('Rendering 4K PNG snapshot...');
+      setTimeout(() => {
+        const origW = window.innerWidth, origH = window.innerHeight;
+        const origPR = renderer.getPixelRatio(), origFov = camera.fov;
+        const aspect = origW / origH;
+        const maxEdge = Math.min(3840, MAX_SAFE_W, MAX_SAFE_H);
+        const tw = aspect >= 1 ? maxEdge : Math.round(maxEdge * aspect);
+        const th = aspect >= 1 ? Math.round(maxEdge / aspect) : maxEdge;
+
+        try {
+          renderer.setPixelRatio(1);
+          renderer.setSize(tw, th, false);
+          composer.setSize(tw, th);
+          bokehUniforms.uPixelRatio.value = Math.max(1, tw / 1280);
+          camera.aspect = tw / th;
+          camera.fov = computeAdaptiveFov(camera.aspect);
+          camera.updateProjectionMatrix();
+          composer.render();
+
+          const link = document.createElement('a');
+          link.download = `kotodama-mirror-4k-${Date.now()}.png`;
+          link.href = renderer.domElement.toDataURL('image/png');
+          link.click();
+          showToast(`PNG snapshot saved (${tw}×${th})`);
+        } catch (_) {
+          showToast('Snapshot failed — GPU memory limit exceeded');
+        } finally {
+          renderer.setPixelRatio(origPR);
+          renderer.setSize(origW, origH, false);
+          composer.setSize(origW, origH);
+          bokehUniforms.uPixelRatio.value = origPR;
+          camera.aspect = origW / origH;
+          camera.fov = origFov;
+          camera.updateProjectionMatrix();
+        }
+      }, 60);
+    });
+
+    // =========================================================================
+    // 17. BUILT-IN DETERMINISTIC WEBCODECS MP4 & MEDIARECORDER EXPORT STUDIO
+    // =========================================================================
+    const EXPORT_PRESETS = {
+      reels_1080:  { w: 1080, h: 1920, tag: '9x16-1080p', bitrate: 16000000 },
+      reels_4k:    { w: 2160, h: 3840, tag: '9x16-4K',    bitrate: 32000000 },
+      x_1080:      { w: 1920, h: 1080, tag: '16x9-1080p', bitrate: 16000000 },
+      x_4k:        { w: 3840, h: 2160, tag: '16x9-4K',    bitrate: 35000000 },
+      square_1080: { w: 1080, h: 1080, tag: '1x1-1080p',  bitrate: 14000000 },
+      master_8k:   { w: 7680, h: 4320, tag: '16x9-8K',    bitrate: 60000000 }
+    };
+
+    const exportState = {
+      presetKey: isMobileDevice ? 'reels_1080' : 'x_1080',
+      fps: 60,
+      duration: 10,
+      hdrPop: true,
+      cancelled: false,
+      lastBlobUrl: null,
+      lastBlob: null,
+      lastFilename: ''
+    };
+
+    const modalBackdrop = document.getElementById('export-modal-backdrop');
+    const viewConfig = document.getElementById('export-view-config');
+    const viewProgress = document.getElementById('export-view-progress');
+    const viewResult = document.getElementById('export-view-result');
+    const warningBox = document.getElementById('export-warning-box');
+    const btnStartRender = document.getElementById('btn-start-render');
+
+    function showModalView(name) {
+      viewConfig.classList.toggle('hidden', name !== 'config');
+      viewProgress.classList.toggle('hidden', name !== 'progress');
+      viewResult.classList.toggle('hidden', name !== 'result');
+    }
+
+    function openExportModal() {
+      modalBackdrop.classList.remove('hidden');
+      modalBackdrop.classList.add('flex');
+      showModalView('config');
+      updateExportConfigUI();
+    }
+
+    function closeExportModal() {
+      if (isExporting) exportState.cancelled = true;
+      modalBackdrop.classList.add('hidden');
+      modalBackdrop.classList.remove('flex');
+      document.getElementById('result-video-preview').pause();
+    }
+
+    document.getElementById('btn-open-export-top').addEventListener('click', openExportModal);
+    document.getElementById('btn-close-export').addEventListener('click', closeExportModal);
+    document.getElementById('btn-render-another').addEventListener('click', () => {
+      document.getElementById('result-video-preview').pause();
+      showModalView('config');
+      updateExportConfigUI();
+    });
+
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    document.getElementById('cap-engine').textContent = hasWebCodecs
+      ? 'Engine: WebCodecs H.264 MP4 Ready'
+      : 'Engine: MediaRecorder Fallback';
+    document.getElementById('cap-engine').className = hasWebCodecs ? 'text-emerald-300' : 'text-amber-300';
+    document.getElementById('cap-gpu').textContent = `Max GL: ${MAX_SAFE_W}×${MAX_SAFE_H}`;
+
+    function updateExportConfigUI() {
+      const preset = EXPORT_PRESETS[exportState.presetKey];
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === exportState.presetKey;
+        btn.className = active
+          ? 'preset-btn text-left p-2.5 rounded-xl border bg-amber-400/20 border-amber-300/70 text-white transition cursor-pointer'
+          : 'preset-btn text-left p-2.5 rounded-xl border bg-white/5 border-white/10 text-white/75 hover:bg-white/10 transition cursor-pointer';
+      });
+      document.querySelectorAll('.fps-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.fps, 10) === exportState.fps;
+        btn.className = active
+          ? 'fps-btn py-2 rounded-xl text-xs font-mono-code border bg-amber-400/20 border-amber-300/70 text-amber-100 transition cursor-pointer'
+          : 'fps-btn py-2 rounded-xl text-xs font-mono-code border bg-white/5 border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.dur, 10) === exportState.duration;
+        btn.className = active
+          ? 'dur-btn py-2 rounded-xl text-[11px] font-mono-code border bg-amber-400/20 border-amber-300/70 text-amber-100 transition cursor-pointer'
+          : 'dur-btn py-2 rounded-xl text-[11px] font-mono-code border bg-white/5 border-white/10 text-white/70 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      const totalFrames = exportState.fps * exportState.duration;
+      const estMB = ((preset.bitrate / 8) * exportState.duration) / (1024 * 1024);
+      document.getElementById('summary-frames').textContent = `${totalFrames} frames @ ${preset.w}×${preset.h}`;
+      document.getElementById('summary-size').textContent = `Est. ~${Math.max(1, Math.round(estMB * 0.65))}–${Math.round(estMB)} MB`;
+
+      const exceedsHardware = preset.w > MAX_SAFE_W || preset.h > MAX_SAFE_H;
+      const isHeavyMobile = isMobileDevice && (preset.w * preset.h >= 2160 * 3840);
+
+      if (exceedsHardware) {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-rose-500/15 border-rose-400/50 text-rose-200';
+        warningBox.innerHTML = `<strong>Hardware Limit Exceeded:</strong> Your device's WebGL framebuffer caps at <strong>${MAX_SAFE_W}×${MAX_SAFE_H}</strong>. Select 1080p or 4K to avoid GPU context loss.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = true;
+      } else if (exportState.presetKey === 'master_8k') {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-amber-500/15 border-amber-400/50 text-amber-200';
+        warningBox.innerHTML = `<strong>8K VRAM Notice:</strong> 7680×4320 requires high desktop VRAM and H.264 Level 6.2 support. On mobile, use <strong>1080×1920</strong> or <strong>2160×3840</strong>.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = false;
+      } else if (isHeavyMobile) {
+        warningBox.className = 'mt-2.5 p-3 rounded-xl text-[11px] leading-relaxed border bg-amber-500/12 border-amber-400/40 text-amber-200';
+        warningBox.innerHTML = `<strong>Mobile 4K Tip:</strong> 4K works on flagship phones but takes longer per frame. For fastest Reels/X uploads, <strong>1080×1920</strong> is recommended.`;
+        warningBox.classList.remove('hidden');
+        btnStartRender.disabled = false;
+      } else {
+        warningBox.classList.add('hidden');
+        btnStartRender.disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => { exportState.presetKey = btn.dataset.preset; updateExportConfigUI(); }));
+    document.querySelectorAll('.fps-btn').forEach(btn => btn.addEventListener('click', () => { exportState.fps = parseInt(btn.dataset.fps, 10); updateExportConfigUI(); }));
+    document.querySelectorAll('.dur-btn').forEach(btn => btn.addEventListener('click', () => { exportState.duration = parseInt(btn.dataset.dur, 10); updateExportConfigUI(); }));
+    document.getElementById('toggle-hdr-pop').addEventListener('change', (e) => { exportState.hdrPop = e.target.checked; });
+
+    async function findSupportedH264Config(width, height, fps, bitrate) {
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+      const codecs = ['avc1.640034', 'avc1.640033', 'avc1.64002a', 'avc1.4d002a', 'avc1.42001f'];
+      const accels = ['prefer-hardware', 'no-preference', 'prefer-software'];
+      for (const hardwareAcceleration of accels) {
+        for (const codec of codecs) {
+          const cfg = { codec, width, height, bitrate, framerate: fps, hardwareAcceleration, avc: { format: 'avc' } };
+          try {
+            const res = await VideoEncoder.isConfigSupported(cfg);
+            if (res && res.supported) return res.config || cfg;
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function updateProgressUI(frameIdx, totalFrames, startMs, subText) {
+      const pct = Math.min(100, Math.round((frameIdx / totalFrames) * 100));
+      document.getElementById('export-progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-frame-text').textContent = `Frame ${frameIdx} / ${totalFrames}`;
+      document.getElementById('progress-pct-text').textContent = `${pct}%`;
+
+      if (frameIdx > 2) {
+        const elapsed = (performance.now() - startMs) / 1000;
+        const rem = Math.max(0, Math.ceil((totalFrames - frameIdx) / (frameIdx / Math.max(elapsed, 0.01))));
+        document.getElementById('progress-eta-text').textContent = rem >= 60 ? `ETA ${Math.floor(rem / 60)}m ${rem % 60}s` : `ETA ${rem}s`;
+      } else {
+        document.getElementById('progress-eta-text').textContent = 'ETA --';
+      }
+      if (subText) document.getElementById('progress-sub-status').textContent = subText;
+    }
+
+    async function runWebCodecsExport(width, height, fps, duration, bitrate) {
+      const codecConfig = await findSupportedH264Config(width, height, fps, bitrate);
+      if (!codecConfig) throw new Error('No supported H.264 WebCodecs config');
+
+      const { Muxer, ArrayBufferTarget } = await import(
+        'https://unpkg.com/mp4-muxer@5.1.3/build/mp4-muxer.mjs'
+      );
+
+      document.getElementById('engine-badge').textContent = 'WebCodecs H.264 MP4';
+
+      const target = new ArrayBufferTarget();
+      const muxer = new Muxer({
+        target,
+        video: { codec: 'avc', width, height },
+        fastStart: 'in-memory',
+        firstTimestampBehavior: 'offset'
+      });
+
+      let encoderError = null;
+      const encoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: (err) => { encoderError = err; }
+      });
+      encoder.configure(codecConfig);
+
+      const totalFrames = fps * duration;
+      const dt = 1 / fps;
+      const frameDurationUs = Math.round(1_000_000 / fps);
+      const startMs = performance.now();
+
+      try {
+        for (let i = 0; i < totalFrames; i++) {
+          if (exportState.cancelled) throw new Error('CANCELLED');
+          if (encoderError) throw encoderError;
+
+          while (encoder.encodeQueueSize > 4 && !exportState.cancelled && !encoderError) {
+            await new Promise(r => setTimeout(r, 12));
+          }
+          if (exportState.cancelled) throw new Error('CANCELLED');
+          if (encoderError) throw encoderError;
+
+          // Scripted scenic water ripples during deterministic export
+          if (i % Math.round(fps * 1.8) === Math.round(fps * 0.6)) {
+            spawnWaterRipple((Math.sin(i) * 4.5), -3.5 + Math.cos(i) * 3.5, 1.1);
+          }
+
+          stepSimulation(dt, exportState.hdrPop);
+
+          const frame = new VideoFrame(renderer.domElement, {
+            timestamp: Math.round((i * 1_000_000) / fps),
+            duration: frameDurationUs
+          });
+          try {
+            encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+          } finally {
+            frame.close();
+          }
+
+          updateProgressUI(i + 1, totalFrames, startMs, `Encoding ${codecConfig.codec} (${width}×${height} @ ${fps}fps)...`);
+          if (i % 2 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+
+        document.getElementById('progress-sub-status').textContent = 'Flushing H.264 stream & muxing MP4...';
+        await encoder.flush();
+        encoder.close();
+        muxer.finalize();
+
+        return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', engineName: 'WebCodecs H.264 MP4' };
+      } catch (err) {
+        try { if (encoder.state !== 'closed') encoder.close(); } catch (_) {}
+        throw err;
+      }
+    }
+
+    async function runMediaRecorderExport(width, height, fps, duration, bitrate) {
+      if (typeof MediaRecorder === 'undefined' || typeof renderer.domElement.captureStream !== 'function') {
+        throw new Error('Canvas video capture is not supported in this browser.');
+      }
+      document.getElementById('engine-badge').textContent = 'MediaRecorder Fallback';
+
+      const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      const chosenMime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const stream = renderer.domElement.captureStream(fps);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: bitrate } : { videoBitsPerSecond: bitrate });
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const stopped = new Promise((resolve, reject) => {
+        rec.onstop = resolve;
+        rec.onerror = (e) => reject(e.error || new Error('MediaRecorder error'));
+      });
+
+      rec.start(250);
+      const totalFrames = fps * duration;
+      const dt = 1 / fps;
+      const startMs = performance.now();
+      const targetMs = duration * 1000;
+      let nextRippleMs = 900;
+
+      while (!exportState.cancelled && (performance.now() - startMs) < targetMs) {
+        const elapsed = performance.now() - startMs;
+        if (elapsed >= nextRippleMs) {
+          spawnWaterRipple(Math.sin(elapsed) * 4.5, -3.5, 1.1);
+          nextRippleMs += 1800;
+        }
+        stepSimulation(dt, exportState.hdrPop);
+        const approx = Math.min(totalFrames, Math.floor((elapsed / targetMs) * totalFrames));
+        updateProgressUI(approx, totalFrames, startMs, `Recording real-time fallback (${chosenMime || 'default'})...`);
+        await new Promise(r => requestAnimationFrame(r));
+      }
+
+      if (rec.state !== 'inactive') rec.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await stopped;
+
+      if (exportState.cancelled) throw new Error('CANCELLED');
+      const finalMime = chosenMime || rec.mimeType || 'video/webm';
+      return {
+        blob: new Blob(chunks, { type: finalMime }),
+        ext: finalMime.includes('mp4') ? 'mp4' : 'webm',
+        engineName: 'MediaRecorder Fallback'
+      };
+    }
+
+    async function startVideoExport() {
+      if (isExporting) return;
+      const preset = EXPORT_PRESETS[exportState.presetKey];
+      const tw = preset.w - (preset.w % 2);
+      const th = preset.h - (preset.h % 2);
+
+      if (tw > MAX_SAFE_W || th > MAX_SAFE_H) {
+        showToast(`Resolution exceeds GPU max (${MAX_SAFE_W}×${MAX_SAFE_H})`);
+        return;
+      }
+
+      isExporting = true;
+      exportState.cancelled = false;
+      showModalView('progress');
+      updateProgressUI(0, exportState.fps * exportState.duration, performance.now(), 'Preparing WebGL export buffer...');
+
+      const origW = window.innerWidth, origH = window.innerHeight;
+      const origPR = renderer.getPixelRatio(), origFov = camera.fov;
+      const origExp = renderer.toneMappingExposure;
+
+      try {
+        renderer.setPixelRatio(1);
+        renderer.setSize(tw, th, false);
+        composer.setSize(tw, th);
+        bokehUniforms.uPixelRatio.value = Math.max(1, tw / 1280);
+        camera.aspect = tw / th;
+        camera.fov = computeAdaptiveFov(camera.aspect);
+        camera.updateProjectionMatrix();
+
+        if (exportState.hdrPop) {
+          renderer.toneMappingExposure = 1.22;
+          animeGradePass.uniforms.uEnabled.value = 1.0;
+        } else {
+          animeGradePass.uniforms.uEnabled.value = 0.0;
+        }
+
+        let result = null;
+        try {
+          result = await runWebCodecsExport(tw, th, exportState.fps, exportState.duration, preset.bitrate);
+        } catch (err) {
+          if (err && err.message === 'CANCELLED') throw err;
+          showToast('Switching to MediaRecorder fallback...');
+          result = await runMediaRecorderExport(tw, th, exportState.fps, exportState.duration, preset.bitrate);
+        }
+
+        if (exportState.lastBlobUrl) URL.revokeObjectURL(exportState.lastBlobUrl);
+        exportState.lastBlobUrl = URL.createObjectURL(result.blob);
+        exportState.lastBlob = result.blob;
+        exportState.lastFilename = `kotodama-mirror-${preset.tag}-${exportState.fps}fps-${Date.now()}.${result.ext}`;
+
+        const sizeMB = (result.blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('result-meta').textContent = `${sizeMB} MB • ${tw}×${th} • ${exportState.fps}fps • ${result.ext.toUpperCase()}`;
+
+        const vid = document.getElementById('result-video-preview');
+        vid.src = exportState.lastBlobUrl;
+        vid.load();
+        vid.play().catch(() => {});
+
+        const shareBtn = document.getElementById('btn-share-video');
+        let canShare = false;
+        try {
+          const f = new File([result.blob], exportState.lastFilename, { type: result.blob.type });
+          canShare = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] });
+        } catch (_) {}
+        shareBtn.classList.toggle('hidden', !canShare);
+        shareBtn.classList.toggle('flex', canShare);
+
+        showModalView('result');
+        showToast(`Export complete (${sizeMB} MB via ${result.engineName})`);
+      } catch (err) {
+        showToast(err && err.message === 'CANCELLED' ? 'Export cancelled — viewport restored' : `Export error: ${err?.message || 'Failed'}`);
+        showModalView('config');
+      } finally {
+        renderer.toneMappingExposure = origExp;
+        animeGradePass.uniforms.uEnabled.value = 1.0;
+
+        renderer.setPixelRatio(origPR);
+        renderer.setSize(origW, origH, false);
+        composer.setSize(origW, origH);
+        bokehUniforms.uPixelRatio.value = origPR;
+        camera.aspect = origW / origH;
+        camera.fov = origFov;
+        camera.updateProjectionMatrix();
+
+        isExporting = false;
+        lastTime = performance.now();
+      }
+    }
+
+    btnStartRender.addEventListener('click', startVideoExport);
+    document.getElementById('btn-cancel-export').addEventListener('click', () => {
+      exportState.cancelled = true;
+      document.getElementById('progress-sub-status').textContent = 'Cancelling & cleaning up encoder...';
+    });
+
+    document.getElementById('btn-download-video').addEventListener('click', () => {
+      if (!exportState.lastBlobUrl) return;
+      const a = document.createElement('a');
+      a.href = exportState.lastBlobUrl;
+      a.download = exportState.lastFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloading ${exportState.lastFilename}`);
+    });
+
+    document.getElementById('btn-share-video').addEventListener('click', async () => {
+      if (!exportState.lastBlob) return;
+      try {
+        const file = new File([exportState.lastBlob], exportState.lastFilename, { type: exportState.lastBlob.type });
+        await navigator.share({
+          files: [file],
+          title: 'KOTODAMA MIRROR — Sky-Mirror Shrine & Origami Leviathan',
+          text: 'Theatrical Japanese anime 3D scene with an origami manuscript sky-whale gliding over a sky-mirror Torii lake.'
+        });
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showToast('Share failed — use Download Video instead');
+      }
+    });
+
+    // =========================================================================
+    // 18. RESIZE, LIVE FPS COUNTER & MAIN ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (isExporting) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.fov = computeAdaptiveFov(camera.aspect);
+      camera.updateProjectionMatrix();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bokehUniforms.uPixelRatio.value = dpr;
+    });
+
+    let lastTime = performance.now();
+    let fpsFrames = 0;
+    let fpsLastSample = performance.now();
+    const fpsPillEl = document.getElementById('fps-pill');
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (isExporting) return;
+
+      const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      // Live FPS readout update every 400ms
+      fpsFrames++;
+      if (now - fpsLastSample >= 400) {
+        const fps = Math.round((fpsFrames * 1000) / (now - fpsLastSample));
+        fpsPillEl.textContent = `${fps} FPS`;
+        fpsFrames = 0;
+        fpsLastSample = now;
+      }
+
+      stepSimulation(isPaused ? 0 : rawDt, renderMode === 'cinema');
+    }
+
+    window.onload = function () {
+      lastTime = performance.now();
+      fpsLastSample = lastTime;
+      updateWhale(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORMHOLES // A One-Minute Journey Through Spacetime</title>
+<style>
+:root{--bg:#030611;--gold:#e8c27a;--cyan:#71e7f2;--violet:#a78bfa;--muted:#a9b5c9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f4f7ff;font-family:Inter,system-ui,Arial,sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,rgba(1,3,10,.25) 65%,#02040a 110%)}
+header{position:fixed;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
+.brand,.tools,.dock{background:rgba(5,10,22,.72);border:1px solid #ffffff20;backdrop-filter:blur(16px);box-shadow:0 12px 40px #0008}
+.brand{padding:10px 14px;border-radius:30px;font-size:11px;letter-spacing:.18em;font-weight:800}.brand b{color:var(--gold)}
+.tools{display:flex;gap:6px;padding:6px;border-radius:14px}
+button{font:700 10px ui-monospace,monospace;letter-spacing:.06em;color:#eef5ff;background:#ffffff0c;border:1px solid #ffffff20;border-radius:9px;padding:9px 11px;cursor:pointer}
+button.active{border-color:var(--gold);background:#e8c27a22;color:white}
+button.primary{background:linear-gradient(120deg,var(--gold),var(--cyan));color:#07101b;border:0}
+#intro{position:fixed;left:7vw;top:27%;max-width:590px;z-index:2;pointer-events:none;text-shadow:0 3px 24px #000}
+.eyebrow{font:700 10px ui-monospace,monospace;letter-spacing:.25em;color:var(--cyan);margin-bottom:16px}
+h1{font-size:clamp(38px,7vw,82px);line-height:.96;letter-spacing:-.055em;margin:0 0 18px;font-weight:750}
+#subtitle{font-size:clamp(14px,2vw,19px);line-height:1.6;color:#d4deef;max-width:520px}
+#caption{display:none;position:fixed;bottom:150px;left:50%;transform:translateX(-50%);width:min(760px,88vw);text-align:center;z-index:3;text-shadow:0 2px 15px #000;font-size:clamp(14px,2vw,20px);line-height:1.45;font-weight:500}
+#chapter{color:var(--gold);font:700 10px ui-monospace,monospace;letter-spacing:.2em;margin-bottom:9px}
+.dock{position:fixed;z-index:4;bottom:16px;left:50%;transform:translateX(-50%);width:min(900px,calc(100vw - 24px));border-radius:18px;padding:11px 13px}
+.controls{display:flex;align-items:center;gap:9px}.time{font:10px ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+input[type=range]{flex:1;min-width:30px;accent-color:var(--gold)}
+.chapters{display:flex;gap:5px;overflow-x:auto;margin-top:9px;scrollbar-width:none}.chapters button{white-space:nowrap;padding:6px 8px;font-size:9px}
+.note{position:fixed;right:20px;bottom:120px;color:#9aa9c2;font:9px ui-monospace,monospace;z-index:2;letter-spacing:.12em}
+@media(max-width:600px){header{top:9px;left:9px;right:9px}.brand{font-size:9px;padding:9px}.tools{gap:3px}.tools button{padding:8px 7px;font-size:9px}#intro{top:24%;left:7vw;right:7vw}.dock{bottom:8px;padding:9px}.chapters button{font-size:8px;padding:6px}.note{display:none}#caption{bottom:142px}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas><div class="vignette"></div>
+<header><div class="brand">COSMIC ATLAS // <b>SPACETIME</b></div><div class="tools">
+<button id="cc" class="active">CC</button><button id="sound">SOUND OFF</button><button id="hide">HIDE UI</button><button id="record" class="primary">RECORD VIDEO</button>
+</div></header>
+<section id="intro"><div class="eyebrow">A 60-SECOND VISUAL EXPLAINER</div><h1>WHAT IF<br>SPACE HAD<br>A SHORTCUT?</h1><p id="subtitle">A wormhole is a hypothetical tunnel connecting two distant regions of spacetime.</p></section>
+<div id="caption"><div id="chapter">01 / THE DISTANCE</div><div id="line">The universe is vast. Even light needs years to cross the distances between stars.</div></div>
+<div class="note">CONCEPTUAL VISUALIZATION · NOT A REAL IMAGE</div>
+<div class="dock"><div class="controls"><button id="play">Ⅱ</button><button id="restart">↺</button><input id="scrub" type="range" min="0" max="60" step=".05" value="0"><span class="time" id="clock">00:00 / 01:00</span></div><div class="chapters" id="chapters"></div></div>
+<script>
+(()=>{
+const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d');
+let W,H,DPR,t=0,playing=true,last=performance.now(),cc=true,ui=true,audio=false,ac=null,osc=null,gain=null;
+const chapters=[
+['THE DISTANCE','The universe is vast. Light itself can take years to travel between distant stars.'],
+['BEND THE MAP','Einstein showed us that gravity is the curvature of spacetime. Imagine the universe as a flexible sheet.'],
+['FOLD SPACETIME','Now imagine two faraway points brought close by folding that sheet. The shortcut is only an analogy, but it gives us a picture.'],
+['THE WORMHOLE','A wormhole is a hypothetical bridge: two openings connected by a throat through spacetime.'],
+['CROSSING THROUGH?','In theory, a traveller entering one mouth might emerge from the other. But keeping such a tunnel open may require exotic negative energy.'],
+['SCIENCE, NOT SCI-FI','No wormhole has ever been observed. Their existence, stability and usefulness remain open questions in physics.']
+];
+const starts=[0,10,20,30,40,50];
+const buttons=document.querySelector('#chapters');
+chapters.forEach((c,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+c[0];b.onclick=()=>{t=starts[i];playing=false;sync()};buttons.appendChild(b)});
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+let seed=91;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const stars=Array.from({length:360},()=>({x:rand(),y:rand(),z:.15+rand()*.85,r:.3+rand()*1.5,p:rand()*6.28}));
+function starfield(time){for(const s of stars){let x=((s.x*W+(time*.7*s.z))%W+W)%W,y=s.y*H;let a=.22+.55*(.5+.5*Math.sin(time*.8+s.p));ctx.fillStyle=`rgba(190,216,255,${a})`;ctx.beginPath();ctx.arc(x,y,s.r*s.z,0,Math.PI*2);ctx.fill()}}
+function glow(x,y,r,color,alpha=1){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color.replace('ALPHA',String(.25*alpha)));g.addColorStop(.35,color.replace('ALPHA',String(.08*alpha)));g.addColorStop(1,color.replace('ALPHA','0'));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function gridFold(time){
+ const cx=W*.69,cy=H*.54,fold=Math.min(1,Math.max(0,(time-12)/15)),scale=Math.min(W,H)*.0035;
+ ctx.save();ctx.translate(cx,cy);ctx.strokeStyle='rgba(80,205,230,.28)';ctx.lineWidth=1;
+ for(let j=-9;j<=9;j++){ctx.beginPath();for(let i=-18;i<=18;i++){let x=i*scale*12,y=j*scale*12;let d=Math.sqrt(x*x+y*y);let bend=fold*Math.exp(-d*d/18000)*Math.sin(d*.018-time*.13)*85;let yy=y-bend;if(i===-18)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.stroke()}
+ for(let i=-18;i<=18;i++){ctx.beginPath();for(let j=-9;j<=9;j++){let x=i*scale*12,y=j*scale*12,d=Math.sqrt(x*x+y*y);let bend=fold*Math.exp(-d*d/18000)*Math.sin(d*.018-time*.13)*85;let yy=y-bend;if(j===-9)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.stroke()}
+ ctx.restore();
+}
+function wormhole(time){
+ let cx=W*.65,cy=H*.52,progress=Math.max(0,Math.min(1,(time-25)/12)),zoom=Math.max(0,Math.min(1,(time-38)/12));
+ let base=Math.min(W,H)*(.08+.12*progress+zoom*.2);
+ glow(cx,cy,base*4,'rgba(92,165,255,ALPHA)',1);
+ // Accretion rings, perspective ellipses
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(-.12);
+ for(let i=0;i<22;i++){let q=i/22,rx=base*(1.05+q*2.9),ry=rx*.36;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.strokeStyle=`rgba(${110+q*100|0},${170+q*60|0},255,${.035+(1-q)*.16})`;ctx.lineWidth=1+q*1.4;ctx.shadowBlur=18;ctx.shadowColor='#60cfff';ctx.stroke()}
+ // luminous throat rim
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,base*(.95+i*.09),base*(.34+i*.035),0,0,Math.PI*2);ctx.strokeStyle=`rgba(222,239,255,${.5-i*.13})`;ctx.lineWidth=2-i*.4;ctx.shadowBlur=22;ctx.shadowColor='#8cecff';ctx.stroke()}
+ // dark opening
+ let hole=ctx.createRadialGradient(0,0,base*.04,0,0,base*.92);hole.addColorStop(0,'#01020a');hole.addColorStop(.7,'#030817');hole.addColorStop(1,'rgba(2,6,18,.1)');ctx.fillStyle=hole;ctx.beginPath();ctx.ellipse(0,0,base*.92,base*.32,0,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+ // travelling light particles
+ for(let i=0;i<34;i++){let a=i*.91+time*.55,rr=base*(1.2+(i%7)*.22);let x=cx+Math.cos(a)*rr*1.5,y=cy+Math.sin(a)*rr*.48;ctx.fillStyle=`rgba(150,225,255,${.2+.7*((i%5)/5)})`;ctx.beginPath();ctx.arc(x,y,1+(i%3),0,7);ctx.fill()}
+}
+function distantMouth(time){let x=W*.16,y=H*.45,r=Math.min(W,H)*.095;glow(x,y,r*3,'rgba(180,120,255,ALPHA)',.9);ctx.save();ctx.translate(x,y);ctx.rotate(.22);for(let i=0;i<12;i++){ctx.beginPath();ctx.ellipse(0,0,r*(.7+i*.08),r*(.25+i*.03),0,0,Math.PI*2);ctx.strokeStyle=`rgba(175,145,255,${.12+i*.018})`;ctx.lineWidth=2;ctx.stroke()}ctx.restore()}
+function draw(ti){
+ ctx.clearRect(0,0,W,H);let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#030713');bg.addColorStop(.55,'#071326');bg.addColorStop(1,'#100c24');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);starfield(ti);
+ if(ti<12){ // distance and light travel
+   let x=W*.62,y=H*.53;glow(x,y,Math.min(W,H)*.22,'rgba(100,160,255,ALPHA)');ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,Math.min(W,H)*.055,0,7);ctx.fill();
+   for(let i=0;i<7;i++){let px=(x+((ti*70+i*110)%(W*.42)))%W;ctx.fillStyle=`rgba(130,220,255,${.8-i*.08})`;ctx.fillRect(px,y+Math.sin(i)*20,2,2)}
+ }else if(ti<27){gridFold(ti);let p=(ti-12)/15;ctx.fillStyle='#e8c27a';ctx.beginPath();ctx.arc(W*.28,H*.45,5,0,7);ctx.arc(W*.78,H*.45,5,0,7);ctx.fill();ctx.strokeStyle='#e8c27a';ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(W*.28,H*.45);ctx.quadraticCurveTo(W*.5,H*(.1+p*.35),W*.78,H*.45);ctx.stroke();ctx.setLineDash([])}
+ else if(ti<40){gridFold(ti);wormhole(ti);distantMouth(ti)}
+ else {wormhole(ti);distantMouth(ti);let p=Math.max(0,Math.min(1,(ti-40)/18));ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='rgba(120,220,255,.5)';ctx.lineWidth=1;for(let i=0;i<12;i++){let x=W*.2+p*W*.5,y=H*.48+Math.sin(ti*.5+i)*i*5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+W*.08,y-30+i*5);ctx.stroke()}ctx.restore()}
+ // Burn chapter captions directly into the animation canvas so recordings include them.
+ if(cc){
+   const ci=Math.min(5,Math.floor(ti/10)), words=chapters[ci][1];
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='700 10px ui-monospace,monospace';ctx.fillStyle='#e8c27a';
+   ctx.fillText(String(ci+1).padStart(2,'0')+' / '+chapters[ci][0],W/2,H-112);
+   ctx.font=`500 ${Math.max(13,Math.min(19,W*.018))}px system-ui, sans-serif`;ctx.fillStyle='rgba(244,247,255,.96)';
+   const maxWidth=Math.min(W*.82,760),parts=words.split(' '),lines=[];let line='';
+   for(const word of parts){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
+   lines.slice(0,2).forEach((ln,i)=>ctx.fillText(ln,W/2,H-83+i*25));ctx.restore();
+ }
+ // cinematic sweep
+ let beam=ctx.createLinearGradient(0,H*.8,W,H*.2);beam.addColorStop(0,'rgba(80,180,255,0)');beam.addColorStop(.5,'rgba(80,180,255,.035)');beam.addColorStop(1,'rgba(80,180,255,0)');ctx.fillStyle=beam;ctx.fillRect(0,0,W,H);
+}
+function chapterIndex(){return Math.min(5,Math.floor(t/10))}
+function sync(){
+ draw(t);document.querySelector('#scrub').value=t;document.querySelector('#clock').textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')} / 01:00`;
+ let i=chapterIndex();document.querySelector('#chapter').textContent=`${String(i+1).padStart(2,'0')} / ${chapters[i][0]}`;document.querySelector('#line').textContent=chapters[i][1];
+ [...buttons.children].forEach((b,j)=>b.classList.toggle('active',j===i));
+ document.querySelector('#play').textContent=playing?'Ⅱ':'▶';
+}
+document.querySelector('#play').onclick=()=>{playing=!playing;sync()};
+document.querySelector('#restart').onclick=()=>{t=0;playing=true;sync()};
+document.querySelector('#scrub').oninput=e=>{t=+e.target.value;playing=false;sync()};
+document.querySelector('#cc').onclick=e=>{cc=!cc;document.querySelector('#caption').style.display=cc?'block':'none';e.target.classList.toggle('active',cc)};
+document.querySelector('#hide').onclick=()=>{ui=!ui;['header','.dock','#caption','.note','#intro'].forEach(s=>document.querySelector(s).style.display=ui?'':'none')};
+document.querySelector('#sound').onclick=()=>{audio=!audio;let b=document.querySelector('#sound');b.textContent=audio?'SOUND ON':'SOUND OFF';if(audio){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();osc=osc||ac.createOscillator();gain=gain||ac.createGain();osc.type='sine';osc.frequency.value=54;gain.gain.value=.018;osc.connect(gain).connect(ac.destination);if(!osc.started){osc.start();osc.started=true}}catch(e){}}if(gain)gain.gain.setTargetAtTime(audio?.018:0,ac.currentTime,.2)};
+let recorder=null,chunks=[];
+document.querySelector('#record').onclick=async()=>{
+ const b=document.querySelector('#record');
+ if(recorder&&recorder.state==='recording'){recorder.stop();b.textContent='RECORD VIDEO';b.classList.add('primary');return}
+ if(!canvas.captureStream||!window.MediaRecorder){alert('Video recording is not supported in this browser. Try Chrome on desktop.');return}
+ try{let stream=canvas.captureStream(30);let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';recorder=new MediaRecorder(stream,{mimeType:mime});chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='wormholes-one-minute.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};recorder.start();t=0;playing=true;sync();b.textContent='STOP & SAVE';b.classList.remove('primary');}catch(e){alert('Could not start recording: '+e.message)}
+};
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t+=dt;if(t>=60){t=60;playing=false}}sync();requestAnimationFrame(frame)}
+sync();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

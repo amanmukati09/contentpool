@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#140905" id="metaThemeColor" />
+  <title>KŌRA — Sculptural Botanical Extrait Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #2E1106;
+      --bg-2: #120704;
+      --aura-a: #FF9436;
+      --aura-b: #FF4D2E;
+      --aura-c: #FFD27D;
+      --accent: #FFB259;
+      --accent-ink: #1C0A03;
+      --ink: #FFF8F0;
+      --ink-muted: rgba(255, 248, 240, 0.68);
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.14);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --surface: #0B0A0C;
+      --surface-2: #141216;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--surface);
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      outline: none;
+    }
+    button { cursor: pointer; }
+
+    /* ============================================================
+       FLOATING MOBILE-FIRST TOP BAR
+       ============================================================ */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 400;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      transition: background 0.35s ease;
+    }
+    .topbar-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill-glass {
+      pointer-events: auto;
+      background: rgba(15, 13, 18, 0.44);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 16px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.14em;
+    }
+
+    .nav-desktop {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+    }
+    .nav-desktop a {
+      text-decoration: none;
+      color: rgba(255,255,255,0.78);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav-desktop a:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .icon-pill {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+    }
+    .icon-pill:active { transform: scale(0.92); }
+    .icon-pill.active-fx {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .bag-count {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      padding: 0 5px;
+      transform: scale(0);
+      transition: transform 0.3s var(--ease-spring), background 0.4s ease;
+    }
+    .bag-count.show { transform: scale(1); }
+
+    /* ============================================================
+       HERO — FULL-BLEED MOBILE-FIRST ATELIER STAGE (100dvh)
+       ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, var(--bg-1) 0%, var(--bg-2) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(68px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+      transition: background 0.75s var(--ease-expo);
+      user-select: none;
+    }
+
+    /* Animated Iridescent Mesh Aura Blobs */
+    .aura-layer {
+      position: absolute;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(72px);
+      opacity: 0.72;
+    }
+    .aura-orb {
+      position: absolute;
+      border-radius: 50%;
+      transition: background 0.9s var(--ease-expo);
+      will-change: transform;
+    }
+    .aura-orb.a {
+      width: 68vw;
+      height: 68vw;
+      max-width: 520px;
+      max-height: 520px;
+      top: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, var(--aura-a) 0%, transparent 72%);
+      animation: driftA 11s ease-in-out infinite alternate;
+    }
+    .aura-orb.b {
+      width: 58vw;
+      height: 58vw;
+      max-width: 440px;
+      max-height: 440px;
+      bottom: 10%;
+      left: 8%;
+      background: radial-gradient(circle, var(--aura-b) 0%, transparent 72%);
+      animation: driftB 14s ease-in-out infinite alternate;
+    }
+    .aura-orb.c {
+      width: 48vw;
+      height: 48vw;
+      max-width: 380px;
+      max-height: 380px;
+      top: 32%;
+      right: 4%;
+      background: radial-gradient(circle, var(--aura-c) 0%, transparent 72%);
+      opacity: 0.55;
+      animation: driftA 9s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes driftA {
+      0% { transform: translate(-50%, 0) scale(1); }
+      100% { transform: translate(-44%, 28px) scale(1.14); }
+    }
+    @keyframes driftB {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(32px, -24px) scale(1.12); }
+    }
+
+    /* Subtle tactile film grain */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+      background-size: 22px 22px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Full-hero Interactive Mist + Shimmer Canvas */
+    #mistCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* Prism Shutter Transition Ring */
+    .prism-flash {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, var(--aura-a) 0%, var(--aura-b) 45%, transparent 72%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .prism-flash.burst {
+      animation: prismBurst 0.72s var(--ease-expo) forwards;
+    }
+    @keyframes prismBurst {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.75; }
+      55% { opacity: 0.42; }
+      100% { transform: translate(-50%, -50%) scale(14); opacity: 0; }
+    }
+
+    /* Kinetic Editorial Watermark Behind Bottle */
+    .hero-watermark {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(78px, 24vw, 240px);
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.35s ease, transform 0.6s var(--ease-expo);
+    }
+    .hero-watermark.fade {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    /* Main Mobile-First Hero Shell */
+    .hero-shell {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Top Scent Header (Mobile Centered) */
+    .scent-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.3s ease, transform 0.45s var(--ease-expo);
+    }
+    .scent-head.anim {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .scent-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .scent-title {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 9.6vw, 66px);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+    .scent-subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+      max-width: 310px;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    /* Center Interactive Flacon Stage (Touch Swipe Enabled) */
+    .flacon-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      max-height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      cursor: grab;
+      perspective: 1000px;
+    }
+    .flacon-stage:active { cursor: grabbing; }
+
+    /* Orbital Glass Ring Around Flacon */
+    .orbital-ring {
+      position: absolute;
+      width: min(74vw, 310px);
+      height: min(74vw, 310px);
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+      animation: slowSpin 38s linear infinite;
+    }
+    .orbital-ring::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+    @keyframes slowSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .flacon-rig {
+      position: relative;
+      width: clamp(200px, 52vw, 250px);
+      height: clamp(275px, 37dvh, 360px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transition: transform 0.55s var(--ease-spring), opacity 0.3s ease;
+    }
+    .flacon-rig.dragging {
+      transition: none;
+    }
+    .flacon-rig svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.42));
+      transition: transform 0.45s var(--ease-spring);
+    }
+
+    /* Nozzle press animation */
+    #bottleNozzle {
+      transition: transform 0.14s var(--ease-spring);
+      transform-origin: center;
+    }
+    .spritzing #bottleNozzle {
+      transform: translateY(6px);
+    }
+
+    /* Floating Scent Note Chips (Compact Mobile Row / Desktop Side) */
+    .note-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 6px;
+      transition: opacity 0.3s ease, transform 0.45s var(--ease-expo);
+    }
+    .note-chips.anim {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .note-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s ease;
+    }
+    .note-chip.pulse {
+      transform: scale(1.09);
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .note-chip .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Desktop-only extra left/right info blocks (hidden on mobile to keep screen pure) */
+    .desktop-metrics {
+      display: none;
+    }
+
+    /* ============================================================
+       THUMB-ZONE DOCK & PRIMARY ACTION BAR (MOBILE ERGONOMIC CORE)
+       ============================================================ */
+    .thumb-dock {
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Swipe Indicator + Scent Swatch Rail */
+    .scent-rail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(12, 10, 15, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .rail-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: rgba(255,255,255,0.75);
+      transition: background 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .rail-arrow:active { transform: scale(0.88); background: rgba(255,255,255,0.12); }
+
+    .rail-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .rail-swatch {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .rail-swatch-core {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      transition: transform 0.3s var(--ease-spring), border-color 0.25s ease;
+    }
+    .rail-swatch.active .rail-swatch-core {
+      transform: scale(1.22);
+      border-color: #fff;
+      box-shadow: 0 0 16px currentColor;
+    }
+    .rail-swatch.active::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.65);
+    }
+
+    /* Dual Thumb-Friendly CTA Buttons */
+    .dock-cta-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+
+    .mist-btn {
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: transform 0.18s var(--ease-spring), background 0.2s ease;
+    }
+    .mist-btn:active {
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .craft-btn {
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      transition: transform 0.2s var(--ease-spring), background 0.5s ease, color 0.5s ease;
+    }
+    .craft-btn:active { transform: scale(0.97); }
+    .craft-btn .price-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.52;
+    }
+
+    /* ============================================================
+       SECTION 2: OLFACTORY ANATOMY (INTERACTIVE PYRAMID + RADAR)
+       ============================================================ */
+    .section {
+      padding: 76px 18px;
+      position: relative;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 8.5vw, 62px);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .sec-lead {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .radar-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .radar-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .radar-header span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+    .radar-header strong {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      color: var(--accent);
+    }
+    #radarCanvas {
+      width: 100%;
+      max-width: 290px;
+      height: auto;
+    }
+
+    /* Interactive Accord Pyramid Cards */
+    .pyramid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .accord-tier {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 22px;
+      padding: 18px 20px;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s var(--ease-expo);
+      cursor: pointer;
+    }
+    .accord-tier.open {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--accent);
+    }
+    .accord-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .accord-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .accord-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .accord-name {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    .accord-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      opacity: 0.55;
+      margin-top: 2px;
+    }
+    .accord-chevron {
+      font-size: 18px;
+      opacity: 0.6;
+      transition: transform 0.3s var(--ease-expo);
+    }
+    .accord-tier.open .accord-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+      opacity: 1;
+    }
+    .accord-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease-expo), margin-top 0.3s ease;
+    }
+    .accord-tier.open .accord-body {
+      max-height: 160px;
+      margin-top: 12px;
+    }
+    .accord-body p {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       SECTION 3: HORIZONTAL SNAP-SCROLL COLLECTION DECK
+       ============================================================ */
+    .collection-section {
+      padding: 60px 0 76px;
+      background: linear-gradient(180deg, var(--surface) 0%, #100E13 100%);
+    }
+    .collection-head {
+      padding: 0 18px;
+      max-width: 1180px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .scroll-cue {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      opacity: 0.55;
+      white-space: nowrap;
+      padding-bottom: 18px;
+    }
+
+    .snap-deck {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 18px;
+      padding: 8px 18px 24px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .snap-deck::-webkit-scrollbar { display: none; }
+
+    .deck-card {
+      flex: 0 0 80vw;
+      max-width: 320px;
+      scroll-snap-align: start;
+      border-radius: 28px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 410px;
+      transition: transform 0.35s var(--ease-expo);
+    }
+    .deck-card:active { transform: scale(0.98); }
+
+    .deck-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      opacity: 0.8;
+    }
+    .deck-mini-bottle {
+      height: 185px;
+      display: grid;
+      place-items: center;
+      margin: 8px 0;
+    }
+    .deck-mini-bottle svg {
+      height: 175px;
+      width: auto;
+      filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.35));
+    }
+    .deck-card h3 {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .deck-card p {
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.8;
+      margin-bottom: 16px;
+    }
+    .deck-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .deck-btn-ghost {
+      flex: 1;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .deck-btn-solid {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 14px;
+      background: #FFF8F0;
+      color: #120E14;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       SECTION 4: INTERACTIVE SCENT LAYERING ALCHEMY STUDIO
+       ============================================================ */
+    .alchemy-section {
+      padding: 76px 18px;
+      background: #0D0B10;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .alchemy-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 30px;
+      padding: 24px 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .orb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .blend-orb {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      position: relative;
+      background: conic-gradient(from 0deg, var(--mix-a, #FF9436), var(--mix-b, #C81D4E), var(--mix-a, #FF9436));
+      box-shadow: 0 0 54px rgba(255, 148, 54, 0.35), inset 0 0 28px rgba(255, 255, 255, 0.35);
+      animation: orbRotate 8s linear infinite;
+      transition: box-shadow 0.5s ease;
+    }
+    .blend-orb::after {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.72), rgba(255,255,255,0.05) 55%, rgba(0,0,0,0.35) 100%);
+      backdrop-filter: blur(8px);
+    }
+    @keyframes orbRotate {
+      to { transform: rotate(360deg); }
+    }
+
+    .blend-name {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-style: italic;
+      line-height: 1.05;
+    }
+    .blend-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 340px;
+    }
+
+    .mixer-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mixer-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 8px;
+    }
+    .mixer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mix-pill {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s var(--ease-expo);
+    }
+    .mix-pill .sw {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .mix-pill.active {
+      background: #FFF8F0;
+      color: #110E14;
+      border-color: transparent;
+      transform: scale(1.03);
+    }
+
+    .duo-cta {
+      width: 100%;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--mix-a, #FF9436), var(--mix-b, #C81D4E));
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .duo-cta:active { transform: scale(0.97); }
+
+    /* ============================================================
+       SECTION 5: FOOTER & SECRET SAMPLE VIAL
+       ============================================================ */
+    .footer {
+      padding: 64px 18px calc(38px + var(--safe-bottom));
+      background: #070609;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .vial-banner {
+      border-radius: 26px;
+      padding: 24px 20px;
+      background: radial-gradient(circle at 85% 20%, rgba(255, 178, 89, 0.16), rgba(255, 255, 255, 0.03) 65%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .vial-banner h3 {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 7vw, 44px);
+      line-height: 1.04;
+    }
+    .vial-banner p {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      max-width: 440px;
+    }
+    .drop-form {
+      display: flex;
+      gap: 8px;
+      max-width: 440px;
+    }
+    .drop-form input {
+      flex: 1;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 0 16px;
+      font-size: 14px;
+    }
+    .drop-form input:focus { border-color: var(--accent); }
+    .drop-form button {
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 14px;
+      background: #FFF8F0;
+      color: #110E14;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .drop-feedback {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      min-height: 16px;
+    }
+
+    .footer-wordmark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(64px, 22vw, 190px);
+      line-height: 0.85;
+      letter-spacing: 0.04em;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255,248,240,0.92) 0%, rgba(255,248,240,0.14) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+    }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      opacity: 0.45;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       NATIVE BOTTOM SHEET — BESPOKE BOTTLE STUDIO & VAULT BAG
+       ============================================================ */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 8, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 850;
+      background: #141218;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 30px 30px 0 0;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform 0.46s var(--ease-expo);
+      box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.55);
+      padding-bottom: var(--safe-bottom);
+    }
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle-bar {
+      padding: 12px 0 6px;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+    }
+    .sheet-handle {
+      width: 44px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .sheet-head {
+      padding: 6px 22px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sheet-head h3 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .sheet-body {
+      padding: 18px 22px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cfg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cfg-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cfg-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    .opt-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .opt-btn {
+      padding: 11px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.2s var(--ease-expo);
+    }
+    .opt-btn small {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      opacity: 0.65;
+    }
+    .opt-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Sillage & Longevity Live Bars */
+    .perf-bars {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.78;
+    }
+    .bar-track {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.5s var(--ease-expo), background 0.4s ease;
+    }
+
+    /* Live Engraving Input */
+    .engrave-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0 15px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      transition: border-color 0.2s ease;
+    }
+    .engrave-input:focus { border-color: var(--accent); }
+
+    .sheet-footer {
+      padding: 14px 22px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      gap: 10px;
+      background: #100E14;
+    }
+    .sheet-primary {
+      flex: 1;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .sheet-primary:active { transform: scale(0.97); }
+
+    /* Bag Items inside Bag Sheet */
+    .vault-empty {
+      text-align: center;
+      padding: 36px 12px;
+      color: var(--ink-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .vault-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .vault-swatch {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .vault-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .vault-info h4 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+    .vault-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.65;
+      line-height: 1.4;
+    }
+    .vault-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .vault-price {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .vault-rm {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.5;
+      text-decoration: underline;
+    }
+
+    /* Toast Pill */
+    .toast {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      background: rgba(20, 18, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================================
+       TABLET & DESKTOP RESPONSIVE ENHANCEMENTS
+       (Stays crisp & tactile on big screens while remaining Mobile-First)
+       ============================================================ */
+    @media (min-width: 860px) {
+      .topbar { padding: 18px 32px; }
+      .nav-desktop { display: flex; }
+      .hero { padding: 92px 36px 28px; }
+      .hero-shell {
+        display: grid;
+        grid-template-columns: 1fr minmax(300px, 380px) 1fr;
+        align-items: center;
+        gap: 24px;
+      }
+      .scent-head {
+        text-align: left;
+        align-items: flex-start;
+        grid-column: 1;
+      }
+      .scent-subtitle { max-width: 340px; font-size: 14.5px; }
+      .flacon-stage {
+        grid-column: 2;
+        min-height: 440px;
+        max-height: 520px;
+      }
+      .flacon-rig {
+        width: 265px;
+        height: 390px;
+      }
+      .note-chips {
+        justify-content: flex-start;
+        margin-top: 16px;
+      }
+      .desktop-metrics {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        grid-column: 3;
+        justify-self: end;
+        width: 100%;
+        max-width: 300px;
+        background: rgba(15, 13, 18, 0.38);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 20px;
+      }
+      .dm-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding-bottom: 10px;
+      }
+      .dm-row:last-child { border-bottom: none; padding-bottom: 0; }
+      .dm-row span { opacity: 0.6; text-transform: uppercase; letter-spacing: 0.12em; }
+      .dm-row strong { color: var(--accent); font-size: 12px; }
+
+      .anatomy-grid {
+        grid-template-columns: 360px 1fr;
+        align-items: start;
+        gap: 28px;
+      }
+      .snap-deck {
+        max-width: 1216px;
+        margin: 0 auto;
+        padding: 8px 18px 24px;
+      }
+      .deck-card { flex: 0 0 280px; }
+      .alchemy-card {
+        grid-template-columns: 340px 1fr;
+        padding: 36px;
+        align-items: center;
+      }
+      .bottom-sheet {
+        left: 50%;
+        right: auto;
+        width: 480px;
+        bottom: 24px;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        transform: translate(-50%, 115%);
+      }
+      .bottom-sheet.open {
+        transform: translate(-50%, 0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Mobile-First Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand-pill pill-glass">
+        <span class="brand-mark"></span>
+        <span class="brand-name">KŌRA</span>
+      </a>
+
+      <nav class="nav-desktop pill-glass" aria-label="Primary">
+        <a href="#top">Atelier</a>
+        <a href="#anatomy">Anatomy</a>
+        <a href="#collection">Collection</a>
+        <a href="#alchemy">Layering</a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-pill pill-glass" id="soundToggle" aria-label="Toggle Atomizer Audio" title="Toggle Mist Audio">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundSvg">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button class="icon-pill pill-glass" id="openVaultBtn" aria-label="Open Vault Bag">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="bag-count" id="bagCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       SECTION 1: MOBILE-FIRST HERO ATELIER STAGE
+       ============================================================ -->
+  <section class="hero" id="top">
+    <!-- Bioluminescent Shifting Aura -->
+    <div class="aura-layer" aria-hidden="true">
+      <div class="aura-orb a"></div>
+      <div class="aura-orb b"></div>
+      <div class="aura-orb c"></div>
+    </div>
+
+    <div class="prism-flash" id="prismFlash"></div>
+    <div class="hero-watermark" id="heroWatermark">SOLARIS</div>
+
+    <!-- Real-time Atomizer Mist + Shimmer Canvas -->
+    <canvas id="mistCanvas"></canvas>
+
+    <div class="hero-shell">
+      <!-- Scent Typography Header -->
+      <div class="scent-head" id="scentHead">
+        <div class="scent-kicker">
+          <span id="scentNum">NO. 01</span>
+          <span>&middot;</span>
+          <span id="scentFamily">SOLAR CITRUS EXTRAIT</span>
+        </div>
+        <h1 class="scent-title" id="scentTitle">Solaris Neroli</h1>
+        <p class="scent-subtitle" id="scentSubtitle">Sun-warmed bitter orange blossom steeped over smoked Calabrian bergamot and golden resin.</p>
+
+        <!-- Note Chips (shown inline cleanly) -->
+        <div class="note-chips" id="noteChips"></div>
+      </div>
+
+      <!-- Center Touch-Swipeable Living Flacon -->
+      <div class="flacon-stage" id="flaconStage">
+        <div class="orbital-ring"></div>
+
+        <div class="flacon-rig" id="flaconRig">
+          <svg viewBox="0 0 260 390" fill="none" xmlns="http://www.w3.org/2000/svg" id="flaconSvg">
+            <defs>
+              <!-- Liquid Gradient -->
+              <linearGradient id="perfLiq" x1="130" y1="145" x2="130" y2="352" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" id="liqA" stop-color="#FFD07F" />
+                <stop offset="50%" id="liqB" stop-color="#F27A24" />
+                <stop offset="100%" id="liqC" stop-color="#7E2009" />
+              </linearGradient>
+
+              <!-- Cap Finish Gradient (Gold / Obsidian / Chrome) -->
+              <linearGradient id="capFinish" x1="88" y1="22" x2="172" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" id="capStop0" stop-color="#FFF0C2" />
+                <stop offset="38%" id="capStop1" stop-color="#D4A24C" />
+                <stop offset="72%" id="capStop2" stop-color="#8A611E" />
+                <stop offset="100%" id="capStop3" stop-color="#F5D993" />
+              </linearGradient>
+
+              <!-- Crystal Glass Outer Specular -->
+              <linearGradient id="crystalGlass" x1="36" y1="120" x2="224" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.52)" />
+                <stop offset="14%" stop-color="rgba(255,255,255,0.12)" />
+                <stop offset="50%" stop-color="rgba(255,255,255,0.03)" />
+                <stop offset="86%" stop-color="rgba(255,255,255,0.18)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0.48)" />
+              </linearGradient>
+
+              <!-- Inner Bottle Clip -->
+              <clipPath id="bottleClip">
+                <path id="bottleClipPath" d="M56 154 C56 128 84 114 130 114 C176 114 204 128 204 154 L204 334 C204 348 192 356 174 356 L86 356 C68 356 56 348 56 334 Z" />
+              </clipPath>
+            </defs>
+
+            <!-- Soft Pedestal Shadow -->
+            <ellipse cx="130" cy="376" rx="76" ry="11" fill="rgba(0,0,0,0.48)" />
+
+            <!-- Atomizer Nozzle & Cap Assembly -->
+            <g id="bottleNozzle">
+              <!-- Outer Sculptural Cap -->
+              <rect x="96" y="24" width="68" height="62" rx="16" fill="url(#capFinish)" stroke="rgba(255,255,255,0.38)" stroke-width="1.4" />
+              <!-- Subtle vertical fluting on cap -->
+              <line x1="112" y1="30" x2="112" y2="80" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
+              <line x1="130" y1="28" x2="130" y2="82" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+              <line x1="148" y1="30" x2="148" y2="80" stroke="rgba(0,0,0,0.22)" stroke-width="1.5"/>
+              <!-- Tiny mist pinhole dot -->
+              <circle cx="130" cy="44" r="3.2" fill="#181210" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+              <!-- Neck Collar -->
+              <rect x="108" y="86" width="44" height="20" rx="4" fill="url(#capFinish)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+            </g>
+
+            <!-- Thick Crystal Outer Shell Back -->
+            <path id="bottleOuterBack" d="M44 152 C44 118 80 104 130 104 C180 104 216 118 216 152 L216 342 C216 360 198 370 176 370 L84 370 C62 370 44 360 44 342 Z"
+                  fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+
+            <!-- Animated Liquid Inside Crystal Walls -->
+            <g clip-path="url(#bottleClip)">
+              <!-- Dip Tube -->
+              <path d="M130 106 L130 220 Q130 300 144 356" stroke="rgba(255,255,255,0.42)" stroke-width="2.6" fill="none" />
+
+              <!-- Sloshing Liquid Surface -->
+              <g id="liquidWaveGroup" style="transform-origin: 130px 250px;">
+                <path id="liquidPath" d="M35 162 Q95 152 130 162 T225 162 L225 375 L35 375 Z" fill="url(#perfLiq)" opacity="0.92" />
+                <ellipse cx="130" cy="162" rx="76" ry="7" fill="rgba(255,255,255,0.26)" />
+              </g>
+
+              <!-- Internal Caustic Light Glow -->
+              <ellipse cx="130" cy="342" rx="64" ry="18" fill="rgba(255,255,255,0.22)" />
+            </g>
+
+            <!-- Thick Crystal Glass Base Block -->
+            <path d="M56 344 L204 344 C204 358 192 367 174 367 L86 367 C68 367 56 358 56 344 Z" fill="rgba(255,255,255,0.18)" />
+
+            <!-- Crisp Minimal Atelier Label Plate -->
+            <g id="bottleLabel">
+              <rect x="74" y="196" width="112" height="110" rx="14" fill="rgba(16, 13, 18, 0.72)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+              <text x="130" y="218" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="2.8" id="lblNum">NO. 01</text>
+              <text x="130" y="242" text-anchor="middle" fill="#FFF8F0" font-family="'Syne', sans-serif" font-weight="800" font-size="18" letter-spacing="2.5">KŌRA</text>
+              <line x1="94" y1="252" x2="166" y2="252" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
+              <text x="130" y="268" text-anchor="middle" fill="rgba(255,248,240,0.88)" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="13.5" id="lblName">Solaris Neroli</text>
+              <text x="130" y="284" text-anchor="middle" fill="rgba(255,248,240,0.58)" font-family="'JetBrains Mono', monospace" font-size="7.5" letter-spacing="1.4" id="lblConc">EXTRAIT · 50 ML</text>
+              <!-- Live Custom Engraving Slot -->
+              <text x="130" y="299" text-anchor="middle" fill="#FFD27D" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="600" letter-spacing="2.4" id="lblEngrave"></text>
+            </g>
+
+            <!-- Front Crystal Specular Reflections -->
+            <path d="M44 152 C44 118 80 104 130 104 C180 104 216 118 216 152 L216 342 C216 360 198 370 176 370 L84 370 C62 370 44 360 44 342 Z"
+                  fill="url(#crystalGlass)" pointer-events="none" />
+            <path d="M58 148 L58 338" stroke="rgba(255,255,255,0.68)" stroke-width="3.8" stroke-linecap="round" opacity="0.65"/>
+            <path d="M202 152 L202 332" stroke="rgba(255,255,255,0.42)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Desktop Side Quick Stats (Cleanly hidden on mobile so hero stays ultra-focused) -->
+      <div class="desktop-metrics" id="desktopMetrics">
+        <div class="dm-row"><span>Concentration</span><strong id="dmConc">Extrait 32%</strong></div>
+        <div class="dm-row"><span>Longevity</span><strong id="dmLong">11–14 hrs</strong></div>
+        <div class="dm-row"><span>Sillage</span><strong id="dmSill">Radiant Aura</strong></div>
+        <div class="dm-row"><span>Batch Origin</span><strong id="dmOrigin">Grasse · Small Lot</strong></div>
+      </div>
+    </div>
+
+    <!-- Ergonomic Thumb-Zone Dock -->
+    <div class="thumb-dock">
+      <div class="scent-rail">
+        <button class="rail-arrow" id="prevBtn" aria-label="Previous Scent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="rail-dots" id="railDots"></div>
+        <button class="rail-arrow" id="nextBtn" aria-label="Next Scent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="dock-cta-row">
+        <button class="mist-btn" id="mistBtn" aria-label="Test Mist Spray">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M4.93 4.93l2.83 2.83M2 12h4M19.07 4.93l-2.83 2.83M18 12h4"></path>
+            <circle cx="12" cy="14" r="4"></circle>
+          </svg>
+          <span>MIST</span>
+        </button>
+        <button class="craft-btn" id="openBuilderBtn">
+          <span>Customize &amp; Bottle</span>
+          <span class="price-pill" id="heroPricePill">$165</span>
+        </button>
+      </div>
+      <div class="swipe-hint">SWIPE FLACON TO EXPLORE &nbsp;&middot;&nbsp; TAP MIST TO SPRAY</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 2: OLFACTORY ANATOMY (INTERACTIVE RADAR + PYRAMID)
+       ============================================================ -->
+  <section class="section" id="anatomy">
+    <div class="wrap">
+      <div class="eyebrow">OLFACTORY ARCHITECTURE</div>
+      <h2 class="sec-title">How <span id="anatName">Solaris Neroli</span> unfolds on skin.</h2>
+      <p class="sec-lead">Tap each layer to inspect its botanical extraction and dry-down curve. The sensory map updates live as you explore the collection.</p>
+
+      <div class="anatomy-grid">
+        <div class="radar-card">
+          <div class="radar-header">
+            <span>SENSORY RADAR</span>
+            <strong id="radarLabel">NO. 01</strong>
+          </div>
+          <canvas id="radarCanvas" width="320" height="300"></canvas>
+        </div>
+
+        <div class="pyramid-stack" id="pyramidStack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 3: HORIZONTAL SNAP-SCROLL COLLECTION DECK
+       ============================================================ -->
+  <section class="collection-section" id="collection">
+    <div class="collection-head">
+      <div>
+        <div class="eyebrow">THE FIVE EXTRAITS</div>
+        <h2 class="sec-title" style="margin-bottom: 0;">Swipe the vault.</h2>
+      </div>
+      <span class="scroll-cue">SWIPE &rarr;</span>
+    </div>
+
+    <div class="snap-deck" id="snapDeck"></div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 4: INTERACTIVE SCENT LAYERING STUDIO
+       ============================================================ -->
+  <section class="alchemy-section" id="alchemy">
+    <div class="wrap">
+      <div class="eyebrow">BESPOKE LAYERING STUDIO</div>
+      <h2 class="sec-title">Blend two auras.</h2>
+      <p class="sec-lead">KŌRA extraits are formulated with compatible molecular bases so you can layer any two directly on pulse points. Pick a Base and a Top veil below.</p>
+
+      <div class="alchemy-card">
+        <div class="orb-stage">
+          <div class="blend-orb" id="blendOrb"></div>
+          <div>
+            <div class="eyebrow" style="margin-bottom: 4px;" id="blendFormula">SOLARIS NEROLI &times; CRIMSON OUD</div>
+            <h3 class="blend-name" id="blendName">Amber Ember</h3>
+          </div>
+          <p class="blend-desc" id="blendDesc">Luminous bitter orange blossom cuts through smoky Turkish rose and resinous oud for a hypnotic golden-hour trail.</p>
+        </div>
+
+        <div class="mixer-controls">
+          <div>
+            <div class="mixer-label">01 / BASE LAYER</div>
+            <div class="mixer-pills" id="mixBasePills"></div>
+          </div>
+          <div>
+            <div class="mixer-label">02 / TOP VEIL</div>
+            <div class="mixer-pills" id="mixTopPills"></div>
+          </div>
+          <button class="duo-cta" id="addDuoBtn">ADD 2&times;15ML LAYERING DUO &mdash; $118</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 5: FOOTER & PRIVATE ARCHIVE DROP
+       ============================================================ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="vial-banner">
+        <div class="eyebrow" style="margin-bottom: 0;">PRIVATE ARCHIVE &middot; EDITION 06</div>
+        <h3>Reserve the next cold-macerated micro-lot.</h3>
+        <p>Only 250 numbered crystal flacons are bottled each solstice. Drop your email to unlock early access and a complimentary 2ml glass sample vial.</p>
+        <form class="drop-form" id="dropForm">
+          <input type="email" id="dropEmail" placeholder="name@domain.com" required />
+          <button type="submit">JOIN LIST</button>
+        </form>
+        <div class="drop-feedback" id="dropFeedback"></div>
+      </div>
+
+      <div class="footer-wordmark">KŌRA</div>
+
+      <div class="footer-meta">
+        <span>&copy; 2026 KŌRA BOTANICAL EXTRAIT ATELIER</span>
+        <span>COLD MACERATED &middot; CRUELTY FREE &middot; SMALL LOT</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       NATIVE BOTTOM SHEET 1: BESPOKE BOTTLE CUSTOMIZER
+       ============================================================ -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <aside class="bottom-sheet" id="builderSheet" aria-label="Customize Your Flacon">
+    <div class="sheet-handle-bar" data-close-sheet><span class="sheet-handle"></span></div>
+    <div class="sheet-head">
+      <h3 id="sheetFlavorTitle">Solaris Neroli</h3>
+      <button class="sheet-close" data-close-sheet aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- Vessel Size -->
+      <div class="cfg-group">
+        <div class="cfg-label">VESSEL VOLUME</div>
+        <div class="opt-grid-3" data-cfg="size">
+          <button class="opt-btn" data-val="15 ML" data-price="68">15 ml<small>Travel</small></button>
+          <button class="opt-btn active" data-val="50 ML" data-price="165">50 ml<small>Signature</small></button>
+          <button class="opt-btn" data-val="100 ML" data-price="245">100 ml<small>Reserve</small></button>
+        </div>
+      </div>
+
+      <!-- Concentration -->
+      <div class="cfg-group">
+        <div class="cfg-label">CONCENTRATION</div>
+        <div class="opt-grid-3" data-cfg="conc">
+          <button class="opt-btn" data-val="EDP" data-delta="0" data-long="72" data-sill="66">EDP<small>18% · Airy</small></button>
+          <button class="opt-btn active" data-val="EXTRAIT" data-delta="25" data-long="90" data-sill="86">Extrait<small>32% · +$25</small></button>
+          <button class="opt-btn" data-val="PURE OIL" data-delta="40" data-long="98" data-sill="74">Elixir Oil<small>45% · +$40</small></button>
+        </div>
+      </div>
+
+      <!-- Live Longevity & Sillage Indicator -->
+      <div class="perf-bars">
+        <div class="bar-col">
+          <div class="bar-top"><span>LONGEVITY</span><strong id="longText">12+ hrs</strong></div>
+          <div class="bar-track"><div class="bar-fill" id="longBar" style="width: 90%;"></div></div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-top"><span>PROJECTION</span><strong id="sillText">Radiant</strong></div>
+          <div class="bar-track"><div class="bar-fill" id="sillBar" style="width: 86%;"></div></div>
+        </div>
+      </div>
+
+      <!-- Cap Hardware Finish -->
+      <div class="cfg-group">
+        <div class="cfg-label">CAP HARDWARE FINISH (UPDATES BOTTLE LIVE)</div>
+        <div class="opt-grid-3" data-cfg="cap">
+          <button class="opt-btn active" data-val="Brushed Gold">Gold<small>Warm Brass</small></button>
+          <button class="opt-btn" data-val="Smoked Obsidian">Obsidian<small>Matte Black</small></button>
+          <button class="opt-btn" data-val="Liquid Chrome">Chrome<small>Mirror Silver</small></button>
+        </div>
+      </div>
+
+      <!-- Live Engraving -->
+      <div class="cfg-group">
+        <div class="cfg-label-row">
+          <span class="cfg-label">COMPLIMENTARY LABEL ENGRAVING</span>
+          <span class="cfg-label" style="color: var(--accent);">FREE</span>
+        </div>
+        <input type="text" class="engrave-input" id="engraveInput" maxlength="10" placeholder="INITIALS OR DATE (E.G. A.M. 26)" />
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button class="sheet-primary" id="commitToVaultBtn">
+        <span>ADD TO VAULT</span>
+        <span id="sheetTotalPrice">$190</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       NATIVE BOTTOM SHEET 2: VAULT SHOPPING BAG
+       ============================================================ -->
+  <aside class="bottom-sheet" id="vaultSheet" aria-label="Your Vault Bag">
+    <div class="sheet-handle-bar" data-close-sheet><span class="sheet-handle"></span></div>
+    <div class="sheet-head">
+      <h3>Your Vault</h3>
+      <button class="sheet-close" data-close-sheet aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-body" id="vaultList">
+      <div class="vault-empty">Your vault is empty.<br>Customize a flacon or layer two extraits to begin.</div>
+    </div>
+    <div class="sheet-footer">
+      <button class="sheet-primary" id="checkoutVaultBtn">
+        <span>COMPLETE ORDER</span>
+        <span id="vaultSubtotal">$0</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       SCENT COLLECTION DATA
+       ============================================================ */
+    const SCENTS = [
+      {
+        id: 'solaris',
+        num: 'NO. 01',
+        code: '01',
+        family: 'SOLAR CITRUS EXTRAIT',
+        watermark: 'SOLARIS',
+        name: 'Solaris Neroli',
+        subtitle: 'Sun-warmed bitter orange blossom steeped over smoked Calabrian bergamot and golden resin.',
+        notes: ['Neroli Petal', 'Smoked Bergamot', 'Ambergris'],
+        origin: 'Grasse · Lot 14',
+        colors: {
+          bg1: '#3B1506',
+          bg2: '#120704',
+          auraA: '#FF9838',
+          auraB: '#E84A27',
+          auraC: '#FFE08A',
+          accent: '#FFB55A',
+          accentInk: '#1F0A02',
+          liqA: '#FFE099',
+          liqB: '#F27C22',
+          liqC: '#7D2009',
+          mistA: 'rgba(255, 206, 128, ',
+          mistB: 'rgba(255, 124, 56, '
+        },
+        radar: [92, 68, 45, 84, 58], // Citrus, Floral, Woods, Warmth, Fresh
+        pyramid: [
+          { tier: 'TOP', title: 'Calabrian Bergamot & Bitter Petitgrain', time: '0 – 30 MIN', desc: 'Cold-expressed green rind oils burst open with bright, sparkling zest and crushed citrus leaf.' },
+          { tier: 'HEART', title: 'Tunisian Neroli & White Honey', time: '30 MIN – 4 HRS', desc: 'Steam-distilled orange blossoms bloom into luminous nectar with a crisp, sun-dried linen sheen.' },
+          { tier: 'BASE', title: 'Labdanum Resin & Warm Ambergris', time: '4 – 14 HRS', desc: 'Mineral skin-musk and golden Spanish cistus linger effortlessly into the late evening.' }
+        ]
+      },
+      {
+        id: 'jade',
+        num: 'NO. 02',
+        code: '02',
+        family: 'BOTANICAL VERDANT EXTRAIT',
+        watermark: 'VERDANT',
+        name: 'Jade Vetiver',
+        subtitle: 'Crushed green fig leaf after monsoon rain, grounded in smoky Haitian vetiver and cold cypress.',
+        notes: ['Crushed Fig', 'Rain Vetiver', 'Hinoki Moss'],
+        origin: 'Kyoto · Lot 09',
+        colors: {
+          bg1: '#0D3B2E',
+          bg2: '#041410',
+          auraA: '#2CD997',
+          auraB: '#0E7C5D',
+          auraC: '#B4F8C8',
+          accent: '#63F2B8',
+          accentInk: '#041D15',
+          liqA: '#B7F7D4',
+          liqB: '#22A875',
+          liqC: '#08402C',
+          mistA: 'rgba(155, 250, 204, ',
+          mistB: 'rgba(42, 198, 138, '
+        },
+        radar: [64, 42, 88, 38, 95],
+        pyramid: [
+          { tier: 'TOP', title: 'Wild Fig Leaf & Crushed Yuzu Peel', time: '0 – 30 MIN', desc: 'Snap of green sap and dewy botanical foliage with an electric, crisp opening.' },
+          { tier: 'HEART', title: 'Japanese Cypress & Silver Matcha', time: '30 MIN – 4 HRS', desc: 'Cool temple timber balanced with velvety shade-grown tea powder.' },
+          { tier: 'BASE', title: 'Haitian Vetiver Root & Damp Moss', time: '4 – 14 HRS', desc: 'Earthy, rooty elegance that smells like stone gardens right after rainfall.' }
+        ]
+      },
+      {
+        id: 'iris',
+        num: 'NO. 03',
+        code: '03',
+        family: 'POWDERY FLORAL EXTRAIT',
+        watermark: 'VELVET',
+        name: 'Velvet Iris',
+        subtitle: 'Three-year aged Florentine orris butter layered with dark blackcurrant bud and silk cashmere musk.',
+        notes: ['Orris Butter', 'Blackcurrant', 'Silk Musk'],
+        origin: 'Florence · Lot 22',
+        colors: {
+          bg1: '#2E146B',
+          bg2: '#0C0521',
+          auraA: '#9D6BFF',
+          auraB: '#E056B8',
+          auraC: '#C8B6FF',
+          accent: '#C79BFF',
+          accentInk: '#160738',
+          liqA: '#E5CEFF',
+          liqB: '#894CEB',
+          liqC: '#2D0E6E',
+          mistA: 'rgba(218, 186, 255, ',
+          mistB: 'rgba(163, 98, 255, '
+        },
+        radar: [38, 96, 56, 78, 52],
+        pyramid: [
+          { tier: 'TOP', title: 'Crushed Cassis Bud & Pink Pepper', time: '0 – 30 MIN', desc: 'Juicy dark berry acidity sparked by a delicate rosy-spice shimmer.' },
+          { tier: 'HEART', title: 'Florentine Iris Pallida & Violet Leaf', time: '30 MIN – 5 HRS', desc: 'Suede-soft powdery iris butter aged 36 months for an unmistakable silk texture.' },
+          { tier: 'BASE', title: 'Ambrette Seed & White Sandalwood', time: '5 – 14 HRS', desc: 'Second-skin botanical musk wrapped in creamy, quiet sandalwood.' }
+        ]
+      },
+      {
+        id: 'cryo',
+        num: 'NO. 04',
+        code: '04',
+        family: 'MINERAL OZONE EXTRAIT',
+        watermark: 'GLACIER',
+        name: 'Cryo Cedar',
+        subtitle: 'High-altitude juniper berries, frosted Atlas cedar, and crisp metallic mountain air.',
+        notes: ['Blue Juniper', 'Frosted Cedar', 'Mineral Salt'],
+        origin: 'Reykjavik · Lot 05',
+        colors: {
+          bg1: '#0A335C',
+          bg2: '#041021',
+          auraA: '#3BB4FF',
+          auraB: '#1E62D0',
+          auraC: '#9CEBFF',
+          accent: '#7CD4FF',
+          accentInk: '#041A33',
+          liqA: '#CBEFFF',
+          liqB: '#2A93E8',
+          liqC: '#09346B',
+          mistA: 'rgba(176, 232, 255, ',
+          mistB: 'rgba(64, 172, 255, '
+        },
+        radar: [72, 28, 86, 30, 98],
+        pyramid: [
+          { tier: 'TOP', title: 'Crushed Juniper Berry & Cold Mint', time: '0 – 30 MIN', desc: 'A sharp inhalation of frosted gin-like botanicals and arctic air.' },
+          { tier: 'HEART', title: 'Sea Salt Mist & Silver Sage', time: '30 MIN – 4 HRS', desc: 'Clean mineral salinity that feels like sunlit ocean spray over basalt rock.' },
+          { tier: 'BASE', title: 'Atlas Cedarwood & Ambroxan', time: '4 – 13 HRS', desc: 'Architectural dry woods with razor-sharp clarity and effortless poise.' }
+        ]
+      },
+      {
+        id: 'crimson',
+        num: 'NO. 05',
+        code: '05',
+        family: 'SMOKED AMBER EXTRAIT',
+        watermark: 'CRIMSON',
+        name: 'Crimson Oud',
+        subtitle: 'Velvet Turkish rose absolute scorched with red saffron threads, plum smoke, and dark resinous oud.',
+        notes: ['Turkish Rose', 'Red Saffron', 'Smoked Oud'],
+        origin: 'Istanbul · Lot 18',
+        colors: {
+          bg1: '#4D0A21',
+          bg2: '#140309',
+          auraA: '#FF3D6E',
+          auraB: '#B80F3E',
+          auraC: '#FF9E80',
+          accent: '#FF7597',
+          accentInk: '#24030D',
+          liqA: '#FFA3BA',
+          liqB: '#D41E52',
+          liqC: '#52061B',
+          mistA: 'rgba(255, 152, 178, ',
+          mistB: 'rgba(230, 44, 96, '
+        },
+        radar: [32, 82, 92, 98, 28],
+        pyramid: [
+          { tier: 'TOP', title: 'Kashmiri Saffron & Black Plum', time: '0 – 30 MIN', desc: 'Leathery golden spice fused with dark orchard fruit nectar.' },
+          { tier: 'HEART', title: 'Isparta Rose Absolute & Incense', time: '30 MIN – 5 HRS', desc: 'Lush crimson petals floating through wisps of sacred temple smoke.' },
+          { tier: 'BASE', title: 'Aged Agarwood & Smoked Vanilla', time: '5 – 16 HRS', desc: 'Deep, magnetic resinous trail that commands every room after midnight.' }
+        ]
+      }
+    ];
+
+    const CAP_FINISHES = {
+      'Brushed Gold': ['#FFF0C2', '#D4A24C', '#8A611E', '#F5D993'],
+      'Smoked Obsidian': ['#66616E', '#2A2630', '#0D0B10', '#4A4552'],
+      'Liquid Chrome': ['#FFFFFF', '#C6D0DC', '#6C7888', '#EDF2F7']
+    };
+
+    const BLEND_PROFILES = {
+      'solaris+crimson': { name: 'Amber Ember', desc: 'Luminous bitter orange blossom cuts through smoky Turkish rose and resinous oud for a hypnotic golden-hour trail.' },
+      'solaris+jade': { name: 'Sunlit Orchard', desc: 'Sparkling Calabrian citrus meets wet fig leaf and cool vetiver — crisp Mediterranean morning energy.' },
+      'solaris+iris': { name: 'Silk Mirage', desc: 'Golden neroli honey softens powdery Florentine orris into a creamy, skin-hugging cashmere aura.' },
+      'solaris+cryo': { name: 'Electric Coast', desc: 'Sun-warmed bergamot collides with sea salt and blue juniper for an ultra-clean mineral glow.' },
+      'jade+iris': { name: 'Botanical Suede', desc: 'Dewy crushed fig and cold cypress lift velvet iris into an editorial green-floral signature.' },
+      'jade+cryo': { name: 'Nordic Canopy', desc: 'Rain-soaked vetiver and frosted Atlas cedar create pure architectural freshness.' },
+      'jade+crimson': { name: 'Thorn & Smoke', desc: 'Sharp green stem brightness wraps around dark spiced rose and agarwood.' },
+      'iris+cryo': { name: 'Silver Cloud', desc: 'Glacial mineral ozone turns suede orris butter into weightless, futuristic silk.' },
+      'iris+crimson': { name: 'Midnight Velvet', desc: 'Blackcurrant and powdery iris melt into saffron-lit oud for maximum after-dark allure.' },
+      'cryo+crimson': { name: 'Frost & Flame', desc: 'Icy juniper and cedarwood spark against molten rose absolute and smoked vanilla.' }
+    };
+
+    /* ============================================================
+       APP STATE
+       ============================================================ */
+    const state = {
+      idx: 0,
+      size: '50 ML',
+      basePrice: 165,
+      conc: 'EXTRAIT',
+      concDelta: 25,
+      cap: 'Brushed Gold',
+      engrave: '',
+      mixBase: 0,
+      mixTop: 4,
+      vault: [],
+      soundOn: false,
+      liquidTilt: 0,
+      targetTilt: 0
+    };
+
+    /* ============================================================
+       WEB AUDIO: REALISTIC ATOMIZER SPRITZ + GLASS SHIMMER CHIME
+       ============================================================ */
+    let actx = null;
+    function getAudio() {
+      if (!actx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) actx = new AC();
+      }
+      if (actx && actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+
+    function playSpritzAudio() {
+      if (!state.soundOn) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Filtered white noise mimicking crisp perfume atomizer mist
+      const len = Math.floor(ctx.sampleRate * 0.42);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = i < len * 0.08 ? i / (len * 0.08) : Math.exp(-(i - len * 0.08) / (len * 0.24));
+        ch[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(2600, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.14, now);
+      src.connect(hp).connect(gain).connect(ctx.destination);
+      src.start(now);
+
+      // Soft crystalline harmonic chime
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1046.5, now + 0.02);
+      osc.frequency.exponentialRampToValueAtTime(1568, now + 0.35);
+      og.gain.setValueAtTime(0.035, now + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(now + 0.02);
+      osc.stop(now + 0.46);
+    }
+
+    function playSoftTap(freq = 720) {
+      if (!state.soundOn) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.04, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    /* ============================================================
+       DOM REFERENCES
+       ============================================================ */
+    const rs = document.documentElement.style;
+    const flaconRig = document.getElementById('flaconRig');
+    const flaconStage = document.getElementById('flaconStage');
+    const flaconSvg = document.getElementById('flaconSvg');
+    const scentHead = document.getElementById('scentHead');
+    const noteChips = document.getElementById('noteChips');
+    const heroWatermark = document.getElementById('heroWatermark');
+    const prismFlash = document.getElementById('prismFlash');
+    const railDots = document.getElementById('railDots');
+    const toastEl = document.getElementById('toast');
+
+    /* ============================================================
+       CANVAS 1: INTERACTIVE ATOMIZER MIST + AMBIENT LIGHT DUST
+       ============================================================ */
+    const mistCanvas = document.getElementById('mistCanvas');
+    const mCtx = mistCanvas.getContext('2d');
+    let mistPuffs = [];
+    let shimmerSparks = [];
+
+    function resizeMist() {
+      const rect = mistCanvas.parentElement.getBoundingClientRect();
+      mistCanvas.width = rect.width;
+      mistCanvas.height = rect.height;
+    }
+    resizeMist();
+    window.addEventListener('resize', resizeMist);
+
+    const ambientMotes = Array.from({ length: 28 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 1 + Math.random() * 2.4,
+      vy: 0.0002 + Math.random() * 0.00045,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function triggerAtomizerMist() {
+      const s = SCENTS[state.idx];
+      // Calculate nozzle screen position relative to hero canvas
+      const heroRect = mistCanvas.getBoundingClientRect();
+      const rigRect = flaconRig.getBoundingClientRect();
+      const ox = rigRect.left + rigRect.width * 0.5 - heroRect.left;
+      const oy = rigRect.top + rigRect.height * 0.12 - heroRect.top;
+
+      // Press nozzle animation
+      flaconRig.classList.add('spritzing');
+      setTimeout(() => flaconRig.classList.remove('spritzing'), 190);
+
+      // Pulse note chips
+      noteChips.querySelectorAll('.note-chip').forEach((chip, i) => {
+        setTimeout(() => {
+          chip.classList.add('pulse');
+          setTimeout(() => chip.classList.remove('pulse'), 450);
+        }, i * 70);
+      });
+
+      // Spawn soft volumetric mist clouds fanning upward & outward
+      for (let i = 0; i < 36; i++) {
+        const spread = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+        const speed = 2.4 + Math.random() * 6.8;
+        mistPuffs.push({
+          x: ox + (Math.random() - 0.5) * 10,
+          y: oy,
+          vx: Math.cos(spread) * speed,
+          vy: Math.sin(spread) * speed - 0.8,
+          r: 10 + Math.random() * 22,
+          grow: 0.9 + Math.random() * 1.4,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.011,
+          col: i % 2 === 0 ? s.colors.mistA : s.colors.mistB
+        });
+      }
+
+      // Fine sparkling micro-droplets
+      for (let i = 0; i < 42; i++) {
+        const spread = -Math.PI / 2 + (Math.random() - 0.5) * 1.7;
+        const speed = 3.5 + Math.random() * 9.2;
+        shimmerSparks.push({
+          x: ox,
+          y: oy,
+          vx: Math.cos(spread) * speed,
+          vy: Math.sin(spread) * speed,
+          r: 1.1 + Math.random() * 2.4,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.016,
+          color: i % 3 === 0 ? '#FFFFFF' : s.colors.accent
+        });
+      }
+
+      playSpritzAudio();
+    }
+
+    function animateMistLoop(t) {
+      const W = mistCanvas.width;
+      const H = mistCanvas.height;
+      mCtx.clearRect(0, 0, W, H);
+
+      // Smooth liquid slosh inside bottle SVG
+      state.liquidTilt += (state.targetTilt - state.liquidTilt) * 0.1;
+      state.targetTilt *= 0.92;
+      const idleWave = Math.sin(t * 0.0022) * 1.8;
+      const waveG = document.getElementById('liquidWaveGroup');
+      if (waveG) {
+        waveG.style.transform = `rotate(${(state.liquidTilt + idleWave).toFixed(2)}deg)`;
+      }
+
+      // Ambient drifting luminous dust motes
+      ambientMotes.forEach(m => {
+        m.y -= m.vy;
+        if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+        const px = m.x * W + Math.sin(t * 0.001 + m.phase) * 16;
+        const py = m.y * H;
+        mCtx.beginPath();
+        mCtx.arc(px, py, m.r, 0, Math.PI * 2);
+        mCtx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        mCtx.fill();
+      });
+
+      // Volumetric mist puffs
+      for (let i = mistPuffs.length - 1; i >= 0; i--) {
+        const p = mistPuffs[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.r += p.grow;
+        p.life -= p.decay;
+        if (p.life <= 0) { mistPuffs.splice(i, 1); continue; }
+        const grad = mCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        grad.addColorStop(0, p.col + (p.life * 0.28).toFixed(3) + ')');
+        grad.addColorStop(1, p.col + '0)');
+        mCtx.fillStyle = grad;
+        mCtx.beginPath();
+        mCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+
+      // Fine crystalline droplets
+      for (let i = shimmerSparks.length - 1; i >= 0; i--) {
+        const sp = shimmerSparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.95;
+        sp.vy = sp.vy * 0.95 + 0.06;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) { shimmerSparks.splice(i, 1); continue; }
+        mCtx.save();
+        mCtx.globalAlpha = sp.life;
+        mCtx.fillStyle = sp.color;
+        mCtx.beginPath();
+        mCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.restore();
+      }
+
+      requestAnimationFrame(animateMistLoop);
+    }
+    requestAnimationFrame(animateMistLoop);
+
+    /* ============================================================
+       CANVAS 2: SENSORY OLFACTORY RADAR CHART
+       ============================================================ */
+    const radarCanvas = document.getElementById('radarCanvas');
+    const rCtx = radarCanvas.getContext('2d');
+    const RADAR_LABELS = ['CITRUS', 'FLORAL', 'WOODS', 'WARMTH', 'FRESH'];
+    let curRadar = [92, 68, 45, 84, 58];
+    let targetRadar = [92, 68, 45, 84, 58];
+
+    function drawRadar() {
+      const W = radarCanvas.width;
+      const H = radarCanvas.height;
+      const cx = W / 2;
+      const cy = H / 2 + 4;
+      const maxR = 100;
+      const s = SCENTS[state.idx];
+
+      let needsMore = false;
+      for (let i = 0; i < 5; i++) {
+        const diff = targetRadar[i] - curRadar[i];
+        if (Math.abs(diff) > 0.35) {
+          curRadar[i] += diff * 0.12;
+          needsMore = true;
+        } else {
+          curRadar[i] = targetRadar[i];
+        }
+      }
+
+      rCtx.clearRect(0, 0, W, H);
+
+      // Concentric web rings
+      [0.33, 0.66, 1].forEach(scale => {
+        rCtx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          const x = cx + Math.cos(ang) * maxR * scale;
+          const y = cy + Math.sin(ang) * maxR * scale;
+          i === 0 ? rCtx.moveTo(x, y) : rCtx.lineTo(x, y);
+        }
+        rCtx.closePath();
+        rCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+        rCtx.lineWidth = 1;
+        rCtx.stroke();
+      });
+
+      // Axes & Labels
+      rCtx.font = '600 10px "JetBrains Mono", monospace';
+      rCtx.textAlign = 'center';
+      rCtx.textBaseline = 'middle';
+      for (let i = 0; i < 5; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        const ax = cx + Math.cos(ang) * maxR;
+        const ay = cy + Math.sin(ang) * maxR;
+        rCtx.beginPath();
+        rCtx.moveTo(cx, cy);
+        rCtx.lineTo(ax, ay);
+        rCtx.strokeStyle = 'rgba(255,255,255,0.09)';
+        rCtx.stroke();
+
+        const lx = cx + Math.cos(ang) * (maxR + 24);
+        const ly = cy + Math.sin(ang) * (maxR + 20);
+        rCtx.fillStyle = 'rgba(255,248,240,0.72)';
+        rCtx.fillText(RADAR_LABELS[i], lx, ly);
+      }
+
+      // Data Polygon
+      rCtx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        const r = (curRadar[i] / 100) * maxR;
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        i === 0 ? rCtx.moveTo(x, y) : rCtx.lineTo(x, y);
+      }
+      rCtx.closePath();
+      rCtx.fillStyle = s.colors.mistA + '0.28)';
+      rCtx.fill();
+      rCtx.strokeStyle = s.colors.accent;
+      rCtx.lineWidth = 2.2;
+      rCtx.stroke();
+
+      // Vertex glow dots
+      for (let i = 0; i < 5; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        const r = (curRadar[i] / 100) * maxR;
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        rCtx.beginPath();
+        rCtx.arc(x, y, 3.8, 0, Math.PI * 2);
+        rCtx.fillStyle = '#FFF8F0';
+        rCtx.fill();
+      }
+
+      if (needsMore) requestAnimationFrame(drawRadar);
+    }
+
+    /* ============================================================
+       UPDATE ACTIVE SCENT ACROSS HERO + ANATOMY + BOTTLE
+       ============================================================ */
+    function updateBottleHardware() {
+      const stops = CAP_FINISHES[state.cap] || CAP_FINISHES['Brushed Gold'];
+      stops.forEach((col, i) => {
+        document.getElementById('capStop' + i).setAttribute('stop-color', col);
+      });
+      // Scale bottle by volume
+      const scaleMap = { '15 ML': 0.88, '50 ML': 1.0, '100 ML': 1.08 };
+      flaconSvg.style.transform = `scale(${scaleMap[state.size] || 1})`;
+      document.getElementById('lblConc').textContent = `${state.conc} · ${state.size}`;
+      document.getElementById('lblEngrave').textContent = state.engrave.trim().toUpperCase();
+    }
+
+    function updatePricing() {
+      const total = state.basePrice + state.concDelta;
+      document.getElementById('heroPricePill').textContent = `$${total}`;
+      document.getElementById('sheetTotalPrice').textContent = `$${total}`;
+    }
+
+    function renderPyramid(scent) {
+      const stack = document.getElementById('pyramidStack');
+      stack.innerHTML = scent.pyramid.map((p, i) => `
+        <div class="accord-tier ${i === 0 ? 'open' : ''}">
+          <div class="accord-top">
+            <div class="accord-left">
+              <div class="accord-badge">${p.tier}</div>
+              <div>
+                <div class="accord-name">${p.title}</div>
+                <div class="accord-time">${p.time}</div>
+              </div>
+            </div>
+            <span class="accord-chevron">&#9662;</span>
+          </div>
+          <div class="accord-body"><p>${p.desc}</p></div>
+        </div>
+      `).join('');
+
+      stack.querySelectorAll('.accord-tier').forEach(el => {
+        el.addEventListener('click', () => {
+          const isOpen = el.classList.contains('open');
+          stack.querySelectorAll('.accord-tier').forEach(x => x.classList.remove('open'));
+          if (!isOpen) el.classList.add('open');
+          playSoftTap(820);
+        });
+      });
+    }
+
+    function selectScent(nextIndex, animate = true, dir = 1) {
+      const idx = (nextIndex + SCENTS.length) % SCENTS.length;
+      const s = SCENTS[idx];
+
+      const commit = () => {
+        state.idx = idx;
+        rs.setProperty('--bg-1', s.colors.bg1);
+        rs.setProperty('--bg-2', s.colors.bg2);
+        rs.setProperty('--aura-a', s.colors.auraA);
+        rs.setProperty('--aura-b', s.colors.auraB);
+        rs.setProperty('--aura-c', s.colors.auraC);
+        rs.setProperty('--accent', s.colors.accent);
+        rs.setProperty('--accent-ink', s.colors.accentInk);
+        document.getElementById('metaThemeColor').setAttribute('content', s.colors.bg2);
+
+        // Update bottle SVG liquid colors & label
+        document.getElementById('liqA').setAttribute('stop-color', s.colors.liqA);
+        document.getElementById('liqB').setAttribute('stop-color', s.colors.liqB);
+        document.getElementById('liqC').setAttribute('stop-color', s.colors.liqC);
+        document.getElementById('lblNum').textContent = s.num;
+        document.getElementById('lblName').textContent = s.name;
+
+        // Hero & Sheet texts
+        heroWatermark.textContent = s.watermark;
+        document.getElementById('scentNum').textContent = s.num;
+        document.getElementById('scentFamily').textContent = s.family;
+        document.getElementById('scentTitle').textContent = s.name;
+        document.getElementById('scentSubtitle').textContent = s.subtitle;
+        document.getElementById('sheetFlavorTitle').textContent = s.name;
+        document.getElementById('anatName').textContent = s.name;
+        document.getElementById('radarLabel').textContent = s.num;
+        document.getElementById('dmOrigin').textContent = s.origin;
+
+        noteChips.innerHTML = s.notes.map(n => `<span class="note-chip"><span class="dot"></span>${n}</span>`).join('');
+
+        // Update swatch rail
+        railDots.querySelectorAll('.rail-swatch').forEach((btn, i) => {
+          btn.classList.toggle('active', i === idx);
+        });
+
+        // Update Anatomy Radar + Pyramid
+        targetRadar = [...s.radar];
+        requestAnimationFrame(drawRadar);
+        renderPyramid(s);
+        updateBottleHardware();
+        updatePricing();
+      };
+
+      if (!animate) {
+        commit();
+        return;
+      }
+
+      // Prism shutter burst + kinetic bottle slide
+      prismFlash.classList.remove('burst');
+      void prismFlash.offsetWidth;
+      prismFlash.classList.add('burst');
+
+      scentHead.classList.add('anim');
+      noteChips.classList.add('anim');
+      heroWatermark.classList.add('fade');
+      flaconRig.style.opacity = '0';
+      flaconRig.style.transform = `translateX(${-dir * 90}px) rotate(${-dir * 9}deg) scale(0.88)`;
+      state.targetTilt = -dir * 16;
+
+      setTimeout(() => {
+        commit();
+        flaconRig.classList.add('dragging');
+        flaconRig.style.transform = `translateX(${dir * 90}px) rotate(${dir * 8}deg) scale(0.9)`;
+        void flaconRig.offsetWidth;
+        flaconRig.classList.remove('dragging');
+        flaconRig.style.opacity = '1';
+        flaconRig.style.transform = 'translateX(0) rotate(0deg) scale(1)';
+        state.targetTilt = dir * 14;
+        scentHead.classList.remove('anim');
+        noteChips.classList.remove('anim');
+        heroWatermark.classList.remove('fade');
+        playSoftTap(660);
+      }, 210);
+    }
+
+    /* ============================================================
+       TOUCH SWIPE & LIVE FINGER TRACKING ON FLACON STAGE
+       ============================================================ */
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isSwipingHoriz = false;
+    let activePointerId = null;
+
+    flaconStage.addEventListener('pointerdown', e => {
+      activePointerId = e.pointerId;
+      touchStartX = e.clientX;
+      touchStartY = e.clientY;
+      isSwipingHoriz = false;
+      flaconRig.classList.add('dragging');
+    });
+
+    window.addEventListener('pointermove', e => {
+      // Subtle desktop 3D tilt when not dragging
+      if (activePointerId === null && window.innerWidth >= 860 && window.scrollY < window.innerHeight) {
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        flaconRig.style.transform = `rotateY(${nx * 10}deg) rotateX(${-ny * 6}deg)`;
+        return;
+      }
+      if (e.pointerId !== activePointerId) return;
+      const dx = e.clientX - touchStartX;
+      const dy = e.clientY - touchStartY;
+
+      if (!isSwipingHoriz && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        isSwipingHoriz = true;
+      }
+      if (isSwipingHoriz) {
+        const damp = dx * 0.45;
+        flaconRig.style.transform = `translateX(${damp}px) rotate(${damp * 0.08}deg)`;
+        state.targetTilt = Math.max(-18, Math.min(18, damp * 0.18));
+      }
+    });
+
+    window.addEventListener('pointerup', e => {
+      if (e.pointerId !== activePointerId) return;
+      const dx = e.clientX - touchStartX;
+      const dy = e.clientY - touchStartY;
+      activePointerId = null;
+      flaconRig.classList.remove('dragging');
+
+      if (isSwipingHoriz && Math.abs(dx) > 46) {
+        selectScent(state.idx + (dx < 0 ? 1 : -1), true, dx < 0 ? 1 : -1);
+      } else {
+        flaconRig.style.transform = 'translateX(0) rotate(0deg)';
+        // Quick tap on bottle sprays mist!
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+          triggerAtomizerMist();
+        }
+      }
+    });
+
+    /* ============================================================
+       BUILD RAIL SWATCHES, SNAP-SCROLL COLLECTION & LAYERING STUDIO
+       ============================================================ */
+    function renderMiniFlacon(s) {
+      const uid = 'mf_' + s.id;
+      return `<svg viewBox="0 0 150 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${uid}" x1="75" y1="80" x2="75" y2="205" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="${s.colors.liqA}"/>
+            <stop offset="55%" stop-color="${s.colors.liqB}"/>
+            <stop offset="100%" stop-color="${s.colors.liqC}"/>
+          </linearGradient>
+        </defs>
+        <rect x="54" y="14" width="42" height="36" rx="9" fill="#D4A24C" stroke="rgba(255,255,255,0.35)"/>
+        <rect x="62" y="50" width="26" height="12" rx="3" fill="#B58534"/>
+        <path d="M28 86 C28 66 48 60 75 60 C102 60 122 66 122 86 L122 194 C122 204 112 210 100 210 L50 210 C38 210 28 204 28 194 Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.45)" stroke-width="1.6"/>
+        <path d="M34 94 L116 94 L116 192 C116 199 109 203 100 203 L50 203 C41 203 34 199 34 192 Z" fill="url(#${uid})" opacity="0.9"/>
+        <rect x="46" y="114" width="58" height="58" rx="8" fill="rgba(12,10,16,0.72)" stroke="rgba(255,255,255,0.25)"/>
+        <text x="75" y="138" text-anchor="middle" fill="#FFF8F0" font-family="'Syne', sans-serif" font-weight="800" font-size="11" letter-spacing="1.5">KŌRA</text>
+        <text x="75" y="154" text-anchor="middle" fill="rgba(255,248,240,0.72)" font-family="'JetBrains Mono', monospace" font-size="7">${s.num}</text>
+        <path d="M36 86 L36 190" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function initRailAndCollection() {
+      railDots.innerHTML = SCENTS.map((s, i) => `
+        <button class="rail-swatch ${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="${s.name}" style="color: ${s.colors.auraA}">
+          <span class="rail-swatch-core" style="background: radial-gradient(circle at 30% 30%, ${s.colors.liqA}, ${s.colors.liqB});"></span>
+        </button>
+      `).join('');
+
+      railDots.querySelectorAll('.rail-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.i);
+          if (target !== state.idx) selectScent(target, true, target > state.idx ? 1 : -1);
+        });
+      });
+
+      const deck = document.getElementById('snapDeck');
+      deck.innerHTML = SCENTS.map((s, i) => `
+        <article class="deck-card" style="background: linear-gradient(155deg, ${s.colors.bg1} 0%, ${s.colors.bg2} 100%);">
+          <div class="deck-card-top">
+            <span>${s.num}</span>
+            <span>${s.origin}</span>
+          </div>
+          <div class="deck-mini-bottle">${renderMiniFlacon(s)}</div>
+          <div>
+            <h3>${s.name}</h3>
+            <p>${s.subtitle}</p>
+            <div class="deck-actions">
+              <button class="deck-btn-ghost" data-jump="${i}">Inspect &amp; Mist</button>
+              <button class="deck-btn-solid" data-qadd="${i}">+ $165</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      deck.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.jump);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => {
+            selectScent(target, true, target >= state.idx ? 1 : -1);
+            setTimeout(triggerAtomizerMist, 320);
+          }, 300);
+        });
+      });
+
+      deck.querySelectorAll('[data-qadd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = SCENTS[Number(btn.dataset.qadd)];
+          addToVault({
+            title: s.name,
+            code: s.code,
+            color: s.colors.liqB,
+            meta: '50 ML · EXTRAIT · Brushed Gold',
+            price: 165
+          });
+        });
+      });
+    }
+
+    /* ============================================================
+       LAYERING ALCHEMY STUDIO LOGIC
+       ============================================================ */
+    function renderAlchemy() {
+      const baseEl = document.getElementById('mixBasePills');
+      const topEl = document.getElementById('mixTopPills');
+
+      baseEl.innerHTML = SCENTS.map((s, i) => `
+        <button class="mix-pill ${i === state.mixBase ? 'active' : ''}" data-mb="${i}">
+          <span class="sw" style="background:${s.colors.auraA}"></span>${s.name.split(' ')[0]}
+        </button>
+      `).join('');
+
+      topEl.innerHTML = SCENTS.map((s, i) => `
+        <button class="mix-pill ${i === state.mixTop ? 'active' : ''}" data-mt="${i}">
+          <span class="sw" style="background:${s.colors.auraA}"></span>${s.name.split(' ')[0]}
+        </button>
+      `).join('');
+
+      baseEl.querySelectorAll('[data-mb]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.mixBase = Number(b.dataset.mb);
+          if (state.mixBase === state.mixTop) state.mixTop = (state.mixBase + 1) % SCENTS.length;
+          updateAlchemyUI();
+          playSoftTap(760);
+        });
+      });
+
+      topEl.querySelectorAll('[data-mt]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.mixTop = Number(b.dataset.mt);
+          if (state.mixTop === state.mixBase) state.mixBase = (state.mixTop + 1) % SCENTS.length;
+          updateAlchemyUI();
+          playSoftTap(880);
+        });
+      });
+
+      updateAlchemyUI();
+    }
+
+    function updateAlchemyUI() {
+      const a = SCENTS[state.mixBase];
+      const b = SCENTS[state.mixTop];
+      const orb = document.getElementById('blendOrb');
+      const duoBtn = document.getElementById('addDuoBtn');
+
+      orb.style.setProperty('--mix-a', a.colors.auraA);
+      orb.style.setProperty('--mix-b', b.colors.auraA);
+      orb.style.boxShadow = `0 0 54px ${a.colors.mistB}0.45), inset 0 0 28px rgba(255,255,255,0.35)`;
+      duoBtn.style.setProperty('--mix-a', a.colors.liqB);
+      duoBtn.style.setProperty('--mix-b', b.colors.liqB);
+
+      document.getElementById('blendFormula').textContent = `${a.name.toUpperCase()} × ${b.name.toUpperCase()}`;
+
+      const key1 = `${a.id}+${b.id}`;
+      const key2 = `${b.id}+${a.id}`;
+      const prof = BLEND_PROFILES[key1] || BLEND_PROFILES[key2] || {
+        name: 'Pure Monolith',
+        desc: 'A bold single-origin scent cloud.'
+      };
+      document.getElementById('blendName').textContent = prof.name;
+      document.getElementById('blendDesc').textContent = prof.desc;
+
+      document.querySelectorAll('[data-mb]').forEach((el, i) => el.classList.toggle('active', i === state.mixBase));
+      document.querySelectorAll('[data-mt]').forEach((el, i) => el.classList.toggle('active', i === state.mixTop));
+    }
+
+    document.getElementById('addDuoBtn').addEventListener('click', () => {
+      const a = SCENTS[state.mixBase];
+      const b = SCENTS[state.mixTop];
+      addToVault({
+        title: document.getElementById('blendName').textContent + ' Duo',
+        code: '2×',
+        color: a.colors.liqB,
+        meta: `15ml ${a.name} + 15ml ${b.name}`,
+        price: 118
+      });
+    });
+
+    /* ============================================================
+       BOTTOM SHEETS (CUSTOMIZER & VAULT BAG) + LIVE ENGRAVING
+       ============================================================ */
+    const backdrop = document.getElementById('sheetBackdrop');
+    const builderSheet = document.getElementById('builderSheet');
+    const vaultSheet = document.getElementById('vaultSheet');
+
+    function openSheet(sheet) {
+      builderSheet.classList.remove('open');
+      vaultSheet.classList.remove('open');
+      sheet.classList.add('open');
+      backdrop.classList.add('open');
+      playSoftTap(700);
+    }
+    function closeSheets() {
+      builderSheet.classList.remove('open');
+      vaultSheet.classList.remove('open');
+      backdrop.classList.remove('open');
+    }
+
+    document.getElementById('openBuilderBtn').addEventListener('click', () => openSheet(builderSheet));
+    document.getElementById('openVaultBtn').addEventListener('click', () => openSheet(vaultSheet));
+    backdrop.addEventListener('click', closeSheets);
+    document.querySelectorAll('[data-close-sheet]').forEach(el => el.addEventListener('click', closeSheets));
+
+    // Configurator Option Controls
+    document.querySelectorAll('[data-cfg]').forEach(group => {
+      const key = group.dataset.cfg;
+      group.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('active'));
+          btn.classList.add('active');
+          if (key === 'size') {
+            state.size = btn.dataset.val;
+            state.basePrice = Number(btn.dataset.price);
+          } else if (key === 'conc') {
+            state.conc = btn.dataset.val;
+            state.concDelta = Number(btn.dataset.delta);
+            const l = Number(btn.dataset.long);
+            const si = Number(btn.dataset.sill);
+            document.getElementById('longBar').style.width = l + '%';
+            document.getElementById('sillBar').style.width = si + '%';
+            document.getElementById('longText').textContent = l > 92 ? '16+ hrs' : l > 80 ? '12+ hrs' : '7–9 hrs';
+            document.getElementById('sillText').textContent = si > 80 ? 'Radiant' : si > 70 ? 'Intimate Aura' : 'Breezy';
+            document.getElementById('dmConc').textContent = `${state.conc} ${l > 92 ? '45%' : l > 80 ? '32%' : '18%'}`;
+            document.getElementById('dmLong').textContent = document.getElementById('longText').textContent;
+            document.getElementById('dmSill').textContent = document.getElementById('sillText').textContent;
+          } else if (key === 'cap') {
+            state.cap = btn.dataset.val;
+          }
+          updateBottleHardware();
+          updatePricing();
+          playSoftTap(860);
+        });
+      });
+    });
+
+    document.getElementById('engraveInput').addEventListener('input', e => {
+      state.engrave = e.target.value;
+      updateBottleHardware();
+    });
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    }
+
+    function addToVault(item) {
+      state.vault.push(item);
+      renderVault();
+      showToast(`Added ${item.title} to your Vault`);
+      playSpritzAudio();
+    }
+
+    function renderVault() {
+      const count = state.vault.length;
+      const badge = document.getElementById('bagCount');
+      badge.textContent = count;
+      badge.classList.toggle('show', count > 0);
+
+      const sub = state.vault.reduce((acc, x) => acc + x.price, 0);
+      document.getElementById('vaultSubtotal').textContent = `$${sub}`;
+
+      const list = document.getElementById('vaultList');
+      if (count === 0) {
+        list.innerHTML = `<div class="vault-empty">Your vault is empty.<br>Customize a flacon or layer two extraits to begin.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.vault.map((it, i) => `
+        <div class="vault-item">
+          <div class="vault-swatch" style="background: ${it.color}">${it.code}</div>
+          <div class="vault-info">
+            <h4>${it.title}</h4>
+            <div class="vault-meta">${it.meta}</div>
+          </div>
+          <div class="vault-right">
+            <div class="vault-price">$${it.price}</div>
+            <button class="vault-rm" data-rm="${i}">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-rm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vault.splice(Number(btn.dataset.rm), 1);
+          renderVault();
+        });
+      });
+    }
+
+    document.getElementById('commitToVaultBtn').addEventListener('click', () => {
+      const s = SCENTS[state.idx];
+      const eng = state.engrave.trim() ? ` · Engraved "${state.engrave.trim().toUpperCase()}"` : '';
+      addToVault({
+        title: s.name,
+        code: s.code,
+        color: s.colors.liqB,
+        meta: `${state.size} · ${state.conc} · ${state.cap}${eng}`,
+        price: state.basePrice + state.concDelta
+      });
+      closeSheets();
+      setTimeout(triggerAtomizerMist, 220);
+    });
+
+    document.getElementById('checkoutVaultBtn').addEventListener('click', () => {
+      if (state.vault.length === 0) {
+        showToast('Your Vault is empty');
+        return;
+      }
+      const orderNum = Math.floor(1000 + Math.random() * 8999);
+      state.vault = [];
+      renderVault();
+      closeSheets();
+      showToast(`Atelier Order #KR-${orderNum} confirmed · Hand-bottling now`);
+    });
+
+    /* ============================================================
+       CONTROLS: BUTTONS, KEYBOARD, SOUND & DROP FORM
+       ============================================================ */
+    document.getElementById('mistBtn').addEventListener('click', triggerAtomizerMist);
+    document.getElementById('prevBtn').addEventListener('click', () => selectScent(state.idx - 1, true, -1));
+    document.getElementById('nextBtn').addEventListener('click', () => selectScent(state.idx + 1, true, 1));
+
+    window.addEventListener('keydown', e => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') selectScent(state.idx + 1, true, 1);
+      if (e.key === 'ArrowLeft') selectScent(state.idx - 1, true, -1);
+      if (e.key === ' ') { e.preventDefault(); triggerAtomizerMist(); }
+      if (e.key === 'Escape') closeSheets();
+    });
+
+    const soundToggle = document.getElementById('soundToggle');
+    const soundSvg = document.getElementById('soundSvg');
+    soundToggle.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      soundToggle.classList.toggle('active-fx', state.soundOn);
+      if (state.soundOn) {
+        soundSvg.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
+        playSpritzAudio();
+        showToast('Atomizer audio enabled');
+      } else {
+        soundSvg.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+        showToast('Audio muted');
+      }
+    });
+
+    document.getElementById('dropForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('dropEmail');
+      document.getElementById('dropFeedback').textContent = `Reserved! Complimentary 2ml Edition 06 vial linked to ${input.value}.`;
+      input.value = '';
+      playSpritzAudio();
+    });
+
+    /* ============================================================
+       BOOT
+       ============================================================ */
+    initRailAndCollection();
+    renderAlchemy();
+    selectScent(0, false, 1);
+  </script>
+</body>
+</html>

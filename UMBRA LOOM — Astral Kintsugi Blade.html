@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>UMBRA LOOM — Astral Kintsugi Blade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #ffbe44;
+      --cyan: #38f2ff;
+      --crimson: #ff3366;
+      --bg: #050712;
+      --glass: rgba(8, 12, 24, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    .font-serif { font-family: 'Cinzel', Georgia, serif; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    /* Glassmorphic UI Layer */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
+    }
+
+    .pointer-auto { pointer-events: auto; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* HUD */
+    #hud {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #hud.active { display: flex; }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hud-score-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .score-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .hud-subrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .combo-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 190, 68, 0.18);
+      border: 1px solid rgba(255, 190, 68, 0.5);
+      color: var(--gold);
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .combo-badge.visible { opacity: 1; transform: scale(1); }
+
+    .shield-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .shield-diamond {
+      width: 11px;
+      height: 11px;
+      transform: rotate(45deg);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      transition: all 0.22s ease;
+    }
+    .shield-diamond.filled {
+      background: linear-gradient(135deg, #fff5d6, var(--gold));
+      border-color: #fff;
+      box-shadow: 0 0 10px rgba(255, 190, 68, 0.8);
+    }
+
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .fps-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(5, 10, 20, 0.65);
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      letter-spacing: 0.04em;
+    }
+
+    /* Realm Transition Banner */
+    #realmBanner {
+      position: fixed;
+      top: 19%;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      z-index: 12;
+      width: 90%;
+    }
+    #realmBanner.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .realm-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.34em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .realm-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(20px, 5.5vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #fff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+      margin-top: 4px;
+    }
+
+    /* Bottom Arcade Thumb Buttons */
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+    }
+
+    .thumb-btn {
+      padding: 11px 16px;
+      border-radius: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.1s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .thumb-btn:active { transform: scale(0.93); }
+
+    #btnPhase {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    #btnOverdrive {
+      color: rgba(255, 255, 255, 0.45);
+      border-color: rgba(255, 255, 255, 0.12);
+      opacity: 0.65;
+    }
+    #btnOverdrive.ready {
+      opacity: 1;
+      color: #050712;
+      background: linear-gradient(135deg, var(--gold), #fff2c6, var(--cyan));
+      border-color: #fff;
+      box-shadow: 0 0 24px rgba(255, 190, 68, 0.75);
+      animation: pulseGlow 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Fullscreen Overlays (Title, Pause, Relic, Game Over) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b));
+      background: radial-gradient(circle at center, rgba(5, 8, 20, 0.42), rgba(3, 5, 14, 0.82));
+      overflow-y: auto;
+    }
+    .overlay.active { display: flex; }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 26px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .title-header {
+      text-align: center;
+    }
+    .title-jp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.34em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .title-main {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(28px, 7.5vw, 40px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      background: linear-gradient(135deg, #fff7df 10%, var(--gold) 50%, var(--cyan) 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+    .title-tagline {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.48);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-grid {
+      display: grid;
+      gap: 6px;
+    }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .pill-btn {
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.72);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .pill-btn.active {
+      background: rgba(255, 190, 68, 0.2);
+      border-color: var(--gold);
+      color: #fff4d2;
+      box-shadow: 0 0 14px rgba(255, 190, 68, 0.25);
+    }
+    .pill-btn.active-cyan {
+      background: rgba(56, 242, 255, 0.18);
+      border-color: var(--cyan);
+      color: #dffcff;
+      box-shadow: 0 0 14px rgba(56, 242, 255, 0.22);
+    }
+
+    .how-cue {
+      font-size: 11px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .how-cue b { color: var(--gold); }
+    .how-cue span.c { color: var(--cyan); font-weight: 600; }
+
+    .cta-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), #ff9444, var(--cyan));
+      color: #050712;
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255, 190, 68, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .cta-btn:active { transform: scale(0.97); }
+    .cta-btn:hover { filter: brightness(1.08); }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .best-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 190, 68, 0.08);
+      border: 1px solid rgba(255, 190, 68, 0.24);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #ffe3a3;
+    }
+
+    /* Relic Selection Cards */
+    .relic-wrap {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .relic-card {
+      padding: 14px 16px;
+      border-radius: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .relic-card:hover, .relic-card:active {
+      transform: translateY(-2px) scale(1.01);
+      border-color: var(--gold);
+      background: rgba(255, 190, 68, 0.12);
+    }
+    .relic-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .relic-name {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff4d2;
+      letter-spacing: 0.08em;
+    }
+    .relic-desc {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Stats Grid on Game Over */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .stat-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.48);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+    .stat-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .record-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), #ff8c38);
+      color: #050712;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      margin-top: 6px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12px;
+    }
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Realm Banner -->
+  <div id="realmBanner">
+    <div class="realm-sub" id="realmSub">REALM I</div>
+    <div class="realm-title" id="realmTitle">OBSIDIAN DAWN</div>
+  </div>
+
+  <!-- Gameplay HUD -->
+  <div class="ui-layer">
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-score-box">
+          <div class="score-val" id="hudScore">0</div>
+          <div class="hud-subrow">
+            <span id="hudDist">0 m</span>
+            <span class="combo-badge" id="hudCombo">x1</span>
+          </div>
+          <div class="shield-row" id="hudShields"></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-controls pointer-auto">
+            <button class="glass icon-btn" id="btnMuteHud" aria-label="Toggle Sound">
+              <svg id="svgSoundOn" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              </svg>
+              <svg id="svgSoundOff" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+              </svg>
+            </button>
+            <button class="glass icon-btn" id="btnPauseHud" aria-label="Pause">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/>
+              </svg>
+            </button>
+          </div>
+          <div class="fps-pill" id="hudFps">60 FPS · 16.6ms</div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <button class="glass thumb-btn pointer-auto" id="btnPhase">
+          <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));"></span>
+          PHASE
+        </button>
+        <button class="glass thumb-btn pointer-auto" id="btnOverdrive">
+          <span id="overdriveLabel">OVERDRIVE 0%</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TITLE SCREEN OVERLAY -->
+  <div class="overlay active" id="titleOverlay">
+    <div class="glass card pointer-auto">
+      <div class="title-header">
+        <div class="title-jp">金継ぎの織機 // ASTRAL KINTSUGI BLADE</div>
+        <h1 class="title-main">UMBRA LOOM</h1>
+        <p class="title-tagline">Dual-Polarity Pendulum Weaving &amp; Kintsugi Severing</p>
+      </div>
+
+      <div class="best-bar">
+        <span id="titleBestLabel">FLOW BEST</span>
+        <span id="titleBestVal">0 · 0m</span>
+      </div>
+
+      <div>
+        <div class="section-label"><span>Difficulty</span><span id="diffDesc" style="color:var(--gold)">Balanced · 3 Shields</span></div>
+        <div class="pill-grid grid-4" id="titleDiffGrid">
+          <button class="pill-btn" data-diff="zen">ZEN</button>
+          <button class="pill-btn active" data-diff="flow">FLOW</button>
+          <button class="pill-btn" data-diff="eclipse">ECLIPSE</button>
+          <button class="pill-btn" data-diff="paradox">PARADOX</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label"><span>Target FPS</span><span style="color:var(--cyan)">Decoupled Physics</span></div>
+        <div class="pill-grid grid-5" id="titleFpsGrid">
+          <button class="pill-btn" data-fps="30">30</button>
+          <button class="pill-btn active-cyan" data-fps="60">60</button>
+          <button class="pill-btn" data-fps="90">90</button>
+          <button class="pill-btn" data-fps="120">120</button>
+          <button class="pill-btn" data-fps="0">MAX</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label"><span>Visual Quality</span><span id="qualDesc">DPR 1.5x</span></div>
+        <div class="pill-grid grid-3" id="titleQualGrid">
+          <button class="pill-btn" data-qual="lite">LITE</button>
+          <button class="pill-btn active" data-qual="balanced">BALANCED</button>
+          <button class="pill-btn" data-qual="ultra">ULTRA</button>
+        </div>
+      </div>
+
+      <div class="how-cue">
+        <b>Drag</b> to steer Anchor &amp; whip Pendulum &bull; <b>Sweep Thread</b> across fracture lines to <span class="c">SEVER</span> monoliths &bull; <b>Quick Tap / Space</b> to <span class="c">PHASE PARRY</span>.
+      </div>
+
+      <button class="cta-btn" id="btnStart">ENTER THE RIFT</button>
+    </div>
+  </div>
+
+  <!-- PAUSE / SETTINGS OVERLAY -->
+  <div class="overlay" id="pauseOverlay">
+    <div class="glass card pointer-auto">
+      <div class="title-header">
+        <div class="title-jp">TEMPORAL SUSPENSION</div>
+        <h2 class="font-serif" style="font-size:24px;letter-spacing:0.18em;margin-top:4px;">PAUSED</h2>
+      </div>
+
+      <div>
+        <div class="section-label"><span>Target FPS</span></div>
+        <div class="pill-grid grid-5" id="pauseFpsGrid">
+          <button class="pill-btn" data-fps="30">30</button>
+          <button class="pill-btn" data-fps="60">60</button>
+          <button class="pill-btn" data-fps="90">90</button>
+          <button class="pill-btn" data-fps="120">120</button>
+          <button class="pill-btn" data-fps="0">MAX</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label"><span>Visual Quality</span></div>
+        <div class="pill-grid grid-3" id="pauseQualGrid">
+          <button class="pill-btn" data-qual="lite">LITE</button>
+          <button class="pill-btn" data-qual="balanced">BALANCED</button>
+          <button class="pill-btn" data-qual="ultra">ULTRA</button>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <span>Haptic Vibration</span>
+        <input type="checkbox" id="chkHaptics" checked />
+      </label>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <button class="cta-btn" id="btnResume">RESUME WEAVE</button>
+        <button class="secondary-btn" id="btnRestartPause">RESTART RUN</button>
+        <button class="secondary-btn" id="btnQuitTitle">RETURN TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELIC SELECTION OVERLAY -->
+  <div class="overlay" id="relicOverlay">
+    <div class="relic-wrap pointer-auto">
+      <div class="title-header" style="margin-bottom:4px;">
+        <div class="title-jp" id="relicHeaderSub">REALM CONQUERED</div>
+        <h2 class="font-serif" style="font-size:24px;letter-spacing:0.16em;color:#fff;">CHOOSE A KINTSUGI RELIC</h2>
+      </div>
+      <div id="relicCardsContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- GAME OVER OVERLAY -->
+  <div class="overlay" id="gameOverOverlay">
+    <div class="glass card pointer-auto">
+      <div class="title-header">
+        <div class="title-jp" id="goDiffTag">FLOW REALM</div>
+        <h2 class="font-serif" style="font-size:26px;letter-spacing:0.18em;color:#fff;margin-top:2px;">THREAD SEVERED</h2>
+        <div id="goNewRecord" class="record-pill" style="display:none;">NEW RECORD</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-k">Final Score</div>
+          <div class="stat-v" id="goScore" style="color:var(--gold)">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">Distance</div>
+          <div class="stat-v" id="goDist">0 m</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">Monoliths Severed</div>
+          <div class="stat-v" id="goSevers" style="color:var(--cyan)">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">Sakuga Parries</div>
+          <div class="stat-v" id="goParries">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">Max Combo</div>
+          <div class="stat-v" id="goCombo">x1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">Avg FPS · Realms</div>
+          <div class="stat-v" id="goFpsRealm">60 · 1</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="cta-btn" id="btnWeaveAgain">WEAVE AGAIN</button>
+        <button class="secondary-btn" id="btnGoTitle">CHANGE DIFFICULTY / FPS</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS, DIFFICULTIES, REALMS & RELIC DEFINITIONS
+      // =========================================================================
+      const SOL = 0;   // Molten Gold
+      const UMBRA = 1; // Astral Cyan
+
+      const COLORS = {
+        gold: '#ffbe44',
+        goldBright: '#fff2c2',
+        cyan: '#38f2ff',
+        cyanBright: '#d6fcff',
+        crimson: '#ff3366',
+        violet: '#a855f7'
+      };
+
+      const DIFFICULTIES = {
+        zen:     { name: 'ZEN',     speed: 0.75, shields: 4, parryWin: 0.30, scoreMult: 0.8,  spawnRate: 0.82, desc: 'Relaxed · 4 Shields' },
+        flow:    { name: 'FLOW',    speed: 1.00, shields: 3, parryWin: 0.22, scoreMult: 1.0,  spawnRate: 1.00, desc: 'Balanced · 3 Shields' },
+        eclipse: { name: 'ECLIPSE', speed: 1.28, shields: 2, parryWin: 0.17, scoreMult: 1.75, spawnRate: 1.22, desc: 'Fast · 2 Shields · Wisps' },
+        paradox: { name: 'PARADOX', speed: 1.55, shields: 1, parryWin: 0.14, scoreMult: 2.5,  spawnRate: 1.45, desc: 'Brutal · 1 Shield · Storms' }
+      };
+
+      const REALMS = [
+        { name: 'OBSIDIAN DAWN',       sub: 'REALM I',   bgTop: [6, 9, 24],   bgBot: [24, 14, 34], accent: '#ffbe44', grid: 'rgba(255,190,68,0.16)',  scaleOffset: 0 },
+        { name: 'KYOTO MIRROR RAIN',   sub: 'REALM II',  bgTop: [4, 16, 34],  bgBot: [12, 34, 52], accent: '#38f2ff', grid: 'rgba(56,242,255,0.16)',  scaleOffset: 2 },
+        { name: 'CRIMSON SINGULARITY', sub: 'REALM III', bgTop: [18, 4, 12],  bgBot: [42, 8, 22],  accent: '#ff3366', grid: 'rgba(255,51,102,0.18)',  scaleOffset: 3 },
+        { name: 'ASTRAL CATHEDRAL',    sub: 'REALM IV',  bgTop: [10, 6, 28],  bgBot: [28, 14, 54], accent: '#c084fc', grid: 'rgba(192,132,252,0.18)', scaleOffset: 5 },
+        { name: 'ZERO HORIZON',        sub: 'REALM V',   bgTop: [5, 7, 14],   bgBot: [18, 22, 36], accent: '#ffffff', grid: 'rgba(255,255,255,0.18)', scaleOffset: 7 }
+      ];
+
+      const RELICS = [
+        { id: 'aegis',    icon: '◆', name: 'Kintsugi Aegis',    desc: '+1 Max Aegis Shield & immediately restore 1 Shield.' },
+        { id: 'silk',     icon: '⟡', name: 'Silk Extension',    desc: '+22% Loom Thread reach for wider Kintsugi severing.' },
+        { id: 'chrono',   icon: '⧗', name: 'Chrono Parry',      desc: '+40% Perfect Parry window & brief slow-mo burst on parry.' },
+        { id: 'echo',     icon: '✦', name: 'Echo Phantom',      desc: 'Leaves a delayed ghost thread that re-cuts 0.25s later.' },
+        { id: 'magnet',   icon: '◎', name: 'Resonance Magnet',  desc: 'Matching orbs & motes curve strongly toward your cores.' },
+        { id: 'nova',     icon: '✧', name: 'Solar Nova',        desc: 'Severing monoliths launches 2 homing Kintsugi shards.' },
+        { id: 'conduit',  icon: '⚡', name: 'Overdrive Conduit', desc: '+35% faster Overdrive charge & +1.5s duration.' },
+        { id: 'whip',     icon: '〰', name: 'Whip Momentum',     desc: 'Faster pendulum swing & wider slash sever hitbox.' }
+      ];
+
+      // =========================================================================
+      // 2. CANVAS SETUP & PRE-RENDERED OFF-SCREEN GLOW SPRITES (ZERO shadowBlur)
+      // =========================================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = 1.5;
+
+      const settings = {
+        diff: localStorage.getItem('ul_diff') || 'flow',
+        fps: parseInt(localStorage.getItem('ul_fps') || '60', 10),
+        quality: localStorage.getItem('ul_qual') || 'balanced',
+        haptics: localStorage.getItem('ul_haptics') !== '0',
+        muted: localStorage.getItem('ul_muted') === '1'
+      };
+
+      function getQualityDpr() {
+        const native = window.devicePixelRatio || 1;
+        if (settings.quality === 'lite') return 1.0;
+        if (settings.quality === 'balanced') return Math.min(native, 1.5);
+        return Math.min(native, 2.0);
+      }
+
+      function resizeCanvas() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = getQualityDpr();
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Pre-render 64x64 soft radial glow sprites once at startup
+      function makeGlowSprite(r, g, b) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 64;
+        const gctx = c.getContext('2d');
+        const grad = gctx.createRadialGradient(32, 32, 1, 32, 32, 32);
+        grad.addColorStop(0, `rgba(255,255,255,0.95)`);
+        grad.addColorStop(0.22, `rgba(${r},${g},${b},0.75)`);
+        grad.addColorStop(0.58, `rgba(${r},${g},${b},0.22)`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, 64, 64);
+        return c;
+      }
+
+      const GLOWS = {
+        gold:    makeGlowSprite(255, 190, 68),
+        cyan:    makeGlowSprite(56, 242, 255),
+        crimson: makeGlowSprite(255, 51, 102),
+        white:   makeGlowSprite(255, 255, 255),
+        violet:  makeGlowSprite(168, 85, 247)
+      };
+
+      // =========================================================================
+      // 3. PROCEDURAL WEB AUDIO SYNTHESIZER (HIRAJOSHI PENTATONIC SCALE)
+      // =========================================================================
+      const HIRAJOSHI = [220, 246.94, 261.63, 329.63, 349.23, 440, 493.88, 523.25, 659.25, 698.46, 880];
+      let audioCtx = null;
+      let ambientTimer = 0;
+
+      function ensureAudio() {
+        if (settings.muted) return;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playTone(freq, type, dur, vol, slideTo) {
+        if (settings.muted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      function sfxAbsorb(combo) {
+        const idx = Math.min(HIRAJOSHI.length - 1, Math.floor(combo / 3));
+        const f = HIRAJOSHI[idx] * (1 + (combo % 3) * 0.04);
+        playTone(f, 'sine', 0.22, 0.065, f * 1.03);
+        playTone(f * 2, 'triangle', 0.14, 0.022);
+      }
+
+      function sfxSever() {
+        playTone(980, 'sawtooth', 0.14, 0.055, 240);
+        playTone(1560, 'sine', 0.34, 0.05, 1180);
+      }
+
+      function sfxPhase() {
+        playTone(520, 'triangle', 0.11, 0.05, 860);
+      }
+
+      function sfxParry() {
+        playTone(329.63, 'sine', 0.75, 0.09);
+        playTone(659.25, 'sine', 0.65, 0.075, 665);
+        playTone(1318.5, 'triangle', 0.45, 0.045);
+      }
+
+      function sfxOverdrive() {
+        playTone(164.81, 'sawtooth', 0.85, 0.07, 440);
+        playTone(440, 'sine', 0.9, 0.07, 880);
+      }
+
+      function sfxDamage() {
+        playTone(140, 'sawtooth', 0.32, 0.09, 55);
+      }
+
+      function updateAmbientAudio(dt) {
+        if (settings.muted || !audioCtx || gameState !== 'playing') return;
+        ambientTimer -= dt;
+        if (ambientTimer <= 0) {
+          const realm = REALMS[currentRealmIdx % REALMS.length];
+          const noteIdx = (Math.floor(Math.random() * 6) + realm.scaleOffset) % HIRAJOSHI.length;
+          const freq = HIRAJOSHI[noteIdx] * (Math.random() < 0.3 ? 0.5 : 1);
+          playTone(freq, 'sine', 1.4, 0.022);
+          ambientTimer = Math.max(0.45, 1.35 - Math.min(0.65, combo * 0.015));
+        }
+      }
+
+      function vibrate(pattern) {
+        if (settings.haptics && navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch (_) {}
+        }
+      }
+
+      // =========================================================================
+      // 4. PRE-ALLOCATED ZERO-GC OBJECT POOLS
+      // =========================================================================
+      const POOL_PARTICLES = 180;
+      const POOL_HALVES    = 24;
+      const POOL_SHOCK     = 14;
+      const POOL_TEXTS     = 20;
+      const POOL_HAZARDS   = 44;
+      const POOL_MOTES     = 70;
+      const POOL_SHARDS    = 20;
+
+      const particles = Array.from({ length: POOL_PARTICLES }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, size: 6, glow: 'gold' }));
+      const severedHalves = Array.from({ length: POOL_HALVES }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, ang: 0, vang: 0, w: 40, h: 20, pol: 0, life: 0, maxLife: 0.9 }));
+      const shockwaves = Array.from({ length: POOL_SHOCK }, () => ({ active: false, x: 0, y: 0, r: 0, maxR: 150, life: 0, maxLife: 0.45, color: '#ffbe44', width: 4 }));
+      const floatingTexts = Array.from({ length: POOL_TEXTS }, () => ({ active: false, x: 0, y: 0, vy: -55, text: '', color: '#fff', life: 0, maxLife: 0.85, size: 14 }));
+      const hazards = Array.from({ length: POOL_HAZARDS }, () => ({
+        active: false, type: 'orb', x: 0, y: 0, vx: 0, vy: 0, r: 16, w: 0, h: 0,
+        pol: 0, ang: 0, vang: 0, phase: 0, hp: 1, severed: false,
+        segs: Array.from({ length: 7 }, () => ({ x: 0, y: 0 }))
+      }));
+      const motes = Array.from({ length: POOL_MOTES }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, pol: 0, val: 25, life: 0 }));
+      const shards = Array.from({ length: POOL_SHARDS }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0 }));
+
+      // Echo phantom history ring buffer
+      const ECHO_LEN = 20;
+      const echoBuf = Array.from({ length: ECHO_LEN }, () => ({ ax: 0, ay: 0, px: 0, py: 0, pol: 0 }));
+      let echoHead = 0;
+
+      function spawnParticle(x, y, vx, vy, size, life, glow) {
+        const limit = settings.quality === 'lite' ? 75 : (settings.quality === 'balanced' ? 125 : POOL_PARTICLES);
+        for (let i = 0; i < limit; i++) {
+          const p = particles[i];
+          if (!p.active) {
+            p.active = true; p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+            p.size = size; p.life = life; p.maxLife = life; p.glow = glow;
+            return;
+          }
+        }
+      }
+
+      function burstParticles(x, y, count, speed, glow) {
+        const n = settings.quality === 'lite' ? Math.ceil(count * 0.5) : count;
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = speed * (0.35 + Math.random() * 0.85);
+          spawnParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 7 + Math.random() * 10, 0.35 + Math.random() * 0.35, glow);
+        }
+      }
+
+      function spawnShockwave(x, y, maxR, color, width = 4, life = 0.45) {
+        for (let i = 0; i < POOL_SHOCK; i++) {
+          const s = shockwaves[i];
+          if (!s.active) {
+            s.active = true; s.x = x; s.y = y; s.r = 10; s.maxR = maxR;
+            s.color = color; s.width = width; s.life = life; s.maxLife = life;
+            return;
+          }
+        }
+      }
+
+      function spawnText(x, y, text, color, size = 14) {
+        for (let i = 0; i < POOL_TEXTS; i++) {
+          const t = floatingTexts[i];
+          if (!t.active) {
+            t.active = true; t.x = x; t.y = y; t.vy = -58;
+            t.text = text; t.color = color; t.size = size;
+            t.life = 0.85; t.maxLife = 0.85;
+            return;
+          }
+        }
+      }
+
+      function spawnSeveredHalf(x, y, vx, vy, ang, vang, w, h, pol) {
+        for (let i = 0; i < POOL_HALVES; i++) {
+          const sh = severedHalves[i];
+          if (!sh.active) {
+            sh.active = true; sh.x = x; sh.y = y; sh.vx = vx; sh.vy = vy;
+            sh.ang = ang; sh.vang = vang; sh.w = w; sh.h = h; sh.pol = pol;
+            sh.life = 0.85; sh.maxLife = 0.85;
+            return;
+          }
+        }
+      }
+
+      function spawnMote(x, y, pol, val = 35) {
+        for (let i = 0; i < POOL_MOTES; i++) {
+          const m = motes[i];
+          if (!m.active) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 55 + Math.random() * 95;
+            m.active = true; m.x = x; m.y = y;
+            m.vx = Math.cos(a) * sp; m.vy = Math.sin(a) * sp - 30;
+            m.pol = pol; m.val = val; m.life = 5.0;
+            return;
+          }
+        }
+      }
+
+      function spawnHomingShard(x, y) {
+        for (let i = 0; i < POOL_SHARDS; i++) {
+          const s = shards[i];
+          if (!s.active) {
+            const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+            s.active = true; s.x = x; s.y = y;
+            s.vx = Math.cos(a) * 380; s.vy = Math.sin(a) * 380;
+            s.life = 2.2;
+            return;
+          }
+        }
+      }
+
+      function getFreeHazard() {
+        for (let i = 0; i < POOL_HAZARDS; i++) {
+          if (!hazards[i].active) return hazards[i];
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 5. GAME STATE, PLAYER LOOM PHYSICS & RELIC MODIFIERS
+      // =========================================================================
+      let gameState = 'title'; // 'title' | 'playing' | 'paused' | 'relic' | 'gameover'
+      let score = 0;
+      let distance = 0;
+      let combo = 0;
+      let maxCombo = 1;
+      let seversCount = 0;
+      let parriesCount = 0;
+      let currentRealmIdx = 0;
+      let nextRealmDist = 1000;
+      let worldTime = 0;
+      let hitstopTimer = 0;
+      let inkFlashTimer = 0;
+      let shakeTimer = 0;
+      let shakeMag = 0;
+      let chronoSlowTimer = 0;
+      let spawnTimer = 0.6;
+      let avgFpsSum = 0;
+      let avgFpsSamples = 0;
+
+      // Relic stack counters
+      const relicStacks = {};
+
+      // Player Dual-Polarity Loom
+      const player = {
+        ax: 0, ay: 0, avx: 0, avy: 0,
+        px: 0, py: 0, pvx: 0, pvy: 0,
+        anchorPol: SOL,
+        shields: 3,
+        maxShields: 3,
+        iframes: 0,
+        parryTimer: 0,
+        parryCharge: 0,
+        overdrive: 0,       // 0..100
+        overdriveTimer: 0,  // >0 when active
+        threadLen: 92
+      };
+
+      function getThreadLength() {
+        return Math.min(Math.min(W, H) * 0.32, 96 * Math.pow(1.22, relicStacks.silk || 0));
+      }
+
+      function getParryWindow() {
+        const base = DIFFICULTIES[settings.diff].parryWin;
+        return base * (1 + (relicStacks.chrono || 0) * 0.4);
+      }
+
+      function resetGame() {
+        const diff = DIFFICULTIES[settings.diff];
+        score = 0;
+        distance = 0;
+        combo = 0;
+        maxCombo = 1;
+        seversCount = 0;
+        parriesCount = 0;
+        currentRealmIdx = 0;
+        nextRealmDist = 1000;
+        hitstopTimer = 0;
+        inkFlashTimer = 0;
+        shakeTimer = 0;
+        chronoSlowTimer = 0;
+        spawnTimer = 0.55;
+        avgFpsSum = 0;
+        avgFpsSamples = 0;
+        for (const k in relicStacks) delete relicStacks[k];
+
+        player.ax = W * 0.5;
+        player.ay = H * 0.72;
+        player.avx = player.avy = 0;
+        player.px = W * 0.5;
+        player.py = H * 0.72 - 90;
+        player.pvx = player.pvy = 0;
+        player.anchorPol = SOL;
+        player.maxShields = diff.shields;
+        player.shields = diff.shields;
+        player.iframes = 0;
+        player.parryTimer = 0;
+        player.parryCharge = 0;
+        player.overdrive = 0;
+        player.overdriveTimer = 0;
+        player.threadLen = getThreadLength();
+
+        for (let i = 0; i < POOL_PARTICLES; i++) particles[i].active = false;
+        for (let i = 0; i < POOL_HALVES; i++) severedHalves[i].active = false;
+        for (let i = 0; i < POOL_SHOCK; i++) shockwaves[i].active = false;
+        for (let i = 0; i < POOL_TEXTS; i++) floatingTexts[i].active = false;
+        for (let i = 0; i < POOL_HAZARDS; i++) hazards[i].active = false;
+        for (let i = 0; i < POOL_MOTES; i++) motes[i].active = false;
+        for (let i = 0; i < POOL_SHARDS; i++) shards[i].active = false;
+
+        renderShieldsHUD();
+        showRealmBanner(REALMS[0].sub, REALMS[0].name);
+      }
+
+      // =========================================================================
+      // 6. GEOMETRY HELPERS (LINE SEGMENT INTERSECTION FOR KINTSUGI SEVERING)
+      // =========================================================================
+      function segmentsIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
+        const d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3);
+        if (Math.abs(d) < 0.0001) return false;
+        const u = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d;
+        const v = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d;
+        return u >= 0 && u <= 1 && v >= 0 && v <= 1;
+      }
+
+      function distToSegmentSq(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const l2 = dx * dx + dy * dy;
+        if (l2 === 0) return (px - x1) * (px - x1) + (py - y1) * (py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / l2;
+        t = Math.max(0, Math.min(1, t));
+        const projX = x1 + t * dx, projY = y1 + t * dy;
+        return (px - projX) * (px - projX) + (py - projY) * (py - projY);
+      }
+
+      // =========================================================================
+      // 7. INPUT HANDLING (1:1 RELATIVE TOUCH DRAG, TAP PHASE, DOUBLE-TAP OVERDRIVE)
+      // =========================================================================
+      let primaryPointerId = null;
+      let lastTouchX = 0, lastTouchY = 0;
+      let downTime = 0, downX = 0, downY = 0;
+      let lastTapEndTime = 0;
+
+      function triggerPhaseSnap() {
+        if (gameState !== 'playing') return;
+        ensureAudio();
+        player.anchorPol = player.anchorPol === SOL ? UMBRA : SOL;
+        player.parryTimer = getParryWindow();
+        sfxPhase();
+        vibrate(12);
+        spawnShockwave(player.ax, player.ay, 62, player.anchorPol === SOL ? COLORS.gold : COLORS.cyan, 2.5, 0.25);
+        spawnShockwave(player.px, player.py, 52, player.anchorPol === SOL ? COLORS.cyan : COLORS.gold, 2.0, 0.22);
+      }
+
+      function triggerOverdrive() {
+        if (gameState !== 'playing' || player.overdrive < 100 || player.overdriveTimer > 0) return;
+        ensureAudio();
+        player.overdrive = 0;
+        player.overdriveTimer = 6.0 + (relicStacks.conduit || 0) * 1.5;
+        sfxOverdrive();
+        vibrate([20, 30, 40]);
+        shakeTimer = 0.25; shakeMag = 9;
+        spawnShockwave(player.ax, player.ay, Math.max(W, H) * 0.55, '#ffffff', 6, 0.55);
+        spawnText(player.ax, player.ay - 36, 'ECLIPSE OVERDRIVE ×3', '#fff4d2', 17);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        if (gameState !== 'playing') return;
+        if (primaryPointerId === null) {
+          primaryPointerId = e.pointerId;
+          lastTouchX = downX = e.clientX;
+          lastTouchY = downY = e.clientY;
+          downTime = performance.now();
+        } else {
+          // 2nd finger tap -> instant Phase Snap!
+          triggerPhaseSnap();
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (gameState !== 'playing') return;
+        if (e.pointerType === 'mouse' && primaryPointerId === null) {
+          // Smooth desktop mouse steering
+          player.ax += (e.clientX - player.ax) * 0.45;
+          player.ay += (e.clientY - player.ay) * 0.45;
+          return;
+        }
+        if (e.pointerId === primaryPointerId) {
+          const dx = e.clientX - lastTouchX;
+          const dy = e.clientY - lastTouchY;
+          player.ax = Math.max(24, Math.min(W - 24, player.ax + dx * 1.12));
+          player.ay = Math.max(40, Math.min(H - 40, player.ay + dy * 1.12));
+          lastTouchX = e.clientX;
+          lastTouchY = e.clientY;
+        }
+      });
+
+      function onPointerUp(e) {
+        if (e.pointerId === primaryPointerId) {
+          const elapsed = performance.now() - downTime;
+          const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+          if (elapsed < 180 && moved < 20 && gameState === 'playing') {
+            const now = performance.now();
+            if (now - lastTapEndTime < 280 && player.overdrive >= 100) {
+              triggerOverdrive();
+              lastTapEndTime = 0;
+            } else {
+              triggerPhaseSnap();
+              lastTapEndTime = now;
+            }
+          }
+          primaryPointerId = null;
+        }
+      }
+      canvas.addEventListener('pointerup', onPointerUp);
+      canvas.addEventListener('pointercancel', onPointerUp);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') { e.preventDefault(); triggerPhaseSnap(); }
+        if (e.key === 'e' || e.key === 'E') triggerOverdrive();
+        if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+          if (gameState === 'playing') pauseGame();
+          else if (gameState === 'paused') resumeGame();
+        }
+      });
+
+      // =========================================================================
+      // 8. HAZARD SPAWNING & COMBAT SYSTEMS
+      // =========================================================================
+      function spawnWave() {
+        const diff = DIFFICULTIES[settings.diff];
+        const realmBoost = 1 + currentRealmIdx * 0.14;
+        const baseVy = (155 + Math.min(180, distance * 0.045)) * diff.speed * realmBoost;
+        const r = Math.random();
+
+        if (r < 0.34) {
+          // Kintsugi Monolith (Fractured Obsidian Slab)
+          const h = getFreeHazard();
+          if (!h) return;
+          h.active = true; h.type = 'monolith';
+          h.w = 68 + Math.random() * 34;
+          h.h = 34 + Math.random() * 14;
+          h.x = 55 + Math.random() * (W - 110);
+          h.y = -60;
+          h.vx = (Math.random() - 0.5) * 28;
+          h.vy = baseVy * 0.82;
+          h.pol = Math.random() < 0.5 ? SOL : UMBRA;
+          h.ang = (Math.random() - 0.5) * 0.7;
+          h.vang = (Math.random() - 0.5) * 0.45;
+          h.severed = false;
+        } else if (r < 0.64) {
+          // Polarity Resonance Orbs (cluster of 2-3)
+          const count = 2 + (Math.random() < 0.45 ? 1 : 0);
+          const pol = Math.random() < 0.5 ? SOL : UMBRA;
+          const startX = 45 + Math.random() * (W - 90);
+          for (let i = 0; i < count; i++) {
+            const h = getFreeHazard();
+            if (!h) break;
+            h.active = true; h.type = 'orb';
+            h.r = 14;
+            h.x = Math.max(30, Math.min(W - 30, startX + (i - 1) * 34));
+            h.y = -30 - i * 38;
+            h.vx = 0; h.vy = baseVy;
+            h.pol = pol;
+            h.phase = Math.random() * 6.28;
+          }
+        } else if (r < 0.80) {
+          // Sinuous Void Serpent
+          const h = getFreeHazard();
+          if (!h) return;
+          h.active = true; h.type = 'serpent';
+          h.x = 60 + Math.random() * (W - 120);
+          h.y = -40;
+          h.vx = 0; h.vy = baseVy * 0.88;
+          h.r = 16;
+          h.pol = Math.random() < 0.5 ? SOL : UMBRA;
+          h.phase = Math.random() * 6.28;
+          for (let i = 0; i < h.segs.length; i++) {
+            h.segs[i].x = h.x; h.segs[i].y = h.y - i * 20;
+          }
+        } else if (r < 0.91) {
+          // Polarity Gate (Dual-color laser bar with center prism)
+          const h = getFreeHazard();
+          if (!h) return;
+          h.active = true; h.type = 'gate';
+          h.x = W * 0.5;
+          h.y = -35;
+          h.w = W * 0.84;
+          h.h = 16;
+          h.vx = 0; h.vy = baseVy * 0.78;
+          h.pol = Math.random() < 0.5 ? SOL : UMBRA;
+        } else {
+          // Hunter Wisp (locks on & dashes)
+          const h = getFreeHazard();
+          if (!h) return;
+          h.active = true; h.type = 'wisp';
+          h.x = Math.random() < 0.5 ? 24 : W - 24;
+          h.y = -20;
+          h.r = 13;
+          h.vx = 0; h.vy = baseVy * 0.95;
+          h.pol = Math.random() < 0.5 ? SOL : UMBRA;
+          h.phase = 0;
+        }
+      }
+
+      function addScore(basePoints, x, y, label) {
+        const mult = DIFFICULTIES[settings.diff].scoreMult * (1 + Math.floor(combo / 5) * 0.25) * (player.overdriveTimer > 0 ? 3 : 1);
+        const pts = Math.round(basePoints * mult);
+        score += pts;
+        if (label) spawnText(x, y, `${label} +${pts}`, '#fff4d2', 14);
+      }
+
+      function chargeOverdrive(amount) {
+        if (player.overdriveTimer > 0) return;
+        const bonus = 1 + (relicStacks.conduit || 0) * 0.35;
+        player.overdrive = Math.min(100, player.overdrive + amount * bonus);
+      }
+
+      function severHazard(h) {
+        h.active = false;
+        seversCount++;
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        sfxSever();
+        vibrate(15);
+        hitstopTimer = Math.max(hitstopTimer, 0.032);
+        shakeTimer = 0.14; shakeMag = 5.5;
+
+        const glowName = h.pol === SOL ? 'gold' : 'cyan';
+        const col = h.pol === SOL ? COLORS.gold : COLORS.cyan;
+        burstParticles(h.x, h.y, 18, 220, glowName);
+        spawnShockwave(h.x, h.y, 78, col, 3.5, 0.34);
+        chargeOverdrive(10);
+
+        if (h.type === 'monolith') {
+          const perp = h.ang + Math.PI / 2;
+          spawnSeveredHalf(h.x, h.y, Math.cos(perp) * 95, Math.sin(perp) * 95 - 40, h.ang, -2.4, h.w * 0.48, h.h, h.pol);
+          spawnSeveredHalf(h.x, h.y, -Math.cos(perp) * 95, -Math.sin(perp) * 95 - 40, h.ang, 2.4, h.w * 0.48, h.h, h.pol);
+          for (let i = 0; i < 4; i++) spawnMote(h.x, h.y, h.pol, 40);
+          addScore(150, h.x, h.y - 14, 'SEVER');
+          const novaCount = (relicStacks.nova || 0) * 2;
+          for (let i = 0; i < novaCount; i++) spawnHomingShard(h.x, h.y);
+        } else if (h.type === 'serpent') {
+          for (let i = 0; i < h.segs.length; i++) {
+            burstParticles(h.segs[i].x, h.segs[i].y, 6, 160, glowName);
+            spawnMote(h.segs[i].x, h.segs[i].y, h.pol, 35);
+          }
+          addScore(240, h.x, h.y - 16, 'DOMINO SEVER');
+        } else {
+          for (let i = 0; i < 3; i++) spawnMote(h.x, h.y, h.pol, 35);
+          addScore(120, h.x, h.y - 12, 'SHATTER');
+        }
+      }
+
+      function triggerSakugaParry(x, y) {
+        parriesCount++;
+        combo += 3;
+        if (combo > maxCombo) maxCombo = combo;
+        hitstopTimer = 0.075;
+        inkFlashTimer = 0.14;
+        shakeTimer = 0.22; shakeMag = 9;
+        if (relicStacks.chrono) chronoSlowTimer = 0.7;
+        sfxParry();
+        vibrate([18, 20, 28]);
+
+        spawnShockwave(x, y, 220, COLORS.goldBright, 6, 0.48);
+        burstParticles(x, y, 26, 290, 'gold');
+        addScore(300, x, y - 24, 'SAKUGA PARRY');
+        chargeOverdrive(24);
+
+        // Partial shield charge restore on parries
+        player.parryCharge++;
+        if (player.parryCharge >= 3 && player.shields < player.maxShields) {
+          player.parryCharge = 0;
+          player.shields++;
+          renderShieldsHUD();
+          spawnText(player.ax, player.ay - 44, '+1 AEGIS SHIELD', '#6ee7b7', 15);
+        }
+
+        // Shatter nearby hazards into motes
+        for (let i = 0; i < POOL_HAZARDS; i++) {
+          const oh = hazards[i];
+          if (oh.active && Math.hypot(oh.x - x, oh.y - y) < 210) {
+            oh.active = false;
+            burstParticles(oh.x, oh.y, 10, 180, 'gold');
+            spawnMote(oh.x, oh.y, player.anchorPol, 45);
+          }
+        }
+      }
+
+      function damagePlayer(x, y) {
+        if (player.iframes > 0 || player.overdriveTimer > 0) return;
+        if (player.parryTimer > 0) {
+          triggerSakugaParry(x, y);
+          return;
+        }
+        player.shields--;
+        player.iframes = 1.35;
+        combo = 0;
+        sfxDamage();
+        vibrate([45, 30, 55]);
+        shakeTimer = 0.3; shakeMag = 12;
+        spawnShockwave(x, y, 130, COLORS.crimson, 5, 0.4);
+        burstParticles(x, y, 20, 220, 'crimson');
+        renderShieldsHUD();
+        if (player.shields <= 0) {
+          endGame();
+        }
+      }
+
+      // =========================================================================
+      // 9. MAIN PHYSICS UPDATE (DECOUPLED FROM FPS)
+      // =========================================================================
+      function updateSimulation(rawDt) {
+        worldTime += rawDt;
+
+        // Title screen gentle ambient orbit
+        if (gameState === 'title') {
+          player.ax = W * 0.5 + Math.cos(worldTime * 0.85) * Math.min(W * 0.24, 110);
+          player.ay = H * 0.52 + Math.sin(worldTime * 1.3) * 44;
+          updatePendulum(rawDt);
+          return;
+        }
+
+        if (gameState !== 'playing') return;
+
+        // Hitstop freeze-frame
+        if (hitstopTimer > 0) {
+          hitstopTimer -= rawDt;
+          return;
+        }
+
+        const timeScale = chronoSlowTimer > 0 ? 0.42 : (player.overdriveTimer > 0 ? 0.58 : 1.0);
+        if (chronoSlowTimer > 0) chronoSlowTimer = Math.max(0, chronoSlowTimer - rawDt);
+        const dt = rawDt * timeScale;
+
+        if (inkFlashTimer > 0) inkFlashTimer = Math.max(0, inkFlashTimer - rawDt);
+        if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - rawDt);
+        if (player.iframes > 0) player.iframes = Math.max(0, player.iframes - rawDt);
+        if (player.parryTimer > 0) player.parryTimer = Math.max(0, player.parryTimer - rawDt);
+        if (player.overdriveTimer > 0) player.overdriveTimer = Math.max(0, player.overdriveTimer - rawDt);
+
+        updateAmbientAudio(rawDt);
+        updatePendulum(rawDt);
+
+        // Record Echo Phantom trail
+        echoHead = (echoHead + 1) % ECHO_LEN;
+        echoBuf[echoHead].ax = player.ax;
+        echoBuf[echoHead].ay = player.ay;
+        echoBuf[echoHead].px = player.px;
+        echoBuf[echoHead].py = player.py;
+        echoBuf[echoHead].pol = player.anchorPol;
+
+        // Distance & Realm progression
+        const diff = DIFFICULTIES[settings.diff];
+        distance += (68 + currentRealmIdx * 8) * diff.speed * dt;
+        if (distance >= nextRealmDist) {
+          nextRealmDist += 1000;
+          currentRealmIdx++;
+          openRelicSelection();
+          return;
+        }
+
+        // Spawn hazards
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnWave();
+          const intensity = Math.max(0.32, (0.98 - currentRealmIdx * 0.06) / diff.spawnRate);
+          spawnTimer = intensity * (0.75 + Math.random() * 0.5);
+        }
+
+        const pendPol = player.anchorPol === SOL ? UMBRA : SOL;
+        const slashHitW = 14 + (relicStacks.whip || 0) * 5 + (player.overdriveTimer > 0 ? 18 : 0);
+        const echoIdx = (echoHead - 12 + ECHO_LEN) % ECHO_LEN;
+        const hasEcho = (relicStacks.echo || 0) > 0;
+
+        // Update Hazards & Collisions
+        for (let i = 0; i < POOL_HAZARDS; i++) {
+          const h = hazards[i];
+          if (!h.active) continue;
+
+          if (h.type === 'wisp') {
+            h.phase += dt;
+            const dx = player.ax - h.x, dy = player.ay - h.y;
+            const d = Math.hypot(dx, dy) || 1;
+            h.vx += (dx / d) * 320 * dt;
+            h.vy += (dy / d) * 180 * dt;
+            const spd = Math.hypot(h.vx, h.vy);
+            if (spd > 340) { h.vx = (h.vx / spd) * 340; h.vy = (h.vy / spd) * 340; }
+            h.x += h.vx * dt; h.y += h.vy * dt;
+          } else if (h.type === 'serpent') {
+            h.phase += dt * 4.2;
+            h.x += Math.sin(h.phase) * 135 * dt;
+            h.y += h.vy * dt;
+            h.segs[0].x = h.x; h.segs[0].y = h.y;
+            for (let s = 1; s < h.segs.length; s++) {
+              const prev = h.segs[s - 1], cur = h.segs[s];
+              const dx = prev.x - cur.x, dy = prev.y - cur.y;
+              const d = Math.hypot(dx, dy) || 1;
+              if (d > 18) {
+                cur.x = prev.x - (dx / d) * 18;
+                cur.y = prev.y - (dy / d) * 18;
+              }
+            }
+          } else {
+            h.x += h.vx * dt;
+            h.y += h.vy * dt;
+            h.ang += h.vang * dt;
+          }
+
+          if (h.y > H + 120 || h.x < -120 || h.x > W + 120) {
+            h.active = false;
+            continue;
+          }
+
+          // 1. Overdrive Prismatic Katana slices EVERYTHING on contact
+          if (player.overdriveTimer > 0) {
+            if (distToSegmentSq(h.x, h.y, player.ax, player.ay, player.px, player.py) < (h.r + 36) * (h.r + 36)) {
+              severHazard(h);
+              continue;
+            }
+          }
+
+          // 2. Kintsugi Monolith & Gate Center Prism & Serpent Neck Severing via Loom Thread
+          if (h.type === 'monolith') {
+            const c = Math.cos(h.ang), s = Math.sin(h.ang);
+            const fx1 = h.x - c * h.w * 0.55, fy1 = h.y - s * h.w * 0.55;
+            const fx2 = h.x + c * h.w * 0.55, fy2 = h.y + s * h.w * 0.55;
+            const cutMain = segmentsIntersect(player.ax, player.ay, player.px, player.py, fx1, fy1, fx2, fy2);
+            const cutEcho = hasEcho && segmentsIntersect(echoBuf[echoIdx].ax, echoBuf[echoIdx].ay, echoBuf[echoIdx].px, echoBuf[echoIdx].py, fx1, fy1, fx2, fy2);
+            if (cutMain || cutEcho) {
+              severHazard(h);
+              continue;
+            }
+          } else if (h.type === 'serpent' || h.type === 'wisp' || h.type === 'gate') {
+            const cutDistSq = (h.r + slashHitW) * (h.r + slashHitW);
+            const dSq = distToSegmentSq(h.x, h.y, player.ax, player.ay, player.px, player.py);
+            const dEchoSq = hasEcho ? distToSegmentSq(h.x, h.y, echoBuf[echoIdx].ax, echoBuf[echoIdx].ay, echoBuf[echoIdx].px, echoBuf[echoIdx].py) : 999999;
+            if (dSq < cutDistSq || dEchoSq < cutDistSq) {
+              if (h.type === 'gate' && h.pol === player.anchorPol) {
+                severHazard(h);
+                continue;
+              } else if (h.type !== 'gate') {
+                severHazard(h);
+                continue;
+              }
+            }
+          }
+
+          // 3. Polarity Orb Absorption & Hazard Collision with Anchor / Pendulum
+          const magnetRange = (relicStacks.magnet || 0) > 0 ? 150 + relicStacks.magnet * 45 : 0;
+          if (h.type === 'orb' && magnetRange > 0) {
+            const tx = h.pol === player.anchorPol ? player.ax : player.px;
+            const ty = h.pol === player.anchorPol ? player.ay : player.py;
+            const dx = tx - h.x, dy = ty - h.y;
+            const d = Math.hypot(dx, dy);
+            if (d < magnetRange && d > 1) {
+              h.x += (dx / d) * 260 * dt;
+              h.y += (dy / d) * 260 * dt;
+            }
+          }
+
+          const hitR = h.type === 'monolith' ? h.h * 0.65 : (h.type === 'gate' ? 14 : h.r + 13);
+          const dAnchor = h.type === 'gate' ? Math.abs(player.ay - h.y) : Math.hypot(player.ax - h.x, player.ay - h.y);
+          const dPend = h.type === 'gate' ? Math.abs(player.py - h.y) : Math.hypot(player.px - h.x, player.py - h.y);
+
+          if (dAnchor < hitR) {
+            if (h.pol === player.anchorPol) {
+              if (h.type === 'orb') {
+                h.active = false;
+                combo++; if (combo > maxCombo) maxCombo = combo;
+                sfxAbsorb(combo);
+                burstParticles(h.x, h.y, 8, 120, h.pol === SOL ? 'gold' : 'cyan');
+                chargeOverdrive(5);
+                addScore(40, h.x, h.y);
+              }
+            } else {
+              if (h.type === 'orb') h.active = false;
+              damagePlayer(player.ax, player.ay);
+            }
+          } else if (dPend < hitR) {
+            if (h.pol === pendPol) {
+              if (h.type === 'orb') {
+                h.active = false;
+                combo++; if (combo > maxCombo) maxCombo = combo;
+                sfxAbsorb(combo);
+                burstParticles(h.x, h.y, 8, 120, h.pol === SOL ? 'gold' : 'cyan');
+                chargeOverdrive(5);
+                addScore(40, h.x, h.y);
+              }
+            } else {
+              if (h.type === 'orb') h.active = false;
+              damagePlayer(player.px, player.py);
+            }
+          }
+        }
+
+        // Update Collectible Resonance Motes
+        const motePull = 140 + (relicStacks.magnet || 0) * 70;
+        for (let i = 0; i < POOL_MOTES; i++) {
+          const m = motes[i];
+          if (!m.active) continue;
+          m.life -= rawDt;
+          if (m.life <= 0) { m.active = false; continue; }
+          const dx = player.ax - m.x, dy = player.ay - m.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < motePull) {
+            m.vx += (dx / d) * 950 * rawDt;
+            m.vy += (dy / d) * 950 * rawDt;
+          }
+          m.vx *= 0.94; m.vy *= 0.94;
+          m.x += m.vx * rawDt; m.y += m.vy * rawDt;
+          if (d < 24) {
+            m.active = false;
+            combo++; if (combo > maxCombo) maxCombo = combo;
+            sfxAbsorb(combo);
+            chargeOverdrive(2.5);
+            addScore(m.val, m.x, m.y);
+          }
+        }
+
+        // Update Solar Nova Homing Shards
+        for (let i = 0; i < POOL_SHARDS; i++) {
+          const s = shards[i];
+          if (!s.active) continue;
+          s.life -= rawDt;
+          if (s.life <= 0) { s.active = false; continue; }
+          let nearest = null, bestD = 999999;
+          for (let j = 0; j < POOL_HAZARDS; j++) {
+            const h = hazards[j];
+            if (h.active && h.type !== 'orb') {
+              const d = Math.hypot(h.x - s.x, h.y - s.y);
+              if (d < bestD) { bestD = d; nearest = h; }
+            }
+          }
+          if (nearest) {
+            const dx = nearest.x - s.x, dy = nearest.y - s.y;
+            const d = Math.hypot(dx, dy) || 1;
+            s.vx += (dx / d) * 1200 * rawDt;
+            s.vy += (dy / d) * 1200 * rawDt;
+            if (d < 26) { s.active = false; severHazard(nearest); continue; }
+          }
+          s.x += s.vx * rawDt; s.y += s.vy * rawDt;
+        }
+
+        // Update Visual Pools
+        for (let i = 0; i < POOL_PARTICLES; i++) {
+          const p = particles[i];
+          if (!p.active) continue;
+          p.life -= rawDt;
+          if (p.life <= 0) { p.active = false; continue; }
+          p.x += p.vx * rawDt; p.y += p.vy * rawDt;
+          p.vx *= 0.95; p.vy *= 0.95;
+        }
+        for (let i = 0; i < POOL_HALVES; i++) {
+          const sh = severedHalves[i];
+          if (!sh.active) continue;
+          sh.life -= rawDt;
+          if (sh.life <= 0) { sh.active = false; continue; }
+          sh.x += sh.vx * rawDt; sh.y += sh.vy * rawDt;
+          sh.ang += sh.vang * rawDt;
+        }
+        for (let i = 0; i < POOL_SHOCK; i++) {
+          const sw = shockwaves[i];
+          if (!sw.active) continue;
+          sw.life -= rawDt;
+          if (sw.life <= 0) { sw.active = false; continue; }
+          sw.r = sw.maxR * (1 - sw.life / sw.maxLife);
+        }
+        for (let i = 0; i < POOL_TEXTS; i++) {
+          const t = floatingTexts[i];
+          if (!t.active) continue;
+          t.life -= rawDt;
+          if (t.life <= 0) { t.active = false; continue; }
+          t.y += t.vy * rawDt;
+        }
+      }
+
+      function updatePendulum(dt) {
+        const len = getThreadLength();
+        player.threadLen = len;
+        const whipBoost = 1 + (relicStacks.whip || 0) * 0.25;
+        const dx = player.px - player.ax;
+        const dy = player.py - player.ay;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        // Elastic spring-tether restoring force
+        const stretch = dist - len;
+        const k = 32 * whipBoost;
+        player.pvx -= (dx / dist) * stretch * k * dt;
+        player.pvy -= (dy / dist) * stretch * k * dt;
+        // Gentle orbital drift so pendulum stays lively even when stationary
+        player.pvx += (-dy / dist) * 42 * dt;
+        player.pvy += (dx / dist) * 42 * dt;
+        // Damping
+        const damp = Math.pow(0.86, dt * 60);
+        player.pvx *= damp;
+        player.pvy *= damp;
+        player.px += player.pvx * dt;
+        player.py += player.pvy * dt;
+        // Hard max stretch clamp
+        const ndx = player.px - player.ax, ndy = player.py - player.ay;
+        const nd = Math.hypot(ndx, ndy) || 1;
+        if (nd > len * 1.45) {
+          player.px = player.ax + (ndx / nd) * len * 1.45;
+          player.py = player.ay + (ndy / nd) * len * 1.45;
+        }
+      }
+
+      // =========================================================================
+      // 10. RENDERING ENGINE (5 MORPHING REALMS + ZERO-shadowBlur LIGHTER GLOWS)
+      // =========================================================================
+      function drawGlow(sprite, x, y, radius, alpha = 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
+
+      function drawBackground() {
+        const realm = REALMS[currentRealmIdx % REALMS.length];
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, `rgb(${realm.bgTop[0]},${realm.bgTop[1]},${realm.bgTop[2]})`);
+        grad.addColorStop(1, `rgb(${realm.bgBot[0]},${realm.bgBot[1]},${realm.bgBot[2]})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        const rIdx = currentRealmIdx % 5;
+        const cx = W * 0.5, cy = H * 0.32;
+
+        // Realm-specific iconic centerpiece
+        if (rIdx === 0) {
+          // OBSIDIAN DAWN: Eclipsing Molten Gold Sun + 3D Perspective Ink-Grid
+          drawGlow(GLOWS.gold, cx, cy, Math.min(W, H) * 0.32, 0.45);
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.min(W, H) * 0.14, 0, Math.PI * 2);
+          ctx.fillStyle = '#070914';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = 'rgba(255, 190, 68, 0.78)';
+          ctx.stroke();
+        } else if (rIdx === 1) {
+          // KYOTO MIRROR RAIN: Slanted teal rain + Torii silhouette
+          ctx.strokeStyle = 'rgba(56, 242, 255, 0.18)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let i = 0; i < 24; i++) {
+            const rx = ((i * 97 + worldTime * 120) % (W + 100)) - 50;
+            const ry = ((i * 131 + worldTime * 480) % (H + 100)) - 50;
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 14, ry + 42);
+          }
+          ctx.stroke();
+          // Receding Torii silhouette
+          ctx.fillStyle = 'rgba(220, 50, 47, 0.16)';
+          ctx.fillRect(cx - 75, cy - 30, 150, 10);
+          ctx.fillRect(cx - 60, cy - 10, 120, 7);
+          ctx.fillRect(cx - 48, cy - 25, 10, 110);
+          ctx.fillRect(cx + 38, cy - 25, 10, 110);
+        } else if (rIdx === 2) {
+          // CRIMSON SINGULARITY: Accretion Ring
+          drawGlow(GLOWS.crimson, cx, cy, Math.min(W, H) * 0.34, 0.45);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(worldTime * 0.35);
+          ctx.strokeStyle = 'rgba(255, 51, 102, 0.5)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, Math.min(W, H) * 0.24, Math.min(W, H) * 0.08, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (rIdx === 3) {
+          // ASTRAL CATHEDRAL: Rotating Sacred Wireframe Octahedron
+          drawGlow(GLOWS.violet, cx, cy, Math.min(W, H) * 0.3, 0.38);
+          const rad = Math.min(W, H) * 0.17;
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.32)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = worldTime * 0.4 + (i * Math.PI) / 3;
+            const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad * 0.45;
+            ctx.moveTo(cx, cy - rad); ctx.lineTo(px, py);
+            ctx.lineTo(cx, cy + rad);
+          }
+          ctx.stroke();
+        } else {
+          // ZERO HORIZON: Fractured Kintsugi Light Beams
+          drawGlow(GLOWS.white, cx, cy, Math.min(W, H) * 0.28, 0.32);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, cy); ctx.lineTo(cx - 40, cy - 18); ctx.lineTo(cx + 30, cy + 14); ctx.lineTo(W, cy - 6);
+          ctx.stroke();
+        }
+
+        // Receding 3D Perspective Horizon Grid
+        const horizonY = H * 0.52;
+        ctx.strokeStyle = realm.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const scroll = (distance * 0.04) % 1;
+        for (let i = 0; i < 9; i++) {
+          const t = (i + scroll) / 9;
+          const y = horizonY + t * t * (H - horizonY);
+          ctx.moveTo(0, y); ctx.lineTo(W, y);
+        }
+        for (let i = -5; i <= 5; i++) {
+          ctx.moveTo(cx + i * 24, horizonY);
+          ctx.lineTo(cx + i * (W * 0.28), H);
+        }
+        ctx.stroke();
+      }
+
+      function renderScene() {
+        ctx.save();
+        if (shakeTimer > 0) {
+          const sx = (Math.random() - 0.5) * shakeMag;
+          const sy = (Math.random() - 0.5) * shakeMag;
+          ctx.translate(sx, sy);
+        }
+
+        drawBackground();
+
+        // Draw Hazards
+        for (let i = 0; i < POOL_HAZARDS; i++) {
+          const h = hazards[i];
+          if (!h.active) continue;
+          const col = h.pol === SOL ? COLORS.gold : COLORS.cyan;
+          const glow = h.pol === SOL ? GLOWS.gold : GLOWS.cyan;
+
+          if (h.type === 'orb') {
+            drawGlow(glow, h.x, h.y, h.r * 2.1, 0.72);
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, h.r * 0.65, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = col;
+            ctx.stroke();
+          } else if (h.type === 'monolith') {
+            ctx.save();
+            ctx.translate(h.x, h.y);
+            ctx.rotate(h.ang);
+            ctx.fillStyle = '#0d101c';
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-h.w * 0.5, -h.h * 0.5, h.w, h.h, 6);
+            ctx.fill();
+            ctx.stroke();
+            // Glowing Kintsugi Fracture Seam across monolith
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-h.w * 0.48, 0);
+            ctx.lineTo(-h.w * 0.12, -4);
+            ctx.lineTo(h.w * 0.14, 4);
+            ctx.lineTo(h.w * 0.48, 0);
+            ctx.stroke();
+            ctx.restore();
+            drawGlow(glow, h.x, h.y, 24, 0.65);
+          } else if (h.type === 'serpent') {
+            for (let s = h.segs.length - 1; s >= 0; s--) {
+              const seg = h.segs[s];
+              const sr = s === 0 ? 14 : Math.max(5, 12 - s * 1.1);
+              ctx.beginPath();
+              ctx.arc(seg.x, seg.y, sr, 0, Math.PI * 2);
+              ctx.fillStyle = s === 0 ? col : '#121628';
+              ctx.fill();
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            }
+            drawGlow(glow, h.x, h.y, 28, 0.75);
+          } else if (h.type === 'gate') {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(W * 0.08, h.y);
+            ctx.lineTo(W * 0.92, h.y);
+            ctx.stroke();
+            drawGlow(glow, h.x, h.y, 32, 0.85);
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.moveTo(h.x, h.y - 12); ctx.lineTo(h.x + 12, h.y);
+            ctx.lineTo(h.x, h.y + 12); ctx.lineTo(h.x - 12, h.y);
+            ctx.closePath();
+            ctx.fill();
+          } else if (h.type === 'wisp') {
+            drawGlow(GLOWS.crimson, h.x, h.y, 26, 0.85);
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Draw Severed Kintsugi Halves
+        for (let i = 0; i < POOL_HALVES; i++) {
+          const sh = severedHalves[i];
+          if (!sh.active) continue;
+          const a = sh.life / sh.maxLife;
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.ang);
+          ctx.fillStyle = '#0d101c';
+          ctx.fillRect(-sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h);
+          ctx.strokeStyle = sh.pol === SOL ? COLORS.gold : COLORS.cyan;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(-sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h);
+          ctx.restore();
+        }
+
+        // Draw Collectible Resonance Motes & Homing Shards
+        for (let i = 0; i < POOL_MOTES; i++) {
+          const m = motes[i];
+          if (!m.active) continue;
+          drawGlow(m.pol === SOL ? GLOWS.gold : GLOWS.cyan, m.x, m.y, 13, 0.85);
+        }
+        for (let i = 0; i < POOL_SHARDS; i++) {
+          const s = shards[i];
+          if (!s.active) continue;
+          drawGlow(GLOWS.gold, s.x, s.y, 18, 0.95);
+        }
+
+        // Draw Echo Phantom Thread (if relic active)
+        if ((relicStacks.echo || 0) > 0 && gameState === 'playing') {
+          const e = echoBuf[(echoHead - 12 + ECHO_LEN) % ECHO_LEN];
+          ctx.save();
+          ctx.globalAlpha = 0.32;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(e.ax, e.ay);
+          ctx.lineTo(e.px, e.py);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw Player Loom Thread + Dual-Polarity Orbs
+        const aCol = player.anchorPol === SOL ? COLORS.gold : COLORS.cyan;
+        const pCol = player.anchorPol === SOL ? COLORS.cyan : COLORS.gold;
+        const aGlow = player.anchorPol === SOL ? GLOWS.gold : GLOWS.cyan;
+        const pGlow = player.anchorPol === SOL ? GLOWS.cyan : GLOWS.gold;
+        const blink = player.iframes > 0 && Math.floor(worldTime * 20) % 2 === 0;
+
+        if (!blink) {
+          // Silk-Light Thread (or Prismatic Katana Beam in Overdrive)
+          const tGrad = ctx.createLinearGradient(player.ax, player.ay, player.px, player.py);
+          if (player.overdriveTimer > 0) {
+            tGrad.addColorStop(0, '#ffbe44');
+            tGrad.addColorStop(0.5, '#ffffff');
+            tGrad.addColorStop(1, '#38f2ff');
+          } else {
+            tGrad.addColorStop(0, aCol);
+            tGrad.addColorStop(0.5, '#ffffff');
+            tGrad.addColorStop(1, pCol);
+          }
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = tGrad;
+          ctx.lineWidth = player.overdriveTimer > 0 ? 11 : 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(player.ax, player.ay);
+          ctx.lineTo(player.px, player.py);
+          ctx.stroke();
+          ctx.restore();
+
+          // Overdrive Resonance Ring around Anchor
+          if (player.overdrive > 0 || player.overdriveTimer > 0) {
+            const pct = player.overdriveTimer > 0 ? (player.overdriveTimer / 6.0) : (player.overdrive / 100);
+            ctx.beginPath();
+            ctx.arc(player.ax, player.ay, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, pct));
+            ctx.strokeStyle = player.overdrive >= 100 || player.overdriveTimer > 0 ? '#ffffff' : aCol;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          // Parry Window Halo
+          if (player.parryTimer > 0) {
+            drawGlow(GLOWS.white, player.ax, player.ay, 42, 0.75);
+          }
+
+          // Anchor Core
+          drawGlow(aGlow, player.ax, player.ay, 34, 0.9);
+          ctx.beginPath();
+          ctx.arc(player.ax, player.ay, 12, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = aCol;
+          ctx.stroke();
+
+          // Pendulum Blade
+          drawGlow(pGlow, player.px, player.py, 28, 0.85);
+          ctx.beginPath();
+          ctx.arc(player.px, player.py, 9.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = pCol;
+          ctx.stroke();
+        }
+
+        // Draw Particles & Shockwaves
+        for (let i = 0; i < POOL_PARTICLES; i++) {
+          const p = particles[i];
+          if (!p.active) continue;
+          drawGlow(GLOWS[p.glow] || GLOWS.gold, p.x, p.y, p.size * (p.life / p.maxLife), p.life / p.maxLife);
+        }
+        for (let i = 0; i < POOL_SHOCK; i++) {
+          const sw = shockwaves[i];
+          if (!sw.active) continue;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = sw.life / sw.maxLife;
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = sw.width;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw Floating Combat Texts
+        ctx.textAlign = 'center';
+        for (let i = 0; i < POOL_TEXTS; i++) {
+          const t = floatingTexts[i];
+          if (!t.active) continue;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (t.life / t.maxLife) * 1.4);
+          ctx.font = `700 ${t.size}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = t.color;
+          ctx.fillText(t.text, t.x, t.y);
+          ctx.restore();
+        }
+
+        // Sakuga Parry High-Contrast Ink Flash
+        if (inkFlashTimer > 0) {
+          ctx.fillStyle = `rgba(255, 245, 214, ${(inkFlashTimer / 0.14) * 0.28})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 11. UI & OVERLAY MANAGEMENT
+      // =========================================================================
+      const hudEl = document.getElementById('hud');
+      const hudScoreEl = document.getElementById('hudScore');
+      const hudDistEl = document.getElementById('hudDist');
+      const hudComboEl = document.getElementById('hudCombo');
+      const hudShieldsEl = document.getElementById('hudShields');
+      const hudFpsEl = document.getElementById('hudFps');
+      const btnOverdriveEl = document.getElementById('btnOverdrive');
+      const overdriveLabelEl = document.getElementById('overdriveLabel');
+
+      function renderShieldsHUD() {
+        hudShieldsEl.innerHTML = '';
+        for (let i = 0; i < player.maxShields; i++) {
+          const d = document.createElement('div');
+          d.className = 'shield-diamond' + (i < player.shields ? ' filled' : '');
+          hudShieldsEl.appendChild(d);
+        }
+      }
+
+      function updateHUD() {
+        hudScoreEl.textContent = score.toLocaleString();
+        hudDistEl.textContent = `${Math.floor(distance)} m`;
+        if (combo > 1) {
+          hudComboEl.textContent = `x${combo}`;
+          hudComboEl.classList.add('visible');
+        } else {
+          hudComboEl.classList.remove('visible');
+        }
+        if (player.overdriveTimer > 0) {
+          btnOverdriveEl.classList.add('ready');
+          overdriveLabelEl.textContent = `ACTIVE ${player.overdriveTimer.toFixed(1)}s`;
+        } else if (player.overdrive >= 100) {
+          btnOverdriveEl.classList.add('ready');
+          overdriveLabelEl.textContent = 'OVERDRIVE READY';
+        } else {
+          btnOverdriveEl.classList.remove('ready');
+          overdriveLabelEl.textContent = `OVERDRIVE ${Math.floor(player.overdrive)}%`;
+        }
+      }
+
+      let bannerTimer = null;
+      function showRealmBanner(sub, title) {
+        const el = document.getElementById('realmBanner');
+        document.getElementById('realmSub').textContent = sub;
+        document.getElementById('realmTitle').textContent = title;
+        el.classList.add('show');
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function openRelicSelection() {
+        gameState = 'relic';
+        const realm = REALMS[currentRealmIdx % REALMS.length];
+        document.getElementById('relicHeaderSub').textContent = `ENTERING ${realm.name}`;
+        const container = document.getElementById('relicCardsContainer');
+        container.innerHTML = '';
+
+        // Pick 3 unique random relics
+        const pool = [...RELICS].sort(() => Math.random() - 0.5).slice(0, 3);
+        pool.forEach(r => {
+          const card = document.createElement('div');
+          card.className = 'glass relic-card';
+          card.innerHTML = `
+            <div class="relic-icon">${r.icon}</div>
+            <div>
+              <div class="relic-name">${r.name}</div>
+              <div class="relic-desc">${r.desc}</div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            relicStacks[r.id] = (relicStacks[r.id] || 0) + 1;
+            if (r.id === 'aegis') {
+              player.maxShields++;
+              player.shields = Math.min(player.maxShields, player.shields + 1);
+              renderShieldsHUD();
+            }
+            document.getElementById('relicOverlay').classList.remove('active');
+            gameState = 'playing';
+            showRealmBanner(realm.sub, realm.name);
+            sfxParry();
+          });
+          container.appendChild(card);
+        });
+        document.getElementById('relicOverlay').classList.add('active');
+      }
+
+      function getBestKey() { return `ul_best_${settings.diff}`; }
+      function loadBest() {
+        try { return JSON.parse(localStorage.getItem(getBestKey())) || { score: 0, dist: 0 }; }
+        catch (_) { return { score: 0, dist: 0 }; }
+      }
+      function updateTitleBest() {
+        const b = loadBest();
+        document.getElementById('titleBestLabel').textContent = `${DIFFICULTIES[settings.diff].name} BEST`;
+        document.getElementById('titleBestVal').textContent = `${b.score.toLocaleString()} · ${b.dist}m`;
+      }
+
+      function startGame() {
+        ensureAudio();
+        resetGame();
+        gameState = 'playing';
+        document.getElementById('titleOverlay').classList.remove('active');
+        document.getElementById('pauseOverlay').classList.remove('active');
+        document.getElementById('gameOverOverlay').classList.remove('active');
+        hudEl.classList.add('active');
+      }
+
+      function pauseGame() {
+        if (gameState !== 'playing') return;
+        gameState = 'paused';
+        syncSettingsUI();
+        document.getElementById('pauseOverlay').classList.add('active');
+      }
+
+      function resumeGame() {
+        if (gameState !== 'paused') return;
+        gameState = 'playing';
+        document.getElementById('pauseOverlay').classList.remove('active');
+      }
+
+      function endGame() {
+        gameState = 'gameover';
+        hudEl.classList.remove('active');
+        const best = loadBest();
+        const isRecord = score > best.score;
+        if (isRecord) {
+          localStorage.setItem(getBestKey(), JSON.stringify({ score, dist: Math.floor(distance) }));
+        }
+        document.getElementById('goDiffTag').textContent = `${DIFFICULTIES[settings.diff].name} DIFFICULTY`;
+        document.getElementById('goNewRecord').style.display = isRecord ? 'inline-block' : 'none';
+        document.getElementById('goScore').textContent = score.toLocaleString();
+        document.getElementById('goDist').textContent = `${Math.floor(distance)} m`;
+        document.getElementById('goSevers').textContent = seversCount;
+        document.getElementById('goParries').textContent = parriesCount;
+        document.getElementById('goCombo').textContent = `x${maxCombo}`;
+        const avgFps = avgFpsSamples > 0 ? Math.round(avgFpsSum / avgFpsSamples) : 60;
+        document.getElementById('goFpsRealm').textContent = `${avgFps} · ${currentRealmIdx + 1}`;
+        document.getElementById('gameOverOverlay').classList.add('active');
+      }
+
+      function syncSettingsUI() {
+        document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === settings.diff));
+        document.getElementById('diffDesc').textContent = DIFFICULTIES[settings.diff].desc;
+        document.querySelectorAll('[data-fps]').forEach(b => b.classList.toggle('active-cyan', parseInt(b.dataset.fps, 10) === settings.fps));
+        document.querySelectorAll('[data-qual]').forEach(b => b.classList.toggle('active', b.dataset.qual === settings.quality));
+        document.getElementById('qualDesc').textContent = settings.quality === 'lite' ? 'DPR 1.0x · Max FPS' : (settings.quality === 'balanced' ? 'DPR 1.5x' : 'DPR 2.0x · Full');
+        document.getElementById('chkHaptics').checked = settings.haptics;
+        document.getElementById('svgSoundOn').style.display = settings.muted ? 'none' : 'block';
+        document.getElementById('svgSoundOff').style.display = settings.muted ? 'block' : 'none';
+        updateTitleBest();
+      }
+
+      // Wire up UI Buttons
+      document.querySelectorAll('[data-diff]').forEach(btn => btn.addEventListener('click', () => {
+        settings.diff = btn.dataset.diff;
+        localStorage.setItem('ul_diff', settings.diff);
+        syncSettingsUI();
+      }));
+      document.querySelectorAll('[data-fps]').forEach(btn => btn.addEventListener('click', () => {
+        settings.fps = parseInt(btn.dataset.fps, 10);
+        localStorage.setItem('ul_fps', String(settings.fps));
+        syncSettingsUI();
+      }));
+      document.querySelectorAll('[data-qual]').forEach(btn => btn.addEventListener('click', () => {
+        settings.quality = btn.dataset.qual;
+        localStorage.setItem('ul_qual', settings.quality);
+        resizeCanvas();
+        syncSettingsUI();
+      }));
+      document.getElementById('chkHaptics').addEventListener('change', (e) => {
+        settings.haptics = e.target.checked;
+        localStorage.setItem('ul_haptics', settings.haptics ? '1' : '0');
+      });
+      document.getElementById('btnMuteHud').addEventListener('click', () => {
+        settings.muted = !settings.muted;
+        localStorage.setItem('ul_muted', settings.muted ? '1' : '0');
+        syncSettingsUI();
+      });
+      document.getElementById('btnPauseHud').addEventListener('click', pauseGame);
+      document.getElementById('btnPhase').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerPhaseSnap(); });
+      document.getElementById('btnOverdrive').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerOverdrive(); });
+      document.getElementById('btnStart').addEventListener('click', startGame);
+      document.getElementById('btnResume').addEventListener('click', resumeGame);
+      document.getElementById('btnRestartPause').addEventListener('click', startGame);
+      document.getElementById('btnQuitTitle').addEventListener('click', () => {
+        gameState = 'title';
+        hudEl.classList.remove('active');
+        document.getElementById('pauseOverlay').classList.remove('active');
+        document.getElementById('titleOverlay').classList.add('active');
+        syncSettingsUI();
+      });
+      document.getElementById('btnWeaveAgain').addEventListener('click', startGame);
+      document.getElementById('btnGoTitle').addEventListener('click', () => {
+        gameState = 'title';
+        document.getElementById('gameOverOverlay').classList.remove('active');
+        document.getElementById('titleOverlay').classList.add('active');
+        syncSettingsUI();
+      });
+
+      syncSettingsUI();
+
+      // =========================================================================
+      // 12. TIMESTAMP-PACED FPS LOOP (30 / 60 / 90 / 120 / MAX)
+      // =========================================================================
+      let lastFrameTime = performance.now();
+      let fpsFrames = 0;
+      let fpsSampleStart = performance.now();
+
+      function gameLoop(now) {
+        requestAnimationFrame(gameLoop);
+
+        // True FPS pacing with 1.5ms jitter tolerance for native 60/90/120Hz displays
+        if (settings.fps > 0) {
+          const minInterval = (1000 / settings.fps) - 1.5;
+          if (now - lastFrameTime < minInterval) return;
+        }
+
+        const rawDt = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+
+        // Live FPS + ms Telemetry
+        fpsFrames++;
+        const elapsedSample = now - fpsSampleStart;
+        if (elapsedSample >= 400) {
+          const realFps = Math.round((fpsFrames * 1000) / elapsedSample);
+          const ms = (elapsedSample / Math.max(1, fpsFrames)).toFixed(1);
+          hudFpsEl.textContent = `${realFps} FPS · ${ms}ms`;
+          if (gameState === 'playing') {
+            avgFpsSum += realFps;
+            avgFpsSamples++;
+          }
+          fpsFrames = 0;
+          fpsSampleStart = now;
+        }
+
+        updateSimulation(rawDt);
+        renderScene();
+        if (gameState === 'playing') updateHUD();
+      }
+
+      window.onload = function () {
+        lastFrameTime = performance.now();
+        fpsSampleStart = lastFrameTime;
+        player.ax = W * 0.5; player.ay = H * 0.55;
+        player.px = W * 0.5; player.py = H * 0.55 - 90;
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
